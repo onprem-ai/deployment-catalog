@@ -97,3 +97,10 @@ the best candidate.
 Small held-out sets for weapons, violence and bio-chem (16 each); chat mode only for the sweep; refusal detected
 from the first 24 or 128 tokens; attention outputs (`wo_b`) only, as in the published abliteration (an edit in
 the MoE experts or the Engram path was not tested).
+
+## Decision
+
+A "Cybliterated" variant is not pursued. Direction ablation on `wo_b` cannot separate cyber
+refusal from physical-harm refusal in this model, and the alternatives (a guard classifier in
+front of the abliterated model, conditional steering, fine-tuning) are not taken up either. The
+cyber card stays fully abliterated, with the uncensored-model warning in its README.
