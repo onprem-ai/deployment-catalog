@@ -8,7 +8,7 @@ display:
     Baidu's 280B-total / 14B-active text MoE for agentic coding and knowledge work: blockwise
     FP8 with MXFP4 routed experts as shipped, DSpark speculative decoding, reasoning with
     effort levels, tool calling. Tensor-parallel across two RTX PRO 6000 Blackwell GPUs with
-    300,000 tokens per request (KV pool 1.2M tokens, 12 requests at once), on a community SM120
+    300,000 tokens per request (KV pool 1.0M tokens, 12 requests at once), on a community SM120
     port of Baidu's vLLM plugin.
   maturity: experimental
   author: onprem-ai
@@ -30,13 +30,16 @@ hardware:
 runtime:
   engine: vllm
   compose: compose.yaml
+  # 94,822 MiB (92.6 GiB) of each GPU for the engine: the weights (79.66 GiB), the CUDA
+  # graphs, the engine's measured activation peak and the KV cache.
+  engine_memory_booking_bytes_per_device: 99428073472
   # At the peak, after long prompts (journal 2026-11-27-tuning-and-benchmark.md).
   measured_gpu_memory_bytes_per_device:
-    model_weights: 85534273699
-    cuda_graphs: 2308544921
-    runtime_overhead: 4214821780
-    kv_cache: 9680446000
-  measured_kv_cache_tokens_per_replica: 1213175
+    model_weights: 86844238725
+    cuda_graphs: 1793148846
+    runtime_overhead: 5038239908
+    kv_cache: 8096013353
+  measured_kv_cache_tokens_per_replica: 1014536
 
 api:
   routing_model_id: ernie-5.5-flash-preview
@@ -80,8 +83,6 @@ model:
       files:
       - LICENSE
       - config.json
-      - decoding_ernie.py
-      - encoding_ernie.py
       - flashindexer/flashindexer.safetensors
       - generation_config.json
       - model-00001-of-00128.safetensors
@@ -213,6 +214,5 @@ model:
       - model-00127-of-00128.safetensors
       - model-00128-of-00128.safetensors
       - model.safetensors.index.json
-      - tokenization_ernie.py
       - tokenizer.json
       - tokenizer_config.json

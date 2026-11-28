@@ -28,31 +28,35 @@ model's 1,048,576 tokens:
 |---|---|---|---|
 | Baseline (smallest patch) | 140,000 | 140,304 tokens | 5.83 GiB |
 | V1 | 524,288 | 543,803 tokens | 7.82 GiB |
-| **V2 (this profile)** | **300,000** | **1,213,175 tokens** | **9.02 GiB** |
+| V2 | 300,000 | 1,213,175 tokens | 9.02 GiB |
+| **This profile** (V2's settings, sized by the engine booking) | **300,000** | **1,014,536 tokens** | **7.54 GiB** |
 
 V2's pool is larger than one full-context request, but its author did not test a cap above
 300,000 with that memory budget; the longest prompt run was 498K tokens (V1, 119 s to first
 token, peak 97,027 of 97,887 MiB). The full context needs four GPUs; a four-GPU profile
 exists only as an untested draft and is not part of this catalog.
 
-## Measured (2 × RTX PRO 6000 Blackwell Server Edition, 2026-11-27)
+## Measured (2 × RTX PRO 6000 Blackwell Server Edition, 2026-11-28)
 
 | | One request | Plateau |
 |---|---|---|
-| Real coding prompts (`coding-greedy`) | 157 tokens per second | 604–623 at 12 requests |
-| Short prompts, long answers (`max-decode`) | 137 tokens per second | 594–611 at 12 requests |
-| Mixed lengths (`mixed-load`) | 109 tokens per second | 355–416 at 24 requests |
-| 8,192-token prompts (`max-prefill`) | 3,519 prefill tokens per second | 4,700–4,820 at 8 requests |
+| Short prompts, long answers (`max-decode`) | 137 tokens per second | 572–618 at 12 to 32 requests |
+| Mixed lengths (`mixed-load`) | 106 tokens per second | 358–413 at 12 to 32 requests |
+| 8,192-token prompts (`max-prefill`) | 3,835 prefill tokens per second | 4,635–4,746 at 8 to 32 requests |
 
-- No failed request in the benchmark (`benchmarks/2026-11-27-0017Z-llmperfbench.yaml`).
+- No failed request in the benchmark (`benchmarks/2026-11-28-2010Z-llmperfbench.yaml`).
+  `benchmarks/2026-11-27-0017Z-llmperfbench.yaml` is the earlier setting with the KV cache
+  fixed at 9.02 GiB: the same throughput within a few percent, and 157 tokens per second for
+  one request on real coding prompts (`coding-greedy`, not repeated).
 - Ready 6.6 to 7.1 minutes after a deploy, with the weights in the page cache.
 - Answers: 24 of 24 known answers, every reasoning mode, parallel tool calls and an answer
   from their results; a hidden code found in prompts of up to 243,702 tokens (64 s), and in
   four 216,416-token prompts sent at once.
 - The same answer checks pass through the API gateway (hidden code at 208,790 prompt tokens).
-- GPU memory: 79.66 GiB of weights, 9.02 GiB of KV cache (1,213,175 tokens) and 2.15 GiB of
-  CUDA graphs per GPU; peak 97,025 of 97,887 MiB after long prompts. The profile books the
-  whole GPU.
+- GPU memory: 79.66 GiB of weights, a 7.54 GiB KV cache (1,014,536 tokens, 3.38 requests of
+  300,000 tokens) and 1.67 GiB of CUDA graphs per GPU, sized by the engine booking of
+  92.6 GiB; peak 97,057 of 97,887 MiB. The profile books the whole GPU, and there is no room
+  to spare: an idle GPU has 97,251 MiB free.
 
 ## Reported by the port's author (not measured by onprem-ai)
 
@@ -89,9 +93,8 @@ image, Baidu's plugin at `ba322a5` (Apache-2.0), and the port's four V2 files la
 
 ## Checker
 
-No errors. Expected warnings: `engine.kv-cache-size-fixed` and `engine.gpu-memory-limit` (the KV
-cache is sized in bytes on purpose, see `compose.yaml`) and `model.weights-executable-files` (the
-tokenizer's three Python files). Deploy on GPUs nothing else runs on.
+No errors, no warnings, no hints (33 rules passed). The tokenizer's three Python files are
+part of the image, not of the weights download.
 
 ## License
 

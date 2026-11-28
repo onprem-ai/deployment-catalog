@@ -1,11 +1,12 @@
 services:
   inference:
-    # Built from runtime/Dockerfile (vLLM 0.32.0, Baidu's vLLM-ERNIE plugin at ba322a5, the
-    # SM120 port "V2" of hyudryu/ERNIE-5.5-Flash-Preview-2-RTXPro6000 at 8c5b856) and pushed
-    # to Docker Hub on 2026-11-27. The stock plugin refuses to start on these GPUs: its
-    # attention runs on FlashMLA, which has SM90/SM100 kernels only. The SM120 port's
-    # repository carries no license file.
-    image: onpremai/vllm-ernie55:0.32.0-ba322a5-sm120v2@sha256:f6977c10573049b28505adbb2542dbcd33c99ad5fb595bbbc1459bcf8f308370
+    # Built from runtime/Dockerfile: vLLM 0.32.0, Baidu's vLLM-ERNIE plugin at ba322a5, the
+    # SM120 port "V2" of hyudryu/ERNIE-5.5-Flash-Preview-2-RTXPro6000 at 8c5b856, and the
+    # checkpoint's three tokenizer files. The stock plugin refuses to start on these GPUs:
+    # its attention runs on FlashMLA, which has SM90/SM100 kernels only. The SM120 port's
+    # repository carries no license file. "tok1" is the image of 2026-11-27 with the
+    # tokenizer files added as three layers.
+    image: onpremai/vllm-ernie55:0.32.0-ba322a5-sm120v2-tok1@sha256:84d22d843d6d322f71ab143ffb11d5a5bc3756b1f2613d1191d6f5231d588a0b
     # The command is the SM120 port's "V2" (its recipe/run.sh v2) with the model path, the
     # served name and the API port, and two settings tuned on two RTX PRO 6000 Blackwell
     # (journal 2026-11-27-tuning-and-benchmark.md): 4 DSpark draft tokens instead of 7, and
@@ -13,13 +14,13 @@ services:
     # - --tensor-parallel-size 2: Baidu's own command is data-parallel with expert
     #   parallelism on four data-centre GPUs; TP2 is what fits two 96 GB cards (80.45 GiB
     #   of weights on each).
-    # - --kv-cache-memory-bytes 9680446000 (9.02 GiB per GPU, a pool of 1,213,175 tokens)
-    #   instead of --gpu-memory-utilization: vLLM under-counts this model's graph and
-    #   prefill memory and over-allocates the KV cache from a share, and the failure is an
-    #   illegal memory access during a long prefill, not a clean out-of-memory error. The
-    #   checker's engine.kv-cache-size-fixed warning is expected. If a long prefill
-    #   faults, lower it to 9036201000 (1,132,440 tokens, 0.6 GiB more headroom).
-    # - --max-model-len 300000: the cap per request, so the pool holds four full requests.
+    # - --gpu-memory-utilization, which the deploy replaces with the engine booking's share
+    #   (92.6 GiB per GPU), instead of the port's --kv-cache-memory-bytes 9680446000. The
+    #   port fixes the pool because it found vLLM over-allocating the KV cache from a share;
+    #   with a share the engine measures 4.17 GiB of peak activation itself and sizes the KV
+    #   cache from what is left, and long prompts ran without a fault
+    #   (journal 2026-11-28-memory-by-engine-booking.md).
+    # - --max-model-len 300000: the cap per request, so the pool holds three full requests.
     #   The model's context is 1,048,576 tokens; a larger cap is untested with this memory
     #   budget (the port's V1 ran one 524,288-token request with a smaller pool).
     # - --max-num-batched-tokens 1024: the HCA compressor keeps scratch state for twice
@@ -35,25 +36,28 @@ services:
     #   once still fit (peak 97,023 MiB).
     # - FP8 KV cache; the indexer cache stays FP8 (Baidu's MXFP4 indexer cache is
     #   data-centre Blackwell only).
-    # - --trust-remote-code: the chat tokenizer is the weights repository's own
-    #   tokenization_ernie.py (tokenizer_config.json auto_map), with encoding_ernie.py and
-    #   decoding_ernie.py. Read at the pinned revision on 2026-11-26: they import json, re,
-    #   uuid, tokenizers and transformers only. The checker's
-    #   model.weights-executable-files warning is expected.
+    # - --trust-remote-code: the chat tokenizer is Python code, tokenization_ernie.py
+    #   (tokenizer_config.json auto_map) with encoding_ernie.py and decoding_ernie.py. The
+    #   three files are in the image (/opt/ernie-tokenizer, from the weights repository at
+    #   the pinned revision, checked by SHA-256) and not in the weights download; the start
+    #   links them and the checkpoint into /tmp/model.
     # - --enable-prefix-caching: vLLM 0.32's default, written out. The port measured a
     #   follow-up turn on a 21.7K-token chat recomputing 370-560 tokens.
     entrypoint: [bash, -c]
     command:
       - |-
         set -euo pipefail
-        exec vllm serve /models/model \
+        mkdir -p /tmp/model
+        ln -s /models/model/* /tmp/model/
+        ln -s /opt/ernie-tokenizer/*.py /tmp/model/
+        exec vllm serve /tmp/model \
           --served-model-name ernie-5.5-flash-preview \
           --host 0.0.0.0 --port 8080 \
           --trust-remote-code \
           --tensor-parallel-size 2 \
           --disable-custom-all-reduce \
           --kv-cache-dtype fp8 \
-          --kv-cache-memory-bytes 9680446000 \
+          --gpu-memory-utilization 0.975 \
           --max-model-len 300000 \
           --max-num-seqs 12 \
           --max-num-batched-tokens 1024 \

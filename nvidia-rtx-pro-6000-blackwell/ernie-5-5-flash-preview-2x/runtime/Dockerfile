@@ -39,3 +39,17 @@ RUN set -eux; \
     done; \
     rm -rf /tmp/sm120; \
     python3 -c "import vllm_ernie"
+
+# The checkpoint's chat tokenizer is Python code (tokenizer_config.json auto_map):
+# tokenization_ernie.py, which imports encoding_ernie.py and decoding_ernie.py. They are
+# part of this image, fetched from the weights repository at the pinned revision and checked
+# by SHA-256, so the weights download holds no file that can run code. The start command
+# links them beside the checkpoint's config. Read in full on 2026-11-28: string, JSON and
+# regex handling on tokenizers and transformers; no network, file or environment access.
+ARG ERNIE_WEIGHTS=https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview/resolve/ace1100dcde7bf4eb06add6ae11ce4f43a11ddfe
+ADD --chmod=644 --checksum=sha256:50dde281b9913278cee68ba587398ebb500343447687f67e4ffe06df83098ec2 \
+    ${ERNIE_WEIGHTS}/tokenization_ernie.py /opt/ernie-tokenizer/tokenization_ernie.py
+ADD --chmod=644 --checksum=sha256:0b353d1eb330574cab7704c7a09323fefb0b1b0b594db151f96b67848e3d1912 \
+    ${ERNIE_WEIGHTS}/encoding_ernie.py /opt/ernie-tokenizer/encoding_ernie.py
+ADD --chmod=644 --checksum=sha256:0ff13c80fcc8c10237c259d8bcd04e7b854ee940605bd84421c9eb89e7092b97 \
+    ${ERNIE_WEIGHTS}/decoding_ernie.py /opt/ernie-tokenizer/decoding_ernie.py
