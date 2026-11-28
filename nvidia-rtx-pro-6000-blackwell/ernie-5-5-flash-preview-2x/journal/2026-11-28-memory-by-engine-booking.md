@@ -75,7 +75,8 @@ weights were not in the page cache).
 
 ## Not done
 
-- The image `…-tok1` is not pushed to a registry.
+- (Done on 2026-11-29: the image `…-tok1` is on Docker Hub; the registry answers the digest
+  `compose.yaml` pins, `sha256:84d22d84…`.)
 - The API gateway path was not repeated; nothing on that path changed.
 - The benchmark ran with `measure_while_serving_clients`: the service had no other caller,
   but the control plane counts every ready replica as serving clients.
