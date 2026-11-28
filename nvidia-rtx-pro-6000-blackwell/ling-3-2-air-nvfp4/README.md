@@ -10,17 +10,20 @@
 one RTX PRO 6000 Blackwell with vLLM, the model's 262,144-token context, MTP speculative
 decoding.
 
-## Measured (1 × RTX PRO 6000 Blackwell Server Edition, 2026-11-27)
+## Measured (1 × RTX PRO 6000 Blackwell Server Edition, 2026-11-27 and 2026-11-28)
 
 | | One request | Plateau |
 |---|---|---|
 | Real coding prompts (`coding-greedy`, probe) | 174 tokens per second | 605 at 8 requests; 686 at 32 |
-| Short prompts, long answers (`max-decode`) | 150 tokens per second | 597–616 at 12 requests |
-| Mixed lengths (`mixed-load`) | 140 tokens per second | 507–553 at 12 requests |
-| 8,192-token prompts (`max-prefill`) | 9,758 prefill tokens per second | 16,530–17,156 at 8 requests |
+| Short prompts, long answers (`max-decode`) | 150 tokens per second | 598–619 at 12 to 32 requests |
+| Mixed lengths (`mixed-load`) | 114 tokens per second | 511–531 at 12 to 40 requests |
+| 8,192-token prompts (`max-prefill`) | 9,695 prefill tokens per second | 16,463–16,856 at 8 to 32 requests |
 
-- No failed request in the benchmark (`benchmarks/2026-11-27-0637Z-llmperfbench.yaml`, on a quiet
-  host; an earlier run with the other GPU busy agrees within a few percent).
+- No failed request in the benchmark (`benchmarks/2026-11-28-2115Z-llmperfbench.yaml`, this image).
+  Another model was started on the host's other GPU during that run.
+  `benchmarks/2026-11-27-0637Z-llmperfbench.yaml` is the same engine and flags with the
+  processor code from a second download, on a quiet host: the same figures within a few
+  percent, and 140 tokens per second for one `mixed-load` request.
 - Ready 3.3 to 4.4 minutes after a deploy.
 - Answers: image input, 24 of 24 known answers, thinking on and off, parallel tool calls and
   an answer from their results, a hidden code found in a 249,609-token prompt (31 s). The same
@@ -37,17 +40,21 @@ instead of 923. For many requests at once, or several long ones, delete the
 
 | Download | Repository | Files |
 |---|---|---|
-| `main` | `primitive-ai/Ling-3.2-air-NVFP4` at `a01b9c21` | 44 `.safetensors`, 7 `.json`, `chat_template.jinja`. **No Python file.** |
-| `code` | `inclusionAI/Ling-3.2-air` at `ff099487` (the publisher) | 4 of the model's 7 `.py` files: the image and chat processor |
+| the weights | `primitive-ai/Ling-3.2-air-NVFP4` at `a01b9c21` | 44 `.safetensors`, 7 `.json`, `chat_template.jinja`. **No Python file.** |
+| in the image | `inclusionAI/Ling-3.2-air` at `ff099487` (the publisher) | 4 of the model's 7 `.py` files: the image and chat processor |
 
 - The model needs `--trust-remote-code` for its processor: `processing_bailingmm2.py`,
   `image_processing_bailingmm2.py` and the two helper files they import, `bailingmm_utils.py`
   and `bailingmm_utils_video.py`. Without them, or without the flag, the engine fails with
   `Failed to load the processor`. The other three (`modeling_bailing_moe_v3_vl.py`,
-  `configuration_bailing_moe_v3_vl.py`, `tokenization_bailing.py`) are not downloaded: with
+  `configuration_bailing_moe_v3_vl.py`, `tokenization_bailing.py`) are not used: with
   only these four the engine starts and passes every check, image input included.
-- The files are taken from the publisher's repository, not from the third party's. On
-  2026-11-26 they have the same git blob id in both.
+- The four files are part of the image (`runtime/Dockerfile`: fetched from the publisher's
+  repository at the pinned revision, each checked by SHA-256, in `/opt/ling-processor`), so
+  the weights download holds nothing that can run code. The start command links them beside
+  the checkpoint's `config.json`.
+- They are the publisher's files, not the third party's. On 2026-11-26 they have the same
+  git blob id in both repositories.
 - Of primitive-ai's non-tensor files, `chat_template.jinja`, `tokenizer.json`,
   `tokenizer_config.json`, `generation_config.json`, `preprocessor_config.json` and
   `special_tokens_map.json` are also identical to the publisher's. `config.json` (the
@@ -103,8 +110,7 @@ these GPUs and is the route without a third party.
 
 ## Checker
 
-No errors, no hints. One warning, `model.weights-executable-files`: the four processor files
-above. The engine cannot load the model's processor without them.
+No errors, no warnings, no hints (33 rules passed).
 
 ## License
 

@@ -48,6 +48,45 @@ telemetry or credential read; no code at import beyond definitions and the two p
 `/tmp/model` holds exactly the four `.py` files; image input correct; 24 of 24 known answers;
 tool calls; a hidden code at 61,462 prompt tokens.
 
-The checker's warning stays, now for four files: the engine cannot load this model's
-processor without them. The compose file is unchanged, so the benchmark files still describe
-the profile.
+With the four files in the weights download the checker's warning stayed, for four files.
+
+## The four files in the image
+
+`runtime/Dockerfile`: the vLLM nightly of this profile, by digest, plus the four files fetched
+from `inclusionAI/Ling-3.2-air` at `ff099487`, each checked by SHA-256, in
+`/opt/ling-processor`. Nothing is compiled or warmed; no kernel cache is in the image. The
+image is `onpremai/vllm-ling32:cu134-nightly-a2bcb56-proc1`.
+
+- `ai-deploy.yaml` has one download, primitive-ai's weights; the `code` download is gone.
+- The start command links `/opt/ling-processor/*.py` beside the checkpoint's files in
+  `/tmp/model`. `--trust-remote-code` stays: the processor is still custom code.
+- The checker: 33 rules passed, no warning, no hint.
+
+Deployed through the platform: ready in 4.1 minutes; `/tmp/model` holds the four files from
+`/opt/ling-processor`. Image input correct; 24 of 24 known answers; thinking default, off, and
+`reasoning_effort` low and high; two parallel tool calls and an answer from both results;
+hidden codes at 61,462 and 249,608 prompt tokens (4.3 s and 30.7 s). The same checks through
+the API gateway (hidden code at 61,462 tokens).
+
+## Full benchmark on the new compose file
+
+`benchmarks/2026-11-28-2115Z-llmperfbench.yaml` (compose `ef4e48bffb1d…`), 41 minutes, no failed request at
+any of 28 levels. **Not a quiet host:** nine minutes into the run another model
+(`chandra-ocr-2`) was started on the host's other GPU by someone else and was busy until the
+end.
+
+| Workload | 1 request | Plateau concurrency | Best | Quiet host, `0637Z` |
+|---|---|---|---|---|
+| `max-prefill/1.0.0` | 9,695 prefill tok/s | 8 | 16,856 | 9,758; 8; 17,156 |
+| `max-decode/1.1.0` | 150.1 decode tok/s | 12 | 619 | 150; 12; 616 |
+| `mixed-load/1.1.0` | 114.0 decode tok/s | 24 | 531 | 140; 12; 553 |
+
+- The figures agree with the quiet-host run within a few percent, except `mixed-load` for one
+  request (114 against 140), the workload that ran while the other GPU was busy.
+- GPU memory: peak 96,445 MiB (96,453 MiB before); the bookings are unchanged.
+- No engine error in the log.
+
+## Not done
+
+- The image is not pushed to a registry.
+- The benchmark on a quiet host with this image.
