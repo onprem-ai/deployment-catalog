@@ -38,19 +38,32 @@ instead of 923. For many requests at once, or several long ones, delete the
 | Download | Repository | Files |
 |---|---|---|
 | `main` | `primitive-ai/Ling-3.2-air-NVFP4` at `a01b9c21` | 44 `.safetensors`, 7 `.json`, `chat_template.jinja`. **No Python file.** |
-| `code` | `inclusionAI/Ling-3.2-air` at `ff099487` (the publisher) | the model's 7 `.py` files |
+| `code` | `inclusionAI/Ling-3.2-air` at `ff099487` (the publisher) | 4 of the model's 7 `.py` files: the image and chat processor |
 
-- The model needs `--trust-remote-code`: its configuration, image processor and model class are
-  Python files beside `config.json`. They are taken from the publisher's repository, not from
-  the third party's. On 2026-11-26 the seven files have the same git blob id in both.
+- The model needs `--trust-remote-code` for its processor: `processing_bailingmm2.py`,
+  `image_processing_bailingmm2.py` and the two helper files they import, `bailingmm_utils.py`
+  and `bailingmm_utils_video.py`. Without them, or without the flag, the engine fails with
+  `Failed to load the processor`. The other three (`modeling_bailing_moe_v3_vl.py`,
+  `configuration_bailing_moe_v3_vl.py`, `tokenization_bailing.py`) are not downloaded: with
+  only these four the engine starts and passes every check, image input included.
+- The files are taken from the publisher's repository, not from the third party's. On
+  2026-11-26 they have the same git blob id in both.
 - Of primitive-ai's non-tensor files, `chat_template.jinja`, `tokenizer.json`,
   `tokenizer_config.json`, `generation_config.json`, `preprocessor_config.json` and
   `special_tokens_map.json` are also identical to the publisher's. `config.json` (the
   compressed-tensors quantization block) and `model.safetensors.index.json` differ, as a
   re-quantized build must.
-- Safetensors files hold tensors only and cannot run code. The publisher's Python files were
-  scanned (imports and risky calls), not read line by line: model code on `transformers` and
-  `torch`, and `requests.get` only to fetch an image or audio URL given as input.
+- Safetensors files hold tensors only and cannot run code.
+- The four Python files were read in full on 2026-11-28: image, video and chat
+  preprocessing; no subprocess, `eval`, pickle, disk write, telemetry or credential read.
+  Two things to know:
+  - `bailingmm_utils.py` has helpers that fetch a URL (`requests.get`, no timeout or
+    allowlist) or open a local path when they are given a string instead of an image
+    (`fetch_image`, `fetch_audio`, the video loaders). The processor's own call does not use
+    them, and vLLM hands it decoded images, not strings; nothing in the files enforces that.
+  - `bailingmm_utils_video.py` reads tuning values from the environment when it is imported
+    (`MAX_TOKENS`, `MAX_FPS`, `FRAME_FACTOR` and others) and parses them as numbers: a
+    container environment that sets `MAX_TOKENS` to something else stops the start.
 
 ## The build, as primitive-ai reports it
 
@@ -90,8 +103,8 @@ these GPUs and is the route without a third party.
 
 ## Checker
 
-No errors. Warning: `model.weights-executable-files` (the publisher's seven Python files).
-Hint: `engine.gpu-memory-share-written`.
+No errors, no hints. One warning, `model.weights-executable-files`: the four processor files
+above. The engine cannot load the model's processor without them.
 
 ## License
 

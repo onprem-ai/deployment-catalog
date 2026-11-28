@@ -134,8 +134,11 @@ model:
       - special_tokens_map.json
       - tokenizer.json
       - tokenizer_config.json
-    # The model's own Python code (--trust-remote-code), from the publisher's repository.
-    # Each file has the same git blob id in both repositories on 2026-11-26.
+    # The model's own processor code (--trust-remote-code), from the publisher's repository:
+    # the four files the engine needs to load the image processor. Its model, configuration
+    # and tokenizer files are not downloaded: the engine starts and answers without them.
+    # Each file has the same git blob id in both repositories on 2026-11-26; read in full on
+    # 2026-11-28 (README, "What is downloaded from where").
     code:
       provider: huggingface
       repository: inclusionAI/Ling-3.2-air
@@ -143,8 +146,5 @@ model:
       files:
       - bailingmm_utils.py
       - bailingmm_utils_video.py
-      - configuration_bailing_moe_v3_vl.py
       - image_processing_bailingmm2.py
-      - modeling_bailing_moe_v3_vl.py
       - processing_bailingmm2.py
-      - tokenization_bailing.py
