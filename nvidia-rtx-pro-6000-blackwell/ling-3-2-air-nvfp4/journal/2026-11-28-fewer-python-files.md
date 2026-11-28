@@ -88,5 +88,6 @@ end.
 
 ## Not done
 
-- The image is not pushed to a registry.
+- (Done on 2026-11-29: the image is on Docker Hub; the registry answers the digest
+  `compose.yaml` pins, `sha256:15119e45…`.)
 - The benchmark on a quiet host with this image.
