@@ -9,7 +9,7 @@ subject:
   compose_sha256: 3d2a593faef08b93b19b0586a10ebfe427fb8847c17e8dde7dc9f2936c5401e9
 run:
   settings: {temperature: 1.0, top_p: 0.95, reasoning_effort: high}
-  concurrency: {agents_configured: 10, agents_observed_max: 10, replica_agents_observed_max: 10, replica_request_limit: 32, timing_comparable_max_agents: 8, timing_comparable: false}
+  concurrency: {agents_configured: 10, agents_observed_max: 10, replica_agents_observed_max: 10, replica_request_limit: 32}
   retry_policy: harness-errors-once
   token_source: harness
 results:
