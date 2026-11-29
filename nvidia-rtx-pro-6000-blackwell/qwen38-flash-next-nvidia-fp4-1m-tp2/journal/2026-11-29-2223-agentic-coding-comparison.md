@@ -1,0 +1,79 @@
+# 2026-11-29 22:23 Agentic coding comparison
+
+Eight models on RTX PRO 6000 Blackwell GPUs, 2026-11-27 to 2026-11-29: Terminal-Bench (a fixed subset of 40
+tasks), SWE-bench Verified Mini (50), Aider Polyglot (225, pass@1) and SWE-bench polyglot (60: 12 each of
+Python from SWE-bench Verified and JavaScript, Rust, Go and Java from SWE-bench Multilingual, chosen by seed,
+every task checked with its reference solution). One attempt per task; the same harness versions, task lists
+and order for every model; requests through the API gateway. Per-task values are in the agentbench files
+(`benchmarks/*-agentbench-coding.yaml`); the method is docs/proposals/agentic-accuracy-benchmarks.md in
+platform-alpha.
+
+## Results of this card
+
+| Benchmark | Passed | Outcomes | Input tokens per solved task | Output tokens per solved task | Agent time per solved task | Tokens counted by | Agents on the replica (most at once) | Measured |
+|---|---|---|---|---|---|---|---|---|
+| Terminal-Bench (40) | 24/40 (60.0 %) | passed 24, timeout 16 | 313k | 49k | 1,371 s | harness | 22 | 2026-11-28 |
+| SWE-bench Verified Mini (50) | 50/50 (100.0 %) | passed 50 | 2.52M | 28k | 678 s | harness | 22 | 2026-11-28 |
+| Aider Polyglot pass@1 (225) | 107/225 (47.6 %) | passed 107, wrong answer 77, timeout 35, compile error 6 | 39k | 1,258 | 1,464 s | harness | 22 | 2026-11-28 |
+| SWE-bench polyglot (60) | pending | | | | | | | |
+
+Per solved task: the tokens and agent time of all tasks divided by the tasks passed, so failed tasks count as cost.
+
+## Settings
+
+- Sampling from the card: temperature 1.0, top_p 0.95, reasoning_effort xhigh.
+- Terminal-Bench: Harbor 0.27.0, terminus-2, each task's own timeout. SWE-bench Verified Mini and polyglot: mini-swe-agent 2.4.6, 3,000 s per task. Aider Polyglot: Aider 0.86.2, 1,800 s per task, one attempt, pass@1.
+- settings_deviation (Aider): temperature 0, top_p not sent, reasoning_effort not sent. Aider 0.86.2 sent its default for unknown models (temperature 0, no top_p, no reasoning setting); thinking followed the engine's default.
+- Concurrency: the card's request limit is 64; the table gives the most agents at once on the replica.
+
+## The card it ran on
+
+- Terminal-Bench (40), SWE-bench Verified Mini (50), Aider Polyglot pass@1 (225): compose sha256 `941e53dc79a707ab`, first in deployment-catalog commit `9b5a03d53648` (2026-11-22); image `onpremai/vllm-qwen38-flash-next:20261121-2gpu-v2`; file `benchmarks/2026-11-28-1229Z-agentbench-coding.yaml`.
+
+## All models
+
+| Model | GPUs | Parameters (active) | Terminal-Bench (40) | SWE-bench Verified Mini (50) | Aider Polyglot pass@1 (225) | SWE-bench polyglot (60) |
+|---|---|---|---|---|---|---|
+| DeepSeek V4.1 Flash 1017 prune210-coder | 2 | 502B (16B) | 24/40 (60.0 %) | 46/50 (92.0 %) | 107/225 (47.6 %) | 56/60 (93.3 %) * |
+| DeepSeek V4.1 Flash 1017 prune224 (deprecated) | 2 | 515B (16B) | 22/40 (55.0 %) | 47/50 (94.0 %) | 39/225 (17.3 %) | 55/60 (91.7 %) * |
+| DeepSeek V4.1 Flash 1017, unpruned | 4 | 748B (16B) | 20/40 (50.0 %) | 45/50 (90.0 %) | 113/225 (50.2 %) | pending |
+| ERNIE 5.5 Flash Preview | 2 | 280B (14B) | 32/40 (80.0 %) | 47/50 (94.0 %) | 112/225 (49.8 %) | 57/60 (95.0 %) * |
+| Qwen3.8 Flash Next | 2 | 176B (6B) | 24/40 (60.0 %) | 50/50 (100.0 %) | 107/225 (47.6 %) | pending |
+| DeepSeek V4 Flash 0731 | 2 | 284B (13B) | 26/40 (65.0 %) | 42/50 (84.0 %) | 72/225 (32.0 %) | 47/60 (78.3 %) |
+| Ling 3.2 Air | 1 | 124B (5.5B) | 22/40 (55.0 %) | 49/50 (98.0 %) | 75/225 (33.3 %) | running |
+| Hy4 Flash | 2 | 220B (12B) | 22/40 (55.0 %) | 47/50 (94.0 %) | running | pending |
+
+\* the polyglot run used a newer version of the card than the other three benchmarks (see each card's entry).
+
+Per solved task (all tasks' tokens and agent time divided by the tasks passed; failures count as cost):
+
+| Model | SWE-bench Verified Mini: input / output tokens, agent time (source) | SWE-bench polyglot: input / output tokens, agent time (gateway) | Agents on the replica (polyglot) |
+|---|---|---|---|
+| DeepSeek V4.1 Flash 1017 prune210-coder | 1.02M / 10k, 155 s (harness) | 791k / 8,533, 209 s | 6 |
+| DeepSeek V4.1 Flash 1017 prune224 (deprecated) | 1.74M / 13k, 1,305 s (harness) | 1.26M / 12k, 391 s | 4 |
+| DeepSeek V4.1 Flash 1017, unpruned | 749k / 8,000, 661 s (harness) | pending |  |
+| ERNIE 5.5 Flash Preview | 1.47M / 19k, 529 s (harness) | 2.16M / 21k, 472 s | 6 |
+| Qwen3.8 Flash Next | 2.52M / 28k, 678 s (harness) | pending |  |
+| DeepSeek V4 Flash 0731 | 2.08M / 18k, 265 s (harness) | 1.99M / 19k, 274 s | 6 |
+| Ling 3.2 Air | 3.05M / 30k, 753 s (gateway) | pending |  |
+| Hy4 Flash | 1.32M / 13k, 443 s (gateway) | pending |  |
+
+Read with care:
+
+- **One attempt per task.** On 40 to 60 tasks a single task moves a score by 1.7 to 2.5 points; differences
+  of a few tasks are within the noise.
+- **Concurrency.** The first six models ran Terminal-Bench, SWE-bench Verified Mini and Aider at the same
+  time with 10 to 22 agents at once on their replica (coder210 and prune224 above their card's request
+  limit of 8 and 4); their agent
+  times and Terminal-Bench timeouts are not comparable with each other. Ling 3.2 Air and Hy4 Flash ran
+  with at most 8. Pass rates on SWE-bench and Aider hardly depend on it. The polyglot runs ran alone on
+  their replica with 6 agents (prune224: 4, its request limit), so their times are comparable.
+- **Aider's sampling.** Aider 0.86.2 sends only temperature 0 for a model it does not know (no top_p, no
+  reasoning setting) and did so for every model alike (settings_deviation in each file).
+- **Token counts.** For the first six models the Terminal-Bench, SWE-bench Verified Mini and Aider tokens
+  are what the harness recorded, which misses part of the traffic (for Qwen3.8 the harness saw 43 % of the
+  output tokens the gateway counted, for ERNIE 5.5 60 %); Ling 3.2 Air and Hy4 Flash, and every polyglot
+  run, are counted at the gateway (usage proxy). Requests the client abandoned (the agent's 600 s timeout,
+  the gateway's 10 s first-token deadline) carry no usage and count as zero.
+- **Card versions.** A polyglot run marked \* deployed the card as it was at its slot, which had changed
+  since the other three runs; the entry of that card lists both.
