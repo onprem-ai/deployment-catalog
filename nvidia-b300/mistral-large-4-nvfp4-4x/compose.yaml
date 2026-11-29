@@ -1,0 +1,79 @@
+services:
+  inference:
+    # vLLM's recipe (recipes.vllm.ai/mistralai/Mistral-Large-4-1T-A52B) requires vLLM 0.34.0
+    # or later and names this release image, pinned by its multi-arch digest.
+    image: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    # The command is the recipe's for the NVFP4 checkpoint (--tokenizer-mode mistral,
+    # --config-format mistral, --load-format mistral, --max-model-len 262144,
+    # --max-num-batched-tokens 8192, --max-num-seqs 128, the mistral tool-call and
+    # reasoning parsers with --enable-auto-tool-choice, DSpark with the 3 draft tokens the
+    # checkpoint fixes), with the model path, the served name and the API port, plus:
+    # - --tensor-parallel-size 4. The recipe's command for B300 is tensor parallel 8 on
+    #   eight GPUs; four is its layout for one GB300 tray (4x 288 GB), and the NVFP4
+    #   weights are about 142 GiB on each of four B300;
+    # - --kv-cache-dtype fp8_ds_mla, named outright: the engine's default for this model,
+    #   and the value Mistral's model card sets;
+    # - --gpu-memory-utilization, which the deploy replaces with the engine booking's share;
+    # - --enable-prefix-caching written out.
+    # - --api-server-count 4: four front-end processes. With one, 128 coding requests in
+    #   flight kept the front end too busy to answer the inference node's health check, and
+    #   the node restarted the engine (journal).
+    # --max-model-len 262144: the checkpoint takes 1,048,576 tokens; the recipe validated up
+    # to 256k.
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        set -euo pipefail
+        exec vllm serve /models/model \
+          --served-model-name mistral-large-4 \
+          --host 0.0.0.0 --port 8080 \
+          --tokenizer-mode mistral \
+          --config-format mistral \
+          --load-format mistral \
+          --tensor-parallel-size 4 \
+          --gpu-memory-utilization 0.9457 \
+          --max-model-len 262144 \
+          --max-num-batched-tokens 8192 \
+          --max-num-seqs 128 \
+          --kv-cache-dtype fp8_ds_mla \
+          --tool-call-parser mistral \
+          --reasoning-parser mistral \
+          --enable-auto-tool-choice \
+          --enable-prefix-caching \
+          --api-server-count 4 \
+          --speculative-config '{"method":"dspark","num_speculative_tokens":3}'
+    environment:
+      HF_HUB_OFFLINE: "1"
+      # The recipe's value: loading 568 GiB of weights takes longer than the engine's
+      # default wait for its workers.
+      VLLM_ENGINE_READY_TIMEOUT_S: "6000"
+    volumes:
+      - model:/models/model:ro
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 400
+      start_period: 6000s
+    # Limits not measured yet: at most 64 CPUs and 256G of host memory; the journal has
+    # the use measured on four B300.
+    shm_size: 32gb
+    deploy:
+      resources:
+        reservations:
+          cpus: "8"
+          memory: 32G
+          devices:
+            - driver: nvidia
+              count: 4
+              capabilities: [gpu]
+        limits:
+          cpus: "64"
+          memory: 256G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main
