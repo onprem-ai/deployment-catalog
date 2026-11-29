@@ -8,7 +8,7 @@ display:
     Thinking Machines' 26.4B-total / 3.4B-active multimodal looped MoE transformer (the middle
     12 of 24 layers run three times): text and image input, reasoning, tool calling, mixed
     NVFP4 and MXFP8 as shipped, DSpark speculative decoding. One H200 with the model's full
-    1,048,576-token context, FP8 KV cache.
+    1,048,576-token context and a 16-bit KV cache of 1.78M tokens.
   maturity: experimental
   author: onprem-ai
 
@@ -16,10 +16,10 @@ hardware:
   gpu:
     product: nvidia-h200
     count: 1
-    # The whole card: 136 GiB, the largest booking this catalog's H200 profiles use, with
-    # 128 GiB of it for the engine. Not measured on an H200
-    # (journal 2026-11-27-initial-catalog-entry.md).
-    memory_bytes_per_device: 146028888064
+    # 139 GiB of the 140.4 GiB an H200 reports (143,771 MiB): 139.8 GiB are free on one, 0.6 GiB
+    # are held by other programs. 128 GiB of it are for the engine. Measured: the replica held
+    # 137.24 GiB at its benchmark's peak (journal 2026-11-29-first-start-on-h200.md).
+    memory_bytes_per_device: 149250113536
   cpu:
     architecture: amd64
   memory:
@@ -29,6 +29,12 @@ runtime:
   engine: vllm
   compose: compose.yaml
   engine_memory_booking_bytes_per_device: 137438953472
+  measured_gpu_memory_bytes_per_device:
+    model_weights: 23751169147
+    cuda_graphs: 3725884129
+    runtime_overhead: 23886812938
+    kv_cache: 95992519066
+  measured_kv_cache_tokens_per_replica: 1780727
 
 api:
   routing_model_id: inkling-2-mini
