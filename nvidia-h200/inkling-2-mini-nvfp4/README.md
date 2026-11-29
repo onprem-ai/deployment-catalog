@@ -1,19 +1,21 @@
-# Inkling 2 Mini (NVFP4, DSpark, FP8 KV cache, 1M context)
+# Inkling 2 Mini (NVFP4, DSpark, 16-bit KV cache, 1M context)
 
 [`thinkingmachines/Inkling-2-Mini`](https://huggingface.co/thinkingmachines/Inkling-2-Mini) on
 one H200 with vLLM, following
 [vLLM's recipe](https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini), which lists the H200
-as verified. The whole card is booked and a request may use the model's full context.
+as verified. The whole GPU is booked and a request may use the model's full context.
 
 ## This profile
 
 | | |
 |---|---|
-| GPU memory booked | 136 GiB, 128 GiB of it for the engine |
-| KV cache (estimated) | about 99 GiB, about 1.5M tokens, FP8 |
-| Tokens per request | 1,048,576 |
-| CPU limit | 6 |
-| Host memory limit | 20G |
+| GPU memory booked | 139 GiB, 128 GiB of it for the engine |
+| GPU memory at the benchmark's peak | 137.24 GiB |
+| KV cache | 89.4 GiB, 1,780,727 tokens, 16-bit (BF16) |
+| Tokens per request | 1,048,576 (1.70 such requests fit the KV cache) |
+| Time to ready | 4.0 minutes with the weights and the image on the machine |
+| CPU limit | 6 (1.5 used at the benchmark's peak) |
+| Host memory limit | 20G (10.85 GiB used at the benchmark's peak) |
 
 ## The model
 
@@ -26,35 +28,43 @@ as verified. The whole card is booked and a request may use the model's full con
 | Checkpoint | one 19.5 GB safetensors file, mixed NVFP4 and MXFP8, plus a 0.6 GB `mtp.safetensors` |
 | Reasoning | always on; the minimum effort does not fully disable it |
 
-## Does it fit
+## Speed on one H200
 
-Yes: 20.2 GB of weights on a 141 GB card.
+`benchmarks/2026-11-29-1117Z-llmperfbench.yaml`: 55 minutes, no failed request at any of 45
+levels.
 
-- The estimate uses the engine's memory as measured on a 96 GB GPU: 21.87 GiB of weights,
-  1.20 GiB of CUDA graphs, 5.5 GiB of other engine memory, and 15,543 tokens per GiB of FP8 KV
-  cache. With 128 GiB for the engine that leaves about 99 GiB for the KV cache: about 1.5M
-  tokens, 1.47 requests of the full context.
-- If the engine refuses to start with `--max-model-len 1048576`, lower it to 524288.
-- Above the engine's booking that measurement showed 3.9 GiB at 160 requests in flight; this
-  profile leaves 8 GiB.
+| Workload | 1 request | Plateau | Best |
+|---|---|---|---|
+| `max-prefill/1.0.0` | 15,093 prefill tok/s | 16 | 28,243 prefill tok/s at 32 |
+| `max-decode/1.1.0` | 299 decode tok/s, 3.3 ms per token | 112 | 5,434 decode tok/s at 128 |
+| `mixed-load/1.1.0` | 250 decode tok/s | 192 | 2,966 decode tok/s at 256 |
 
-## Speed
+The prompts of `max-decode` and `mixed-load` are random words, which the DSpark drafter
+guesses less often than real text. On real coding prompts (the `coding-greedy/1.0.0` workload,
+a probe of four levels) the same settings decode 381 tok/s for one request, 1,732 at 8, 4,382
+at 32 and 7,657 at 128 requests in flight.
 
-Not measured. The checkpoint is NVFP4 and MXFP8, which the H200 does not compute natively.
+The checkpoint is NVFP4 and MXFP8, which the H200 does not compute natively.
+
+## Settings that differ from the recipe
+
+- **16-bit KV cache, named outright (`--kv-cache-dtype bfloat16`).** This vLLM build accepts an
+  FP8 KV cache for this model only on GPUs of CUDA compute capability 12.x; on an H200 it
+  stops at start.
+- **CUDA graphs up to 2,048 tokens (`max_cudagraph_capture_size`).** With 7 draft tokens a
+  decode step is 8 tokens for each request, and the engine's default on an H200 captures
+  graphs up to 512 tokens, 64 requests. Above that the default lost a third of its
+  throughput (`max-decode`: 4,082 decode tok/s at 64 requests in flight, 2,514 at 80); with
+  2,048 tokens it keeps gaining (4,129 at 64, 4,736 at 80, 5,118 at 96).
+
+DSpark keeps the recipe's 7 draft tokens: the engine accepts no other count for this
+checkpoint.
 
 ## Image
 
 `vllm/vllm-openai:nightly-5aea30579ad672c3c35be43112b7a1f7b293a09e`, the nightly of 2026-11-26,
 pinned by its multi-arch digest. The recipe requires vLLM 0.35.0 or newer, which is not
-released. Move to the 0.35.0 release image when it exists.
-
-## Before this profile is more than a draft
-
-1. Start it on an H200; fill in `runtime.measured_gpu_memory_bytes_per_device` and the KV
-   cache's size from the engine's log; correct the two bookings and the context if needed.
-2. Run the answer checks and the platform benchmark; commit the benchmark file.
-3. One tuning round: FP8 against the 16-bit KV cache, and the number of DSpark draft tokens.
-4. Measure host memory against the 20G limit.
+released. It ran on driver 580.196.07.
 
 ## License
 

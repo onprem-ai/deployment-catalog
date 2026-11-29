@@ -1,0 +1,115 @@
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.json
+
+display:
+  name: Inkling 2 Small
+  subtitle: NVFP4 · DSpark · vision · 1M context · 8× GPU
+  logo: assets/logo.svg
+  short_description: >-
+    Thinking Machines' 594B-total / 17B-active multimodal MoE transformer (48 layers, 384
+    experts, 8 for each token): text and image input, reasoning with effort levels, tool
+    calling, NVFP4 and MXFP8 experts as shipped, DSpark speculative decoding.
+    Tensor-parallel across eight H200 GPUs with the model's full 1,048,576-token context and a
+    16-bit KV cache of 2.4M tokens.
+  maturity: experimental
+  author: onprem-ai
+
+hardware:
+  gpu:
+    product: nvidia-h200
+    count: 8
+    # 139 GiB of the 140.4 GiB an H200 reports (143,771 MiB): 139.8 GiB are free on one, 0.6 GiB
+    # are held by other programs. 134 GiB of it are for the engine. Measured: the replica held
+    # 138.88 GiB on each GPU at its benchmark's peak (journal/2026-11-29-first-start-on-eight-h200.md).
+    memory_bytes_per_device: 149250113536
+  cpu:
+    architecture: amd64
+  memory:
+    host_bytes: 103079215104
+
+runtime:
+  engine: vllm
+  compose: compose.yaml
+  engine_memory_booking_bytes_per_device: 143881404416
+  measured_gpu_memory_bytes_per_device:
+    model_weights: 51507395297
+    cuda_graphs: 3038689362
+    runtime_overhead: 14943214633
+    kv_cache: 79628693668
+  measured_kv_cache_tokens_per_replica: 2436846
+
+api:
+  routing_model_id: inkling-2-small
+  openai:
+    container: inference
+    port: 8080
+    openapi: https://raw.githubusercontent.com/openai/openai-openapi/38170fdddbb6a1813eae6c6587ee17cf2987185b/openapi.yaml
+    endpoints:
+    - POST /v1/chat/completions
+    - GET /v1/models
+
+model:
+  creator: Thinking Machines Lab
+  homepage: https://huggingface.co/thinkingmachines/Inkling-2-Small
+  released_at: '2026-11-12'
+  parameter_count: 594000000000
+  active_parameter_count: 17000000000
+  weights_disk_size_bytes: 393509915697
+  license:
+    expression: Apache-2.0
+    name: Apache License 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.txt
+    file: licenses/source-0-LICENSE.txt
+  mixture_of_experts: true
+  format: safetensors
+  quantization: nvfp4-mxfp8
+  speculative_decoding: dspark
+  capabilities:
+    input:
+    - text
+    - image
+    output:
+    - text
+    max_context_length: 1048576
+    reasoning: true
+    tool_use: true
+  weights:
+    main:
+      provider: huggingface
+      repository: thinkingmachines/Inkling-2-Small
+      revision: 885d78bfca61a7e9a498e33cfa7ad35850533b8c
+      files:
+      - chat_template.jinja
+      - config.json
+      - generation_config.json
+      - hf_quant_config.json
+      - model-00001-of-00024.safetensors
+      - model-00002-of-00024.safetensors
+      - model-00003-of-00024.safetensors
+      - model-00004-of-00024.safetensors
+      - model-00005-of-00024.safetensors
+      - model-00006-of-00024.safetensors
+      - model-00007-of-00024.safetensors
+      - model-00008-of-00024.safetensors
+      - model-00009-of-00024.safetensors
+      - model-00010-of-00024.safetensors
+      - model-00011-of-00024.safetensors
+      - model-00012-of-00024.safetensors
+      - model-00013-of-00024.safetensors
+      - model-00014-of-00024.safetensors
+      - model-00015-of-00024.safetensors
+      - model-00016-of-00024.safetensors
+      - model-00017-of-00024.safetensors
+      - model-00018-of-00024.safetensors
+      - model-00019-of-00024.safetensors
+      - model-00020-of-00024.safetensors
+      - model-00021-of-00024.safetensors
+      - model-00022-of-00024.safetensors
+      - model-00023-of-00024.safetensors
+      - model-00024-of-00024.safetensors
+      - model.safetensors.index.json
+      - mtp.safetensors
+      - processor_config.json
+      - special_tokens_map.json
+      - tiktoken/tokenizer.model
+      - tokenizer.json
+      - tokenizer_config.json
