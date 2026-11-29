@@ -3,7 +3,7 @@ $schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.js
 display:
   name: Inkling 2 Mini
   subtitle: NVFP4 · DSpark · vision · 1M context
-  logo: assets/logo.png
+  logo: assets/logo.svg
   short_description: >-
     Thinking Machines' 26.4B-total / 3.4B-active multimodal looped MoE transformer (the middle
     12 of 24 layers run three times): text and image input, reasoning, tool calling, mixed

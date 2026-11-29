@@ -3,7 +3,7 @@ $schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.js
 display:
   name: Inkling 2 Small
   subtitle: NVFP4 · DSpark · vision · 1M context · 8× GPU
-  logo: assets/logo.png
+  logo: assets/logo.svg
   short_description: >-
     Thinking Machines' 594B-total / 17B-active multimodal MoE transformer (48 layers, 384
     experts, 8 for each token): text and image input, reasoning with effort levels, tool
