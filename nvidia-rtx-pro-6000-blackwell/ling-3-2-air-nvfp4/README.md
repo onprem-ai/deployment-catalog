@@ -1,4 +1,4 @@
-# Ling 3.2 Air (third-party NVFP4 experts, MTP, 256K context, 1× GPU)
+# Ling 3.2 Air (NVFP4, MTP, 256K context, 1× GPU)
 
 > ⚠️ **Experimental, and the weights are a third party's.** inclusionAI publishes this model in
 > FP8 only. The NVFP4 build is primitive-ai's. On 2026-11-27 this profile started on an RTX PRO

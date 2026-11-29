@@ -2,15 +2,16 @@ $schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.js
 
 display:
   name: Ling 3.2 Air
-  subtitle: NVFP4 experts (third-party) · MTP · vision · 256K context
+  subtitle: NVFP4 · MTP · vision · 256K context
   logo: assets/logo.png
   short_description: >-
     inclusionAI's 124B-total / 5.5B-active multimodal hybrid-linear MoE for workflow automation
     and professional documents: text and image input, reasoning, tool calling. primitive-ai's
     NVFP4 build of the routed experts (77.9 GB against the publisher's 129 GB FP8), which its
     maker reports running on one RTX PRO 6000 Blackwell. Only tensors, JSON and the chat
-    template come from the third-party repository; the model's Python code comes from
-    inclusionAI's own. MTP speculative decoding, 262,144-token context.
+    template come from the third-party repository; the model's processor code, from
+    inclusionAI's own repository, is part of the image. MTP speculative decoding,
+    262,144-token context.
   maturity: experimental
   author: onprem-ai
 
