@@ -15,7 +15,7 @@ platform-alpha.
 | Terminal-Bench (40) | 22/40 (55.0 %) | passed 22, timeout 18 | 264k | 35k | 1,384 s | gateway | 8 | 2026-11-29 |
 | SWE-bench Verified Mini (50) | 47/50 (94.0 %) | passed 47, wrong answer 3 | 1.32M | 13k | 443 s | gateway | 8 | 2026-11-29 |
 | Aider Polyglot pass@1 (225) | 57/225 (25.3 %) | timeout 112, passed 57, wrong answer 52, compile error 4 | 112k | 23k | 4,931 s | gateway | 8 | 2026-11-29 |
-| SWE-bench polyglot (60) | running | | | | | | | |
+| SWE-bench polyglot (60) | 55/60 (91.7 %) | passed 55, wrong answer 5 | 1.31M | 13k | 436 s | gateway | 6 | 2026-11-30 |
 
 Per solved task: the tokens and agent time of all tasks divided by the tasks passed, so failed tasks count as cost.
 
@@ -28,7 +28,7 @@ Per solved task: the tokens and agent time of all tasks divided by the tasks pas
 
 ## The card it ran on
 
-- Terminal-Bench (40), SWE-bench Verified Mini (50), Aider Polyglot pass@1 (225): compose sha256 `dcc1474ecb4e9f33`, first in deployment-catalog commit `57a249f67a29` (2026-11-28); image `onpremai/vllm-hy4-flash:77766db-sm120-diskengram1`; file `benchmarks/2026-11-29-0121Z-agentbench-coding.yaml`.
+- Terminal-Bench (40), SWE-bench Verified Mini (50), Aider Polyglot pass@1 (225), SWE-bench polyglot (60): compose sha256 `dcc1474ecb4e9f33`, first in deployment-catalog commit `57a249f67a29` (2026-11-28); image `onpremai/vllm-hy4-flash:77766db-sm120-diskengram1`; file `benchmarks/2026-11-29-0121Z-agentbench-coding.yaml`.
 
 ## All models
 
@@ -36,12 +36,12 @@ Per solved task: the tokens and agent time of all tasks divided by the tasks pas
 |---|---|---|---|---|---|---|
 | DeepSeek V4.1 Flash 1017 prune210-coder | 2 | 502B (16B) | 24/40 (60.0 %) | 46/50 (92.0 %) | 107/225 (47.6 %) | 56/60 (93.3 %) * |
 | DeepSeek V4.1 Flash 1017 prune224 (deprecated) | 2 | 515B (16B) | 22/40 (55.0 %) | 47/50 (94.0 %) | 39/225 (17.3 %) | 55/60 (91.7 %) * |
-| DeepSeek V4.1 Flash 1017, unpruned | 4 | 748B (16B) | 20/40 (50.0 %) | 45/50 (90.0 %) | 113/225 (50.2 %) | pending |
+| DeepSeek V4.1 Flash 1017, unpruned | 4 | 748B (16B) | 20/40 (50.0 %) | 45/50 (90.0 %) | 113/225 (50.2 %) | not run |
 | ERNIE 5.5 Flash Preview | 2 | 280B (14B) | 32/40 (80.0 %) | 47/50 (94.0 %) | 112/225 (49.8 %) | 57/60 (95.0 %) * |
-| Qwen3.8 Flash Next | 2 | 176B (6B) | 24/40 (60.0 %) | 50/50 (100.0 %) | 107/225 (47.6 %) | pending |
+| Qwen3.8 Flash Next | 2 | 176B (6B) | 24/40 (60.0 %) | 50/50 (100.0 %) | 107/225 (47.6 %) | not run (stopped after 4 of 60 tasks by decision) |
 | DeepSeek V4 Flash 0731 | 2 | 284B (13B) | 26/40 (65.0 %) | 42/50 (84.0 %) | 72/225 (32.0 %) | 47/60 (78.3 %) |
 | Ling 3.2 Air | 1 | 124B (5.5B) | 22/40 (55.0 %) | 49/50 (98.0 %) | 75/225 (33.3 %) | 54/60 (90.0 %) |
-| Hy4 Flash | 2 | 220B (12B) | 22/40 (55.0 %) | 47/50 (94.0 %) | 57/225 (25.3 %) | running |
+| Hy4 Flash | 2 | 220B (12B) | 22/40 (55.0 %) | 47/50 (94.0 %) | 57/225 (25.3 %) | 55/60 (91.7 %) |
 
 \* the polyglot run used a newer version of the card than the other three benchmarks (see each card's entry).
 
@@ -51,12 +51,12 @@ Per solved task (all tasks' tokens and agent time divided by the tasks passed; f
 |---|---|---|---|
 | DeepSeek V4.1 Flash 1017 prune210-coder | 1.02M / 10k, 155 s (harness) | 791k / 8,533, 209 s | 6 |
 | DeepSeek V4.1 Flash 1017 prune224 (deprecated) | 1.74M / 13k, 1,305 s (harness) | 1.26M / 12k, 391 s | 4 |
-| DeepSeek V4.1 Flash 1017, unpruned | 749k / 8,000, 661 s (harness) | pending |  |
+| DeepSeek V4.1 Flash 1017, unpruned | 749k / 8,000, 661 s (harness) | not run |  |
 | ERNIE 5.5 Flash Preview | 1.47M / 19k, 529 s (harness) | 2.16M / 21k, 472 s | 6 |
-| Qwen3.8 Flash Next | 2.52M / 28k, 678 s (harness) | pending |  |
+| Qwen3.8 Flash Next | 2.52M / 28k, 678 s (harness) | not run |  |
 | DeepSeek V4 Flash 0731 | 2.08M / 18k, 265 s (harness) | 1.99M / 19k, 274 s | 6 |
 | Ling 3.2 Air | 3.05M / 30k, 753 s (gateway) | 3.72M / 34k, 1,700 s | 6 |
-| Hy4 Flash | 1.32M / 13k, 443 s (gateway) | pending |  |
+| Hy4 Flash | 1.32M / 13k, 443 s (gateway) | 1.31M / 13k, 436 s | 6 |
 
 Read with care:
 
