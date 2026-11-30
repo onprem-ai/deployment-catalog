@@ -15,7 +15,10 @@ hardware:
   gpu:
     product: nvidia-rtx-pro-6000-blackwell
     count: 2
-    memory_bytes_per_device: 102005473280
+    # 96,256 MiB (94 GiB), the target of the product (its total minus 1 GiB for the driver):
+    # the measured peak stays below it with the engine booking below (journal
+    # 2026-11-30-0840-gpu-memory-within-the-booking.md).
+    memory_bytes_per_device: 100931731456
   cpu:
     architecture: amd64
   memory:
@@ -24,13 +27,17 @@ hardware:
 runtime:
   engine: vllm
   compose: compose.yaml
-  engine_memory_booking_bytes_per_device: 99857989632
+  # Share 0.966 of the usable 97,251 MiB per GPU for the engine (weights, CUDA graphs,
+  # activations, KV cache); under load it takes about 1.7 GiB more, which the hardware
+  # booking holds.
+  engine_memory_booking_bytes_per_device: 98507912380
+  # At the peak under load (journal 2026-11-30-0840-gpu-memory-within-the-booking.md).
   measured_gpu_memory_bytes_per_device:
     model_weights: 85212151152
     cuda_graphs: 257698037
-    runtime_overhead: 6270568368
-    kv_cache: 9910637035
-  measured_kv_cache_tokens_per_replica: 539477
+    runtime_overhead: 6321501040
+    kv_cache: 8554227243
+  measured_kv_cache_tokens_per_replica: 465642
 
 api:
   routing_model_id: deepseek-v4-flash

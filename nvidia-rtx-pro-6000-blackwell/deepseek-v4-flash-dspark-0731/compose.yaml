@@ -12,7 +12,7 @@ services:
           --block-size 256 \
           --tensor-parallel-size 2 \
           --disable-custom-all-reduce \
-          --gpu-memory-utilization 0.98 \
+          --gpu-memory-utilization 0.966 \
           --max-model-len 262144 --max-num-seqs 32 \
           --max-num-batched-tokens 4096 \
           --max-cudagraph-capture-size 192 \
