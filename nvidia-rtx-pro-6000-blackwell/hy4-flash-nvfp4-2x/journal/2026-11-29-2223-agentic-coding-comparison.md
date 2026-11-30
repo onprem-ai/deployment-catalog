@@ -12,10 +12,10 @@ platform-alpha.
 
 | Benchmark | Passed | Outcomes | Input tokens per solved task | Output tokens per solved task | Agent time per solved task | Tokens counted by | Agents on the replica (most at once) | Measured |
 |---|---|---|---|---|---|---|---|---|
-| Terminal-Bench (40) | 22/40 (55.0 %) | passed 22, timeout 18 | 264k | 35k | 1,384 s | gateway | 5 | 2026-11-29 |
-| SWE-bench Verified Mini (50) | 47/50 (94.0 %) | passed 47, wrong answer 3 | 1.32M | 13k | 443 s | gateway | 5 | 2026-11-29 |
-| Aider Polyglot pass@1 (225) | running | | | | | | | |
-| SWE-bench polyglot (60) | pending | | | | | | | |
+| Terminal-Bench (40) | 22/40 (55.0 %) | passed 22, timeout 18 | 264k | 35k | 1,384 s | gateway | 8 | 2026-11-29 |
+| SWE-bench Verified Mini (50) | 47/50 (94.0 %) | passed 47, wrong answer 3 | 1.32M | 13k | 443 s | gateway | 8 | 2026-11-29 |
+| Aider Polyglot pass@1 (225) | 57/225 (25.3 %) | timeout 112, passed 57, wrong answer 52, compile error 4 | 112k | 23k | 4,931 s | gateway | 8 | 2026-11-29 |
+| SWE-bench polyglot (60) | running | | | | | | | |
 
 Per solved task: the tokens and agent time of all tasks divided by the tasks passed, so failed tasks count as cost.
 
@@ -23,11 +23,12 @@ Per solved task: the tokens and agent time of all tasks divided by the tasks pas
 
 - Sampling from the card: temperature 0.9, top_p 1.0, reasoning_effort high.
 - Terminal-Bench: Harbor 0.27.0, terminus-2, each task's own timeout. SWE-bench Verified Mini and polyglot: mini-swe-agent 2.4.6, 3,000 s per task. Aider Polyglot: Aider 0.86.2, 1,800 s per task, one attempt, pass@1.
+- settings_deviation (Aider): temperature 0, top_p not sent, reasoning_effort not sent. Aider 0.86.2 sent its default for unknown models (temperature 0, no top_p, no reasoning setting); thinking followed the engine's default.
 - Concurrency: the card's request limit is 32; the table gives the most agents at once on the replica.
 
 ## The card it ran on
 
-- Terminal-Bench (40), SWE-bench Verified Mini (50): compose sha256 `dcc1474ecb4e9f33`, first in deployment-catalog commit `57a249f67a29` (2026-11-28); image `onpremai/vllm-hy4-flash:77766db-sm120-diskengram1`; file `benchmarks/2026-11-29-0121Z-agentbench-coding.yaml` (not yet committed: the run is still going).
+- Terminal-Bench (40), SWE-bench Verified Mini (50), Aider Polyglot pass@1 (225): compose sha256 `dcc1474ecb4e9f33`, first in deployment-catalog commit `57a249f67a29` (2026-11-28); image `onpremai/vllm-hy4-flash:77766db-sm120-diskengram1`; file `benchmarks/2026-11-29-0121Z-agentbench-coding.yaml`.
 
 ## All models
 
@@ -39,8 +40,8 @@ Per solved task: the tokens and agent time of all tasks divided by the tasks pas
 | ERNIE 5.5 Flash Preview | 2 | 280B (14B) | 32/40 (80.0 %) | 47/50 (94.0 %) | 112/225 (49.8 %) | 57/60 (95.0 %) * |
 | Qwen3.8 Flash Next | 2 | 176B (6B) | 24/40 (60.0 %) | 50/50 (100.0 %) | 107/225 (47.6 %) | pending |
 | DeepSeek V4 Flash 0731 | 2 | 284B (13B) | 26/40 (65.0 %) | 42/50 (84.0 %) | 72/225 (32.0 %) | 47/60 (78.3 %) |
-| Ling 3.2 Air | 1 | 124B (5.5B) | 22/40 (55.0 %) | 49/50 (98.0 %) | 75/225 (33.3 %) | running |
-| Hy4 Flash | 2 | 220B (12B) | 22/40 (55.0 %) | 47/50 (94.0 %) | running | pending |
+| Ling 3.2 Air | 1 | 124B (5.5B) | 22/40 (55.0 %) | 49/50 (98.0 %) | 75/225 (33.3 %) | 54/60 (90.0 %) |
+| Hy4 Flash | 2 | 220B (12B) | 22/40 (55.0 %) | 47/50 (94.0 %) | 57/225 (25.3 %) | running |
 
 \* the polyglot run used a newer version of the card than the other three benchmarks (see each card's entry).
 
@@ -54,7 +55,7 @@ Per solved task (all tasks' tokens and agent time divided by the tasks passed; f
 | ERNIE 5.5 Flash Preview | 1.47M / 19k, 529 s (harness) | 2.16M / 21k, 472 s | 6 |
 | Qwen3.8 Flash Next | 2.52M / 28k, 678 s (harness) | pending |  |
 | DeepSeek V4 Flash 0731 | 2.08M / 18k, 265 s (harness) | 1.99M / 19k, 274 s | 6 |
-| Ling 3.2 Air | 3.05M / 30k, 753 s (gateway) | pending |  |
+| Ling 3.2 Air | 3.05M / 30k, 753 s (gateway) | 3.72M / 34k, 1,700 s | 6 |
 | Hy4 Flash | 1.32M / 13k, 443 s (gateway) | pending |  |
 
 Read with care:
@@ -68,7 +69,10 @@ Read with care:
   with at most 8. Pass rates on SWE-bench and Aider hardly depend on it. The polyglot runs ran alone on
   their replica with 6 agents (prune224: 4, its request limit), so their times are comparable.
 - **Aider's sampling.** Aider 0.86.2 sends only temperature 0 for a model it does not know (no top_p, no
-  reasoning setting) and did so for every model alike (settings_deviation in each file).
+  reasoning setting) and did so for every model alike (settings_deviation in each file). Hy4 Flash, whose
+  card sets temperature 0.9, took it worst: 208 of its 725 Aider requests ran into the agent's 600 s
+  client timeout (at about 74 tok/s, some 44k tokens without a finished answer) and 112 of 225 tasks hit
+  the 1,800 s task timeout, so its Aider score shows greedy decoding, not the card's sampling.
 - **Token counts.** For the first six models the Terminal-Bench, SWE-bench Verified Mini and Aider tokens
   are what the harness recorded, which misses part of the traffic (for Qwen3.8 the harness saw 43 % of the
   output tokens the gateway counted, for ERNIE 5.5 60 %); Ling 3.2 Air and Hy4 Flash, and every polyglot
