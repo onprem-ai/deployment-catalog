@@ -26,3 +26,17 @@ replaces tensors of the same shape, so their memory is the same; the values are 
 measurement (one fresh 188,499-token prompt plus 8 parallel 46,191-token prompts): peak 95,443 MiB per GPU,
 813 MiB below the 96,256 MiB hardware booking, KV pool 994,560 tokens. The cyber card's own peak under
 agentic load before the fix was 96,938 MiB (682 MiB over).
+
+## Re-measured with a 10 Hz sampler (2026-11-30 09:15 UTC)
+
+The earlier figures came from `nvidia-smi` read every few seconds, which another card showed to miss
+short peaks during a long prefill. Re-measured on the coder card (the cyber card has the same size and
+settings) with `nvidia-smi` streaming ten readings per second per GPU on the node, same load (one fresh
+188,499-token prompt, then 8 parallel 46,191-token prompts, all answers correct):
+
+| Phase | Peak per GPU | Margin to 96,256 MiB |
+|---|---|---|
+| After the long prompt | 95,439 MiB | 817 MiB |
+| During the 8 parallel prompts | 95,443 MiB | 813 MiB |
+
+Unchanged: the long prefill has no short spike on this card. The engine booking stays at 0.928.
