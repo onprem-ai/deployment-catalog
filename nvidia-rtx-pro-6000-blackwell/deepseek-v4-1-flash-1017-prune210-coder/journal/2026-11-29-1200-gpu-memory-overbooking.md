@@ -34,3 +34,17 @@ Under the agentic polyglot load at 0.932 the peak was 93,314 MiB; the long promp
 KV pool at 0.928: 994,560 tokens (2.15 GiB per GPU), about five full 200k requests. The measured
 breakdown in ai-deploy.yaml is this run's: weights 84.96 GiB, KV 2.15 GiB, CUDA graphs 0.31 GiB, and the
 rest of the peak as runtime overhead (prefill and indexer buffers, CUDA context, NCCL).
+
+## Re-measured with a 10 Hz sampler (2026-11-30 09:15 UTC)
+
+The earlier figures came from `nvidia-smi` read every few seconds, which another card showed to miss
+short peaks during a long prefill. Re-measured on the coder card (the cyber card has the same size and
+settings) with `nvidia-smi` streaming ten readings per second per GPU on the node, same load (one fresh
+188,499-token prompt, then 8 parallel 46,191-token prompts, all answers correct):
+
+| Phase | Peak per GPU | Margin to 96,256 MiB |
+|---|---|---|
+| After the long prompt | 95,439 MiB | 817 MiB |
+| During the 8 parallel prompts | 95,443 MiB | 813 MiB |
+
+Unchanged: the long prefill has no short spike on this card. The engine booking stays at 0.928.
