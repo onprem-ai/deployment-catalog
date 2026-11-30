@@ -1,0 +1,96 @@
+services:
+  inference:
+    # vLLM's recipe (recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro) requires vLLM >= 0.35.0, which is
+    # not released, and names this image, vLLM's Kimi K3.1 build. The tag's multi-arch manifest
+    # is pinned so the image cannot change upstream.
+    image: vllm/vllm-openai:kimi-k31@sha256:904520f3fefc32414abcedf6ba8dadc9c5978db1bcdaf40f58d6b9036ef30a99
+    # The command is the recipe's baseline for eight B300 (--trust-remote-code,
+    # --tensor-parallel-size 8, --max-num-seqs 128,
+    # --no-enable-flashinfer-autotune, the kimi_k3 reasoning and tool-call parsers with
+    # --enable-auto-tool-choice, and --override-generation-config with the model card's
+    # sampling), with the model path, the served name and the API port, plus:
+    # - DSpark, the recipe's opt-in speculative decoding: its drafter
+    #   (Inferact/Kimi-K3.1-Pro-DSpark, mounted at /models/draft) with 3 draft tokens where the
+    #   recipe names 5: with 5, each request's drafter state left less KV cache and requests
+    #   queued above 48 in flight; with 3, max-decode reached 3,673 decode tok/s against 2,824,
+    #   and one request lost 4% (journal 2026-11-29-first-start-on-eight-b300.md, the probe);
+    # - --max-model-len 1048576, the model's context, written out;
+    # - --kv-cache-dtype fp8, named outright: the recipe's B300 presets use it;
+    # - --gpu-memory-utilization, which the deploy replaces with the engine booking's share;
+    # - --enable-prefix-caching written out.
+    # - without the recipe's --load-format fastsafetensors: with it, NVIDIA's NIM for this
+    #   model loaded one of 12 weight parts in 165 s on this hardware, 33 minutes in all with
+    #   the files in the machine's file cache, and the inference node ends a replica that
+    #   loads longer than 30 minutes.
+    # - --max-num-batched-tokens 16384, the prefill chunk, named outright: it is the value this
+    #   vLLM build chose for this model when the option was not set (NVIDIA's NIM recipe
+    #   sets 8192);
+    # - --api-server-count 8: eight front-end processes. The prompt encoding and the tokenizer
+    #   are Python code from the checkpoint; with one process, Mistral Large 4 on B300 was too
+    #   busy at 128 requests in flight to answer the inference node's health check, and the
+    #   node restarted the engine.
+    # --no-enable-flashinfer-autotune: the recipe says the autotune adds about two hours to
+    # the start. --max-num-seqs 128: the recipe says the engine's default does not fit the
+    # KV cache on B300.
+    # Not set: --max-num-batched-tokens.
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        set -euo pipefail
+        exec vllm serve /models/model \
+          --served-model-name kimi-k3.1-pro \
+          --host 0.0.0.0 --port 8080 \
+          --trust-remote-code \
+          --tensor-parallel-size 8 \
+          --gpu-memory-utilization 0.9457 \
+          --max-model-len 1048576 \
+          --max-num-seqs 128 \
+          --kv-cache-dtype fp8 \
+          --no-enable-flashinfer-autotune \
+          --override-generation-config '{"temperature":1.0,"top_p":0.95}' \
+          --reasoning-parser kimi_k3 \
+          --tool-call-parser kimi_k3 \
+          --enable-auto-tool-choice \
+          --enable-prefix-caching \
+          --max-num-batched-tokens 16384 \
+          --api-server-count 8 \
+          --speculative-config '{"method":"dspark","model":"/models/draft","num_speculative_tokens":3,"draft_sample_method":"probabilistic"}'
+    environment:
+      HF_HUB_OFFLINE: "1"
+      # The recipe's value: loading 1.5 TB of weights takes longer than the engine's
+      # default wait for its workers.
+      VLLM_ENGINE_READY_TIMEOUT_S: "3600"
+    volumes:
+      - model:/models/model:ro
+      - draft:/models/draft:ro
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 240
+      start_period: 3600s
+    # Limits not measured yet: at most 96 CPUs and 512G of host memory; the journal has
+    # the use measured on eight B300.
+    shm_size: 64gb
+    deploy:
+      resources:
+        reservations:
+          cpus: "16"
+          memory: 64G
+          devices:
+            - driver: nvidia
+              count: 8
+              capabilities: [gpu]
+        limits:
+          cpus: "96"
+          memory: 512G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main
+  draft:
+    x-ai-deploy:
+      weights: draft
