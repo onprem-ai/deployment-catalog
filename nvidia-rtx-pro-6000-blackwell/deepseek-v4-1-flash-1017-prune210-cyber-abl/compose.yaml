@@ -14,7 +14,7 @@ services:
         python3 /opt/profile-files/make_view_prune.py /models/model /opt/model-view
         exec /opt/dsv41/bin/dsv41-start python3 -m sglang.launch_server \
           --model-path /opt/model-view \
-          --served-model-name deepseek-v4.1-flash-cyber-abliterated \
+          --served-model-name deepseek-v4.1-flash-cyber \
           --trust-remote-code --load-format safetensors \
           --model-loader-extra-config '{"enable_multithread_load": false}' \
           --tp 2 --ep-size 2 --disable-custom-all-reduce \
