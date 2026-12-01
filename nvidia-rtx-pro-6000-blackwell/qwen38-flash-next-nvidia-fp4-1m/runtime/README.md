@@ -5,7 +5,7 @@ Docker Hub, experimental (see the registry rules in [`../README.md`](../README.m
 | Image | For | Layers |
 |---|---|---|
 | `onpremai/vllm-qwen38-flash-next:20261121-base` | no profile: the base of the two below | one layer, 7.578 GiB |
-| `onpremai/vllm-qwen38-flash-next:20261121-1gpu` | the one-GPU profile `qwen38-flash-next-nvidia-fp4-1m` | the base + one cache layer, 0.128 GiB |
+| `onpremai/vllm-qwen38-flash-next:20261121-1gpu` | the one-GPU profile `qwen38-flash-next-nvidia-fp4-1m`, and `qwen38-flash-next-nvidia-fp4-1m-disk` (same image; its start script swaps in a native-AIO PLE reader, which b12x compiles at start) | the base + one cache layer, 0.128 GiB |
 | `onpremai/vllm-qwen38-flash-next:20261121-2gpu-v2` | the two-GPU profile `qwen38-flash-next-nvidia-fp4-1m-tp2` | the base + one cache layer, 0.239 GiB |
 
 The base is the pinned image of the profiles of `onprem-ai/deployment-catalog` (`ghcr.io/local-inference-lab/vllm:release-10152026`) **without

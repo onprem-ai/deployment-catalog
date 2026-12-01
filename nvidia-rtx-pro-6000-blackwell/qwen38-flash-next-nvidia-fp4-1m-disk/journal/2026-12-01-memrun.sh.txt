@@ -1,0 +1,42 @@
+#!/bin/bash
+# Full memory run: start replicas at once, wait for ready, run load on all at once, summarize.
+# Usage: memrun.sh LIMIT GPU [GPU ...]
+set -uo pipefail
+LIMIT=$1; shift; GPUS=("$@")
+T=~/ple-aio-test; CARD=~/ple-card-test/qwen38-flash-next-nvidia-fp4-1m-disk
+W=/home/ops/onprem-ai/abliteration/base-model/nvidia-qwen38-flash-next-fp4
+tag=mem-$LIMIT-${#GPUS[@]}r${TAG:+-$TAG}; out=$T/$tag.tsv; stop=$T/$tag.stop; rm -f $stop
+names=$(python3 -I $T/src/memtest.py $CARD $W $LIMIT "${GPUS[@]}") || exit 1
+bash $T/src/memsample.sh $out $stop $names & sampler=$!
+echo "started: $names (limit $LIMIT)"
+for n in $names; do
+  for i in $(seq 1 ${WAIT:-120}); do
+    docker logs $n 2>&1 | grep -q "Application startup complete" && { echo "$n ready after $((i*10))s"; break; }
+    [ "$(docker inspect -f {{.State.Status}} $n)" != running ] && { echo "$n EXITED: $(docker inspect -f '{{.State.OOMKilled}} exit={{.State.ExitCode}}' $n)"; docker logs $n 2>&1 | tail -5; break; }
+    sleep 10
+  done
+done
+echo "--- startup done $(date +%T)" >> $out
+for n in $names; do docker logs $n 2>&1 | grep -E "compiler workers|compilations|Model loading took" | tail -3 | cut -c1-160
+  docker logs -t $n 2>&1 | grep -m1 -E "ple-disk-setup" | cut -c1-30 | sed 's/^/first log line at /'
+  docker logs -t $n 2>&1 | grep -m1 -E "startup complete" | cut -c1-30 | sed 's/^/ready at /'; done
+bench_all(){ local pids=(); for n in $names; do
+    ip=$(docker inspect -f "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}" $n)
+    python3 -I $T/src/bench.py http://$ip:8080 qwen3.8-flash-next $1 16 32 > $T/$tag.$n.bench-$1.log 2>&1 & pids+=($!)
+  done; wait "${pids[@]}"; }
+bench_all prefill; echo "--- prefill c16 done $(date +%T)" >> $out
+bench_all decode;  echo "--- decode c16 done $(date +%T)" >> $out
+pids=(); for n in $names; do
+  docker cp $T/src/needle.py $n:/tmp/needle.py >/dev/null
+  docker exec $n python3 /tmp/needle.py http://127.0.0.1:8080/v1 qwen3.8-flash-next 400000 1040000 > $T/$tag.$n.needle.log 2>&1 & pids+=($!)
+done; wait "${pids[@]}"
+echo "--- needle 400k+1M done $(date +%T)" >> $out
+touch $stop; wait $sampler
+for n in $names; do
+  echo "== $n: $(docker inspect -f 'status={{.State.Status}} oomkilled={{.State.OOMKilled}}' $n)"
+  awk -F'\t' -v n=$n '$2==n{if($3>a)a=$3; if($3+$5+$6>u)u=$3+$5+$6; if($8>p)p=$8; h=$9; m=$10; o=$11; k=$12; last=$3}
+    END{printf "anon peak %d MiB, anon+shmem+kernel peak %d MiB, cgroup peak %d MiB, anon at end %d MiB, events high=%d max=%d oom=%d oom_kill=%d\n",a,u,p,last,h,m,o,k}' $out
+  cat $T/$tag.$n.*bench*.log 2>/dev/null | cut -c1-200
+  grep -c PASS $T/$tag.$n.needle.log | sed 's/^/needle PASS: /'; grep -v PASS $T/$tag.$n.needle.log | head -3
+done
+awk -F'\t' '$2=="host"{if($3>u)u=$3; if(min==""||$4<min)min=$4} END{printf "host: used peak %d MiB, available min %d MiB\n",u,min}' $out
