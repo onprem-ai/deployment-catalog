@@ -9,7 +9,7 @@ display:
     layer that carry the most routing mass on real coding requests, so it fits two RTX PRO 6000 Blackwell
     GPUs with the full DSpark drafter, 8 parallel requests and 200k context. Native FP4 experts, Engram tables
     read from local disk, upstream SGLang (pinned September build).
-  maturity: experimental
+  maturity: stable
   author: onprem-ai
 
 hardware:
