@@ -9,7 +9,8 @@ folder is the code.
 ## Method
 
 1. **Count routing on the unpruned model.** `container-files/abl41.py` of the abliteration
-   pipeline (platform-alpha `dev/abliteration/deepseek-v4-1-flash-1017/`) with `ABL_ROUTING=1`, on a four-GPU card (the official
+   pipeline (`runtime/abliteration/` of the card `deepseek-v4-1-flash-1017-abl`, branch
+   `abliterated`) with `ABL_ROUTING=1`, on a four-GPU card (the official
    1017 card, or the abliterated card for the cyber variant): a hook on every target layer's router
    (`mlp.gate`) recomputes the text-token routing (sqrtsoftplus scores plus the correction bias, top 6,
    renormalized) and sums, per expert, the routed-token count and the gate-weight mass, separately for
