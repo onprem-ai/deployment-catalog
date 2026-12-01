@@ -5,11 +5,9 @@ display:
   subtitle: SGLang, disk Engram
   logo: assets/logo.svg
   short_description: >-
-    DeepSeek V4.1 Flash 1017 on upstream SGLang (pinned September build) with a community
-    adapter that reads the 183 GiB Engram tables from local disk with O_DIRECT and native AIO
-    through a bounded RAM cache. 748B parameters, 16B active per output token, FP4 experts and
-    FP8 dense weights, DSpark speculative decoding. Tensor-parallel across four RTX PRO 6000
-    Blackwell GPUs; fits hosts with little RAM.
+    The model that made DeepSeek retire its own flagship: released openly in September 2026,
+    V4.1 Flash took over all of V4-Pro's traffic, and its Engram memory adds knowledge as a
+    fast lookup table instead of more computation.
   maturity: stable
   author: onprem-ai
 

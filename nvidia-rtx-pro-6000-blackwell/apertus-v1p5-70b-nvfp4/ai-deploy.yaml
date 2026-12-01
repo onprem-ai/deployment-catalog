@@ -5,8 +5,9 @@ display:
   subtitle: NVFP4
   logo: assets/logo.svg
   short_description: >-
-    Mixed NVFP4, FP8, and BF16 quantization of Apertus v1.5 70B with a 229,376-token qualified
-    primary configuration.
+    Switzerland's own AI model, built by EPFL, ETH Zurich and CSCS on the Alps supercomputer:
+    one of the world's largest fully open language models, with public weights, data and code,
+    trained on more than 1,000 languages including Swiss German and Romansh.
   maturity: stable
   author: onprem-ai
 

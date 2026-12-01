@@ -5,11 +5,9 @@ display:
   subtitle: MXFP4 · DSpark · vision · 1M context · 8× GPU
   logo: assets/logo.svg
   short_description: >-
-    Moonshot AI's 2.8T-total / 104B-active multimodal MoE (93 layers: 69 linear-attention
-    and 24 sparse-attention) for agentic coding and knowledge work: text and image input,
-    reasoning with effort levels, tool calling. MXFP4 routed experts as Moonshot ships them,
-    tensor-parallel across eight B300 GPUs with the model's full 1,048,576-token context,
-    FP8 KV cache, DSpark speculative decoding.
+    Moonshot AI's 2.8-trillion-parameter flagship: the highest-ranked open-weight model on
+    Artificial Analysis' Intelligence Index when its weights came out in November 2026, and
+    within a point of Claude Opus 5.5 on coding-agent tasks.
   maturity: stable
   author: onprem-ai
 
@@ -50,7 +48,7 @@ api:
 model:
   creator: Moonshot AI
   homepage: https://huggingface.co/moonshotai/Kimi-K3.1-Pro
-  released_at: '2026-11-02'
+  released_at: '2026-11-04'
   parameter_count: 2800000000000
   active_parameter_count: 104000000000
   weights_disk_size_bytes: 1566315797414
