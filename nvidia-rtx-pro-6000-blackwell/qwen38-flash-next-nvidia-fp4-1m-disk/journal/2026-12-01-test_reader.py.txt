@@ -1,0 +1,73 @@
+"""Byte-exact check of b12x's native PLE reader against a plain file read.
+
+Run inside the vLLM Qwen3.8 Flash Next image with the reader under test
+already copied into b12x/loader/_ple_reader.c. Usage: python3 test_reader.py <dir on a real disk>
+"""
+import os
+import sys
+
+import numpy as np
+
+from b12x.loader._native import load
+
+work = sys.argv[1]
+rng = np.random.default_rng(1234)
+
+SHARD_ROWS = int(os.environ.get("SHARD_ROWS", 1000)); TABLE_ROWS = SHARD_ROWS * 5 // 2  # 3 shards, the last one short
+W, S = 80, 10                         # NVFP4 row + its scale bytes
+OFFSETS = [123, 123 + SHARD_ROWS * W + 4096 * 3]    # weights: unaligned start; both shards in one file
+weights = rng.integers(0, 256, (TABLE_ROWS, W), dtype=np.uint8)
+scales = rng.integers(0, 256, (TABLE_ROWS, S), dtype=np.uint8)
+
+wpath, spath, w2path = (os.path.join(work, n) for n in ("w01.bin", "s.bin", "w2.bin"))
+with open(wpath, "wb") as f:
+    f.write(b"\xAA" * OFFSETS[0]); f.write(weights[0:SHARD_ROWS].tobytes())
+    f.seek(OFFSETS[1]); f.write(weights[SHARD_ROWS:2 * SHARD_ROWS].tobytes()); f.write(b"\xBB" * 5000)
+with open(w2path, "wb") as f:
+    f.write(weights[2 * SHARD_ROWS:].tobytes()); f.write(b"\xCC" * 7000)
+with open(spath, "wb") as f:
+    f.write(b"\xDD" * 4093); f.write(scales.tobytes()); f.write(b"\xEE" * 3000)
+
+native = load()
+failures = 0
+for depth in (1, 7, 64):
+    for tp_start, tp_end in ((0, TABLE_ROWS), (SHARD_ROWS * 7 // 10, SHARD_ROWS * 21 // 10)):
+        r = native.ple_reader(SHARD_ROWS, TABLE_ROWS, tp_start, tp_end, W, S, 4096, depth)
+        native.ple_reader_add(r, 0, wpath, OFFSETS[0], False)
+        native.ple_reader_add(r, 1, wpath, OFFSETS[1], False)
+        native.ple_reader_add(r, 2, w2path, 0, False)
+        for shard in range(3):
+            native.ple_reader_add(r, shard, spath, 4093 + shard * SHARD_ROWS * S, True)
+        for trial in range(20):
+            count = int(rng.integers(1, 4097))
+            ids = rng.integers(-50, TABLE_ROWS + 50, count, dtype=np.int64)
+            ids[: count // 4] = ids[0]                      # duplicates
+            out_w = np.full((4096, W), 0x5A, np.uint8)
+            out_s = np.full((4096, S), 0x5A, np.uint8)
+            native.ple_reader_run(r, ids, out_w, out_s, count)
+            inside = (ids >= tp_start) & (ids < tp_end)
+            exp_w = np.zeros((count, W), np.uint8); exp_w[inside] = weights[ids[inside]]
+            exp_s = np.zeros((count, S), np.uint8); exp_s[inside] = scales[ids[inside]]
+            ok = np.array_equal(out_w[:count], exp_w) and np.array_equal(out_s[:count], exp_s)
+            ok = ok and (out_w[count:] == 0x5A).all()      # nothing written past count
+            failures += not ok
+        st = native.ple_reader_stats(r)
+        print(f"depth={depth:2d} tp=[{tp_start},{tp_end}) last: lookups={st['lookups']} "
+              f"read_calls={st['read_calls']} coalesced={st['coalesced_reads']} "
+              f"submits={st['submit_calls']} read_bytes={st['read_bytes']}")
+        del r
+
+# Truncation must be reported, not silently zero-filled.
+with open(os.path.join(work, "short.bin"), "wb") as f:
+    f.write(weights[0:SHARD_ROWS].tobytes())
+r = native.ple_reader(SHARD_ROWS, 1000, 0, 1000, W, 0, 16, 4)
+native.ple_reader_add(r, 0, os.path.join(work, "short.bin"), 0, False)
+os.truncate(os.path.join(work, "short.bin"), 4096)
+try:
+    native.ple_reader_run(r, np.array([999], np.int64), np.zeros((16, W), np.uint8), None, 1)
+    print("truncation: NOT DETECTED"); failures += 1
+except RuntimeError as e:
+    print("truncation detected:", e)
+
+print("RESULT", "PASS" if failures == 0 else f"FAIL ({failures} mismatching batches)")
+sys.exit(1 if failures else 0)
