@@ -1,5 +1,5 @@
-# onpremai/sglang-dsv41-disk-engram, pinned by digest. Build source: onprem-ai/platform-alpha,
-# dev/inference-engine-images/sglang-dsv41-disk-engram (Dockerfile, build.sh). It is upstream
+# onpremai/sglang-dsv41-disk-engram, pinned by digest. Build source: runtime/ (Dockerfile,
+# build.sh). It is upstream
 # SGLang (lmsysorg/sglang@sha256:c4ca6511..., built 2026-09-10, flashinfer 0.6.18) plus:
 #   - the disk-Engram adapter (sybil-solutions, MIT; byte-identical with
 #     soloptimizer/deepseek-v4.1-flash-4x-rtx-pro-6000@34047e42), its AIO row reader compiled

@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# dsv41-start COMMAND...
+# Builds the loader view of the checkpoint (make_view.py: every weight file except the two
+# Engram tables, which the adapter reads from disk), then runs COMMAND, normally
+# `python3 -m sglang.launch_server ...`. The output goes through `tr '\r' '\n'` so progress
+# bars do not join into one line. SIGTERM and SIGINT are passed on to COMMAND.
+set -euo pipefail
+
+if [ "$#" -eq 0 ]; then
+    echo "usage: dsv41-start COMMAND..." >&2
+    exit 2
+fi
+
+python3 /opt/dsv41/bin/make_view.py "${DSV41_SOURCE:-/models/model}" "${DSV41_MODEL_VIEW:-/opt/model-view}"
+
+"$@" > >(stdbuf -o0 tr '\r' '\n') 2>&1 &
+child=$!
+trap 'kill -TERM "$child" 2>/dev/null || true' TERM INT
+set +e
+wait "$child"
+status=$?
+# A trapped signal ends the first wait early: wait again for the real exit status.
+if kill -0 "$child" 2>/dev/null; then
+    wait "$child"
+    status=$?
+fi
+exit "$status"

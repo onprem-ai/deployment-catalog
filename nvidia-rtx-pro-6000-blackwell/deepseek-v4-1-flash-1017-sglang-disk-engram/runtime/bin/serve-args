@@ -1,0 +1,44 @@
+# sglang.launch_server arguments of the warmup run, one token per line. They must match the
+# command in the deploy profile's compose.yaml (deployment-catalog:
+# nvidia-rtx-pro-6000-blackwell/deepseek-v4-1-flash-1017-sglang-disk-engram). If they differ,
+# the engine still works, but FlashInfer autotunes again at start (about 80 s).
+--model-path
+/opt/model-view
+--served-model-name
+deepseek-v4.1-flash
+--trust-remote-code
+--load-format
+safetensors
+--model-loader-extra-config
+{"enable_multithread_load": false}
+--tp
+4
+--ep-size
+4
+--attention-backend
+dsv4
+--moe-runner-backend
+flashinfer_mxfp4
+--mem-fraction-static
+0.85
+--chunked-prefill-size
+2048
+--context-length
+131072
+--max-running-requests
+8
+--cuda-graph-max-bs-decode
+8
+--speculative-algorithm
+DSPARK
+--speculative-dspark-block-size
+5
+--enable-decoder-swa-bounded-replay
+--tool-call-parser
+deepseekv41
+--reasoning-parser
+deepseek-v41
+--host
+0.0.0.0
+--port
+8080

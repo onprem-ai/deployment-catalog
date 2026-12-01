@@ -36,7 +36,7 @@ Pinned digest: `sha256:9caf91e8424f2efa1c66ff7e7b725dd6587c48c270bb679eace751943
 
 ## Verification
 
-- Unit tests: `tests/control_plane/test_sglang_gemma4_tool_index_patch.py` runs the
+- Unit tests: `runtime/tool-index-fix/test_patch_gemma4_tool_index.py` runs the
   vendored upstream detector before (reproduces `0, 4` / `0, 0`) and after the
   patch (`0, 1`), for chunk sizes 1, 3, 7 and whole-text, plus non-streaming.
 - Inside the built image (CPU, real sglang install): case A `0, 1`, case B
