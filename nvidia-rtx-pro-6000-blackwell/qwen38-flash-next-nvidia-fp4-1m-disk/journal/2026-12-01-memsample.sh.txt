@@ -1,0 +1,20 @@
+#!/bin/bash
+# Sample cgroup memory of the given containers every 2 s until a stop file appears.
+# Columns: time name anon file shmem kernel current peak (MiB) high_events max_events oom oom_kill
+out=$1; shift; stop=$1; shift
+: > "$out"
+while [ ! -e "$stop" ]; do
+  for n in "$@"; do
+    id=$(docker inspect -f '{{.Id}}' "$n" 2>/dev/null) || continue
+    f=/sys/fs/cgroup/system.slice/docker-$id.scope
+    [ -d "$f" ] || continue
+    awk -v t="$(date +%T)" -v n="$n" -v cur="$(cat $f/memory.current)" -v pk="$(cat $f/memory.peak)" \
+        -v ev="$(tr '\n' ' ' < $f/memory.events)" '
+      /^anon /{a=$2} /^file /{fi=$2} /^shmem /{s=$2} /^kernel /{k=$2}
+      END{split(ev,e," "); for(i=1;i<length(e);i+=2) E[e[i]]=e[i+1];
+          printf "%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", t, n, a/2^20, fi/2^20, s/2^20, k/2^20,
+                 cur/2^20, pk/2^20, E["high"], E["max"], E["oom"], E["oom_kill"]}' $f/memory.stat >> "$out"
+  done
+  echo -e "$(date +%T)\thost\t$(free -m | awk '/^Mem:/{print $3"\t"$7}')" >> "$out"
+  sleep 1
+done

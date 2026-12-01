@@ -1,0 +1,35 @@
+"""Start N replicas of a catalog card with `docker run`, one GPU each, from the card's own
+resolved compose (env, command, entrypoint, mounts, shm), with a given memory limit.
+
+Usage: python3 memtest.py CARD_DIR WEIGHTS_DIR LIMIT GPU [GPU ...]
+Prints the container names. Each container is named ple-mem-<gpu>.
+"""
+import json
+import os
+import subprocess
+import sys
+
+card, weights, limit, gpus = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+cfg = json.loads(subprocess.check_output(
+    ["docker", "compose", "-f", f"{card}/compose.yaml", "config", "--format", "json"], cwd=card))
+svc = cfg["services"]["inference"]
+for gpu in gpus:
+    name = f"ple-mem-{gpu}"
+    subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+    cmd = ["docker", "run", "-d", "--name", name, "--gpus", f"device={gpu}",
+           "--memory", limit, "--memory-swap", limit, "--cpus", "16",
+           "--shm-size", str(svc.get("shm_size", "64m"))]
+    env = dict(svc.get("environment", {}))
+    for item in filter(None, os.environ.get("EXTRA_ENV", "").split(",")):
+        k, v = item.split("=", 1)
+        env[k] = v
+    for k, v in env.items():
+        cmd += ["-e", f"{k}={v}"]
+    for m in svc["volumes"]:
+        src = weights if m["source"] == "model" else m["source"]
+        cmd += ["-v", f"{src}:{m['target']}" + (":ro" if m.get("read_only") else "")]
+    ep = svc["entrypoint"]
+    image = os.environ.get("IMAGE") or svc["image"]
+    cmd += ["--entrypoint", ep[0], image, *ep[1:], *svc["command"]]
+    subprocess.run(cmd, check=True, capture_output=True)
+    print(name)

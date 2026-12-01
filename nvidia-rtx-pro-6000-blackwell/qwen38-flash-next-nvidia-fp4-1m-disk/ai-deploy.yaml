@@ -5,12 +5,9 @@ display:
   subtitle: NVIDIA FP4 · 1M context · MTP · 1× GPU · PLE table on disk
   logo: assets/logo.svg
   short_description: >-
-    Qwen's 176B-total, 6B-active multimodal MoE preview of the Qwen4 architecture, in NVIDIA's
-    official FP4 checkpoint, on one RTX PRO 6000 Blackwell. YaRN rope scaling (factor 4) extends
-    the trained 262K context to 1,048,576 tokens per request; FP8 KV cache, MTP speculative
-    decoding. The 26.8 GiB PLE n-gram table is read from the checkpoint files on disk instead of
-    being held in host memory: about 6 GiB of host RAM per replica instead of 32 GiB, decode at
-    the speed of the host-memory profile, prefill about a quarter slower. Put the weights on NVMe.
+    Alibaba's early look at Qwen4: an open preview of the architecture behind Qwen's next
+    generation, released in August 2026, that activates only 6 billion parameters per token
+    and roughly matches its 397B predecessor at a ninth of the training compute.
   maturity: experimental
   author: onprem-ai
 

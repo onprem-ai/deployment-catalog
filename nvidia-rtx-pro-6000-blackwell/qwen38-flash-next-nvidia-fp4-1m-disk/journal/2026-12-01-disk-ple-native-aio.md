@@ -83,7 +83,7 @@ and the platform load generator: indicative, not like for like.
 - Prefill is where the table costs: each step's rows are read before its forward, and a prompt
   chunk needs tens of thousands of them. Decode needs few rows per step.
 
-**Long context**, the card's hidden-number script (`../qwen38-flash-next-nvidia-fp4-1m/journal/2026-11-15-needle.py.txt`),
+**Long context**, the card's hidden-number script (`../../qwen38-flash-next-nvidia-fp4-1m/journal/2026-11-15-needle.py.txt`),
 queue depth 64, YaRN to 1M:
 
 | Prompt tokens | Result | Time to answer | Host memory profile (2026-11-15) |
