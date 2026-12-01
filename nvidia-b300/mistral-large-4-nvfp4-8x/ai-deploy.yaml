@@ -5,10 +5,9 @@ display:
   subtitle: NVFP4 · DSpark · vision · 1M context · 8× GPU
   logo: assets/logo.svg
   short_description: >-
-    Mistral AI's 1T-total / 49B-active multimodal MoE with sparse attention: text and image
-    input, reasoning with effort levels, tool calling and strict JSON output. NVFP4 experts
-    with FP8 attention and shared experts, the built-in DSpark drafter, tensor-parallel
-    across eight B300 GPUs with the model's full 1,048,576-token context and an FP8 KV cache.
+    Mistral AI's 1-trillion-parameter flagship, nicknamed Le Chonk and trained from scratch in
+    Mistral's own European data centres; Mistral calls it the best open-weight model for
+    coding, and it reads images as well as text.
   maturity: experimental
   author: onprem-ai
 
@@ -49,7 +48,7 @@ api:
 model:
   creator: Mistral AI
   homepage: https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B-NVFP4
-  released_at: '2026-09-30'
+  released_at: '2026-10-29'
   parameter_count: 1000000000000
   active_parameter_count: 49000000000
   weights_disk_size_bytes: 610105514414

@@ -5,9 +5,9 @@ display:
   subtitle: BF16 · 768d
   logo: assets/logo.svg
   short_description: >-
-    Google DeepMind's open embedding model (740M, 270M for text): text, code, images, audio and
-    video in one 768-dimensional space, 100+ languages, 8K context, Matryoshka truncation to 512,
-    256 or 128 dimensions. Takes a small part of one H200.
+    Google DeepMind's first open, natively multimodal embedding model: built on Gemma 4, it
+    maps text, code, images, video and audio into one shared space for search and RAG, and
+    outperforms some specialist models more than twice its size.
   maturity: stable
   author: onprem-ai
 

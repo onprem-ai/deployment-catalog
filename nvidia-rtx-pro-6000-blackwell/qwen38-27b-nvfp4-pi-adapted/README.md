@@ -26,6 +26,22 @@ loaded on top. Ask for the model `qwen3.8-27b-pi`.
 - Host memory: the container holds 12.8 GiB of its 24 GiB limit after 250K-token prompts (the
   template's 16G was too little).
 
+## The model
+
+The adapter comes from harness-hub, a Hugging Face effort that trains "harness adapters": small
+LoRA adapters, one per model and agent harness, trained with reinforcement learning inside the
+unmodified harness ([harness-hub](https://huggingface.co/harness-hub),
+[Hugging Face blog](https://huggingface.co/blog/harness-adapters-at-scale)). Its base is
+Alibaba's [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B); the harness is
+[pi](https://github.com/earendil-works/pi), the coding agent created by Mario Zechner
+([InfoQ](https://www.infoq.com/news/2026/12/huggingface-harness-adapters/)). The adapter was
+published on Hugging Face in mid-November 2026
+([MarkTechPost](https://www.marktechpost.com/2026/11/18/hugging-face-qwen3-8-27b-pi-adapted-lora/)).
+Under pi, with thinking off, it raises the base model from 39.2% to 64.7% on the 51 hardest
+SWE-bench Pro tasks, needs under half the base model's turns on the tasks both solve, and
+generates about 4.5 times fewer tokens per task than the base model thinking at its highest
+effort ([model card](https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted)).
+
 ## The adapter
 
 A rank-32 LoRA (638 MB, on the q, k, v, o, gate, up and down projections) for

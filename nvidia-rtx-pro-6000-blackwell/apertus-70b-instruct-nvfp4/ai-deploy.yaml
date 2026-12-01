@@ -5,8 +5,9 @@ display:
   subtitle: NVFP4
   logo: assets/logo.svg
   short_description: >-
-    Swiss AI's multilingual 70B dense transformer (1,811 languages) with NVFP4 W4A4 quantization. EU
-    AI Act compliant, fully open training data and weights.
+    Switzerland's first large-scale open multilingual language model, released in September
+    2025 by EPFL, ETH Zurich and CSCS: weights, training data and code are all public, and it
+    was trained on more than 1,000 languages.
   maturity: stable
   author: onprem-ai
 
@@ -41,7 +42,7 @@ api:
     - POST /v1/messages
 
 model:
-  released_at: '2025-09-01'
+  released_at: '2025-09-02'
   parameter_count: 70000000000
   weights_disk_size_bytes: 42949672960
   license:

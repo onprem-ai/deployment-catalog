@@ -5,6 +5,19 @@
 one RTX PRO 6000 Blackwell with vLLM, the model's 262,144-token context, MTP speculative
 decoding.
 
+## The model
+
+Ling-3.2-air was released on 23 November 2026 by
+[inclusionAI, the Ant Ling team at Ant Group in China](https://plotly.com/blog/ling-3-2-air-plotly-data-analytics-bench/),
+with [open weights under the MIT license](https://technode.com/2026/11/25/ant-releases-ling-3-2-air-multimodal-model-under-mit-license/)
+for text, image and video input. Its [model card](https://huggingface.co/inclusionAI/Ling-3.2-air)
+describes a hybrid-linear mixture-of-experts model with 124B total and 5.5B active parameters that
+shares Ling-3.0-flash-VL's native multimodal architecture, and reports its AutomationBench-AA score
+rising from 15.7% to 61% over that predecessor, with stronger reasoning over professional documents.
+These are Ant's own numbers; on
+[Plotly's independent data-analysis test](https://plotly.com/blog/ling-3-2-air-plotly-data-analytics-bench/)
+the model often fell into repeated text before reaching an answer.
+
 ## Measured (1 × RTX PRO 6000 Blackwell Server Edition, 2026-11-27 and 2026-11-28)
 
 | | One request | Plateau |

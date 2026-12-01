@@ -5,8 +5,9 @@ display:
   subtitle: FP8 · MTP · vision
   logo: assets/logo.svg
   short_description: >-
-    Google's Gemma 4 31B dense model in Red Hat's FP8 build, with Google's own MTP drafter for faster
-    answers. Text and image input, thinking mode, tool calls, 128K context on a single H200.
+    Google DeepMind's most capable open model family, built from the same research as Gemini
+    3: the 31B ranked as the #3 open model on the Arena AI text leaderboard at its April 2026
+    launch, the first Gemma released under the Apache 2.0 license.
   maturity: stable
   author: onprem-ai
 
@@ -51,7 +52,7 @@ api:
 model:
   creator: Google
   homepage: https://ai.google.dev/gemma
-  released_at: '2026-04-22'
+  released_at: '2026-04-02'
   parameter_count: 31000000000
   architecture: dense
   license:

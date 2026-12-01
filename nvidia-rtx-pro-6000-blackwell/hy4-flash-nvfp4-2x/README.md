@@ -68,6 +68,15 @@ files before the step runs. The kernel's page cache keeps the rows in use and ca
 | Context | 1M tokens in the publisher's card; 262,144 per request here |
 | Weights | `atakans/Hy4-flash-NVFP4` at `5d9383f3`: a third party's NVFP4 build of the experts, 164.7 GB in 14 shards, FP8 Engram tables with a scale per row. No Python file is downloaded. |
 
+Tencent [launched Hy4 flash on 16 November 2026](https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/)
+as its most cost-effective Hy model to date, and
+[published the open weights on Hugging Face on 17 November](https://writeble.com/2026/11/19/tencent-hy4-flash-open-weights-12b-active-engram-maas-license-terms/).
+Besides hybrid attention and latent experts, its
+[model card](https://huggingface.co/tencent/Hy4-flash) adds Engram: learned bigram and trigram
+representations, about 64B of the 220B parameters, retrieved by multi-head hash lookups, while
+about 12B parameters are active per token. The Tencent Hy License is derived from Apache 2.0 but
+[adds terms for large Model-as-a-Service operators](https://writeble.com/2026/11/19/tencent-hy4-flash-open-weights-12b-active-engram-maas-license-terms/).
+
 Tencent publishes BF16 and FP8. The NVFP4 build's quality against them is its author's claim
 and is not measured here.
 

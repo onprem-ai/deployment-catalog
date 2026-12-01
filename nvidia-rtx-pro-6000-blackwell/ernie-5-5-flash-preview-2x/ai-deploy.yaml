@@ -5,11 +5,9 @@ display:
   subtitle: FP4 experts · DSpark · 2× GPU
   logo: assets/logo.svg
   short_description: >-
-    Baidu's 280B-total / 14B-active text MoE for agentic coding and knowledge work: blockwise
-    FP8 with MXFP4 routed experts as shipped, DSpark speculative decoding, reasoning with
-    effort levels, tool calling. Tensor-parallel across two RTX PRO 6000 Blackwell GPUs with
-    300,000 tokens per request (KV pool 1.0M tokens, 12 requests at once), on a community SM120
-    port of Baidu's vLLM plugin.
+    A preview of Baidu's ERNIE 5.5 Flash, opened in November 2026 under a plain Apache 2.0
+    license that is more permissive than its base model's: a 280-billion-parameter model built
+    for coding, 3D modeling, knowledge work and content creation.
   maturity: experimental
   author: onprem-ai
 

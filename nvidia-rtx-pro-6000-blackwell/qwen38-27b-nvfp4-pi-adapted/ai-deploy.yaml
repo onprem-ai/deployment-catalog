@@ -5,11 +5,9 @@ display:
   subtitle: NVFP4 · pi coding-agent LoRA · MTP · thinking off
   logo: assets/logo.svg
   short_description: >-
-    Qwen3.8-27B with harness-hub's LoRA adapter, trained with reinforcement learning to drive
-    the pi coding agent on software-engineering and terminal tasks: with thinking off it
-    reaches most of the base model's maximum-effort accuracy at a quarter of the tokens. The
-    qwen38-27b-nvfp4 profile with the adapter loaded on its NVFP4 weights; text only, tool
-    calling, MTP speculative decoding. The adapter was trained on the BF16 weights.
+    Hugging Face's harness-hub team trained a small add-on for Alibaba's Qwen3.8-27B with
+    reinforcement learning inside the pi coding agent: on their tests it solves 65% of the 51
+    hardest SWE-bench Pro tasks instead of 39%, in under half the turns.
   maturity: experimental
   author: onprem-ai
 

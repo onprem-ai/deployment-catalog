@@ -36,6 +36,16 @@ quantized_by: modelopt
 > 
 > ⚠️ On pre-Blackwell GPUs (Ada, Hopper, Ampere) the model will load but FP4 activation kernels won't fire, losing the W4A4 throughput benefit.
 
+## The model
+
+Google DeepMind released Gemma 4 on 2 April 2026 as
+[its most capable open model family, built from the same research and technology as Gemini 3](https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/),
+and [switched it to the Apache 2.0 license](https://arstechnica.com/ai/2026/04/google-announces-gemma-4-open-ai-models-switches-to-apache-2-0-license/). E4B is one of the family's two edge models: it
+[runs with an effective 4 billion parameters to save memory and battery, completely offline on phones, Raspberry Pi and NVIDIA Jetson Orin Nano](https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/),
+built with Google's Pixel team, Qualcomm and MediaTek. The [Hugging Face launch post](https://huggingface.co/blog/gemma4) gives it
+4.5B effective parameters (8B with embeddings) and a context of 128K tokens. Unlike the larger Gemma 4 models, the two edge models
+[also take audio input, for speech recognition and understanding](https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/), alongside images and video.
+
 ## Deployment with vLLM (NVFP4)
  
 ```python

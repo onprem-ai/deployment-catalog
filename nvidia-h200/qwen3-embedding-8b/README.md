@@ -15,6 +15,15 @@ tags:
     <img src="https://qianwen-res.oss-accelerate-overseas.aliyuncs.com/logo_qwen3.png" width="400"/>
 <p>
 
+## The model
+
+Alibaba's Qwen team
+[released the Qwen3 Embedding series on 5 June 2025](https://qwenlm.github.io/blog/qwen3-embedding/)
+under the Apache 2.0 license, built on its Qwen3 foundation models. The 8B embedding model
+[ranked No. 1 on the MTEB multilingual leaderboard as of 5 June 2025, with a score of 70.58](https://qwenlm.github.io/blog/qwen3-embedding/),
+and the series supports more than 100 natural and programming languages for multilingual,
+cross-lingual and code retrieval. The rest of this file is the Qwen team's model card.
+
 ## Highlights
 
 The Qwen3 Embedding model series is the latest proprietary model of the Qwen family, specifically designed for text embedding and ranking tasks. Building upon the dense foundational models of the Qwen3 series, it provides a comprehensive range of text embeddings and reranking models in various sizes (0.6B, 4B, and 8B). This series inherits the exceptional multilingual capabilities, long-text understanding, and reasoning skills of its foundational model. The Qwen3 Embedding series represents significant advancements in multiple text embedding and ranking tasks, including text retrieval, code retrieval, text classification, text clustering, and bitext mining.

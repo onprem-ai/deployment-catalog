@@ -5,10 +5,9 @@ display:
   subtitle: Coder · pruned 210/384 experts · 2× GPU · disk Engram
   logo: assets/logo.svg
   short_description: >-
-    DeepSeek V4.1 Flash 1017 tuned for coding: its routed experts pruned at load time to the 210 of 384 per
-    layer that carry the most routing mass on real coding requests, so it fits two RTX PRO 6000 Blackwell
-    GPUs with the full DSpark drafter, 8 parallel requests and 200k context. Native FP4 experts, Engram tables
-    read from local disk, upstream SGLang (pinned September build).
+    The model that made DeepSeek retire its own flagship, in a coding edition: V4.1 Flash's
+    October 2026 update, which DeepSeek reports as stronger at coding and agent work, keeping
+    only the experts that real coding requests use.
   maturity: stable
   author: onprem-ai
 

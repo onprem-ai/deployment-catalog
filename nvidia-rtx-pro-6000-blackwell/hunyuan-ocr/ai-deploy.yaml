@@ -4,9 +4,9 @@ display:
   name: Hunyuan OCR
   logo: assets/logo.svg
   short_description: >-
-    Tencent's lightweight end-to-end OCR model (1B). Text spotting with coordinates, document
-    parsing (LaTeX/HTML/Mermaid), information extraction (JSON). 100+ languages, video subtitle
-    extraction. Only ~2 GiB weights.
+    Tencent's 1-billion-parameter OCR model, open-sourced in November 2025: one end-to-end
+    model reads text, parses documents, extracts fields and translates photographed text, and
+    it won a small-model track of the ICDAR 2025 translation contest.
   maturity: stable
   author: onprem-ai
 

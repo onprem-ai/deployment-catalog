@@ -22,9 +22,20 @@ on eight B300 GPUs with vLLM, tensor parallel 8, following
 
 ## The model
 
+Mistral Large 4 comes from Mistral AI, the Paris AI company
+([VentureBeat](https://venturebeat.com/technology/mistral-debuts-large-4-le-chonk-a-1-trillion-parameter-text-output-model-with-high-benchmarks-planned-for-open-weights-release)),
+which nicknamed it Le Chonk and calls it its largest and most capable model to date, trained from
+scratch on 3,800 NVIDIA Grace Blackwell GPUs in its own data centres in Europe
+([model card](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B)). It accepts text and
+images and produces text ([model card](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B)).
+Mistral opened a public preview on 2026-10-06 and
+[released the weights of an improved version on 2026-10-29](https://mistral.ai/news/mistral-large-4-oss/),
+where it says the model "ranks as the best open-weight model for coding and among the world's most
+capable open models overall".
+
 | | |
 |---|---|
-| Publisher | Mistral AI, released 2026-09-30; the NVFP4 checkpoint 2026-10-15 |
+| Publisher | Mistral AI, public preview 2026-10-06, [weights released 2026-10-29](https://mistral.ai/news/mistral-large-4-oss/) |
 | Parameters | 1T total, 49B active for each token (52B with embeddings and output layers) |
 | Input / output | text and images / text |
 | Context | 1,048,576 tokens; vLLM's recipe validated up to 256k, this profile's measurement found a hidden fact at 1,029,971 prompt tokens |

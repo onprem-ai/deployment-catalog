@@ -5,9 +5,9 @@ display:
   subtitle: FP8 · DFlash2
   logo: assets/logo.svg
   short_description: >-
-    Nous Research's post-trained Qwen3.8-27B with reinforced western values, quantized to FP8 by
-    vLLM at load from the official BF16 weights, with the DFlash2 drafter of Qwen3.8-27B.
-    Reasoning, tool calls and 256K context on a single H200 (141 GB).
+    Nous Research's version of Alibaba's Qwen3.8-27B, post-trained to reinforce Western
+    values: on Nous' own 803-prompt evaluation it cut answers that adopt Chinese state
+    propaganda from 22% to 0.9%, with no measured loss in general or agentic skill.
   maturity: stable
   author: onprem-ai
 

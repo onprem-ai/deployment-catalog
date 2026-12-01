@@ -4,9 +4,9 @@ display:
   name: Jina v5 Text Small
   logo: assets/logo.svg
   short_description: >-
-    Jina AI's 677M embedding model distilled from Qwen3-Embedding-4B. MTEB v2 71.7 -- best
-    quality-to-size ratio under 1B params. 32K context, Matryoshka dims (32–1024), 119+ languages.
-    Pre-merged retrieval adapter. Prefix queries with 'Query:' and documents with 'Document:'.
+    Jina AI's fifth-generation multilingual embedding model: with 677 million parameters it
+    was the strongest model under 1B on the multilingual MTEB leaderboard at its February 2026
+    release, and it matches Jina's own 3.8B v4 on retrieval.
   maturity: experimental
   author: onprem-ai
 

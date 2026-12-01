@@ -5,8 +5,9 @@ display:
   subtitle: FP8
   logo: assets/logo.svg
   short_description: >-
-    Swiss AI's multilingual 8B dense transformer (1,811 languages) with FP8 W8A8 dynamic
-    quantization by Red Hat AI. EU AI Act compliant, fully open training data and weights.
+    Switzerland's first large-scale open language model, released by EPFL, ETH Zurich and CSCS
+    in September 2025: weights, training data and code are all public, and it learned more
+    than 1,000 languages including Swiss German and Romansh.
   maturity: stable
   author: onprem-ai
 
@@ -41,7 +42,7 @@ api:
     - POST /v1/messages
 
 model:
-  released_at: '2025-09-18'
+  released_at: '2025-09-02'
   parameter_count: 8000000000
   weights_disk_size_bytes: 9663676416
   license:

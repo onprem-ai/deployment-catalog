@@ -7,6 +7,17 @@ the community SM120 port
 [`hyudryu/ERNIE-5.5-Flash-Preview-2-RTXPro6000`](https://github.com/hyudryu/ERNIE-5.5-Flash-Preview-2-RTXPro6000)
 at `8c5b856`, with 4 DSpark draft tokens instead of 7 and 12 sequences instead of 8.
 
+## The model
+
+Baidu [introduced ERNIE 5.5 Flash Preview on 11 November 2026](https://ernie.baidu.com/release/ernie-5-5-flash-preview/)
+as the first post-trained model on ERNIE 5.5 Flash Base, with 280B total parameters, 14B active,
+built for coding, 3D modeling, knowledge work and content creation. The weights followed on
+Hugging Face
+[on 23 November 2026 under a plain Apache 2.0 license](https://www.orcarouter.ai/blog/ernie-5-5-flash-preview-weights-released),
+which is more permissive than the base model's own license with its territory exclusions and
+revenue threshold. Baidu's [model card](https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview)
+calls it an intermediate checkpoint from post-training that may still fall short in places.
+
 ## Does it fit
 
 | Repository | Weights on disk | Two 96 GB GPUs |

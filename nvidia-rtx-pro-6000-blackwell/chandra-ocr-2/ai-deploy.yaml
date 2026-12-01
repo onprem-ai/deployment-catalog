@@ -4,9 +4,9 @@ display:
   name: Chandra OCR 2
   logo: assets/logo.svg
   short_description: >-
-    Datalab's SOTA document OCR model (5.3B, Qwen 3.5 VL). Converts documents to Markdown/HTML/JSON
-    with layout preservation. Supports 90+ languages, handwriting, tables, math, charts. olmOCR
-    benchmark: 85.9%.
+    OCR model from Datalab, the team behind the Marker document converter: it turns scans and
+    PDFs in 90+ languages into Markdown, HTML or JSON with the layout intact, and set a
+    state-of-the-art 85.9% on AllenAI's olmOCR benchmark at release.
   maturity: stable
   author: onprem-ai
 

@@ -5,9 +5,9 @@ display:
   subtitle: EXL3 3.5bpw · 4× GPU
   logo: assets/logo.svg
   short_description: >-
-    GLM-5.2 744B MoE for 4x RTX PRO 6000 Blackwell. Projection-mixed EXL3 routed experts, online
-    Trellis K6 dense and shared projections, NVFP4 DS-MLA KV cache, B12X kernels, and MTP3
-    speculative decoding. MIT licensed.
+    Z.ai's MIT-licensed flagship for long-running coding agents: when its weights came out in
+    June 2026 it led Artificial Analysis' Intelligence Index among open-weight models, and
+    NIST's AI evaluator CAISI judged it probably the most capable open-weight model.
   maturity: experimental
   author: onprem-ai
 

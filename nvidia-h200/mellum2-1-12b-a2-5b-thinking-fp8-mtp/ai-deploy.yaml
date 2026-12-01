@@ -5,10 +5,9 @@ display:
   subtitle: FP8 · MTP · thinking
   logo: assets/logo.svg
   short_description: >-
-    JetBrains' 12B mixture-of-experts model with 2.5B active parameters, trained with reinforcement
-    learning for agentic coding: exploring a repository, running commands, editing files and calling
-    tools. FP8 quantized at load time, JetBrains' MTP head for speculative decoding, thinking mode,
-    tool calls, 128K context. Takes part of one H200, so other models can share the GPU.
+    JetBrains' open model for coding agents: trained with reinforcement learning across
+    millions of sandboxed runs in real repositories, it explores a codebase, edits files and
+    checks its own changes, and is built to run on your own infrastructure.
   maturity: stable
   author: onprem-ai
 
@@ -68,7 +67,7 @@ api:
 model:
   creator: JetBrains
   homepage: https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-MTP
-  released_at: '2026-09-20'
+  released_at: '2026-10-08'
   parameter_count: 12149923072
   active_parameter_count: 2500000000
   mixture_of_experts: true

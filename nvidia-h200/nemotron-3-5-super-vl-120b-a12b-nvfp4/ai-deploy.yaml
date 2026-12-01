@@ -5,9 +5,9 @@ display:
   subtitle: NVFP4 · MTP
   logo: assets/logo.svg
   short_description: >-
-    NVIDIA's vision-language Mamba-2/Transformer hybrid MoE, 120B total and 12B active parameters,
-    with NVFP4 weights. Text, image and video input, reasoning, tool use and native MTP speculative
-    decoding, up to 1M tokens of context on one H200. Hopper runs the FP4 weights as W4A16.
+    NVIDIA's open multimodal agent model, a hybrid of Mamba and Transformer layers that
+    reasons over text, images and video; NVIDIA reports it beats its larger Nemotron 3 Ultra
+    on SWE-bench Pro with about 4.6 times fewer active parameters.
   maturity: stable
   author: onprem-ai
 

@@ -5,9 +5,9 @@ display:
   subtitle: FP8 · MTP · vision
   logo: assets/logo.svg
   short_description: >-
-    Google's Gemma 4 mixture-of-experts model (26B total, 4B active) in Red Hat's FP8 build, with
-    Google's own MTP drafter. Text and image input, thinking mode, tool calls, 128K context on a
-    single H200.
+    Google DeepMind's open mixture-of-experts model, built from Gemini 3 research: the #6 open
+    model on the Arena AI text leaderboard at its April 2026 launch, while activating only 3.8
+    billion of its 26 billion parameters per token.
   maturity: stable
   author: onprem-ai
 
@@ -52,7 +52,7 @@ api:
 model:
   creator: Google
   homepage: https://ai.google.dev/gemma
-  released_at: '2026-04-22'
+  released_at: '2026-04-02'
   parameter_count: 26000000000
   active_parameter_count: 3800000000
   architecture: moe

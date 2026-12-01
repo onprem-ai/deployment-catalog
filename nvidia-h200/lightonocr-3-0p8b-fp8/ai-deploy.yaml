@@ -5,7 +5,9 @@ display:
   subtitle: FP8 · OCR
   logo: assets/logo.webp
   short_description: >-
-    LightOn's fast and efficient OCR model (0.85B, Qwen3.5 vision-language architecture): pages to Markdown, or with the `grounding` prompt every block with its label and bounding box, image descriptions and chart data as tables. olmOCR-Bench 85.5 (LightOn). FP8 at load time on one H200.
+    OCR model from Paris-based LightOn, released in October 2026: the smallest of the
+    LightOnOCR-3 family reads text, layout, images and charts in one pass, and on ParseBench
+    it scores ahead of a 35-billion-parameter rival.
   maturity: experimental
   author: onprem-ai
 

@@ -5,9 +5,9 @@ display:
   subtitle: FP8 · MTP · vision
   logo: assets/logo.svg
   short_description: >-
-    Google DeepMind's efficient Gemma 4 model (4.5B effective parameters) on vLLM, quantized to FP8
-    at load from Google's BF16 weights, with Google's MTP drafter. Text and image input, reasoning,
-    tool calls, 128K context. Takes a small part of one H200.
+    Google DeepMind's Gemma 4 model for phones, built from Gemini 3 research: with an
+    effective 4 billion parameters it runs fully offline on devices as small as a Raspberry
+    Pi, under the Apache 2.0 license.
   maturity: stable
   author: onprem-ai
 
@@ -52,7 +52,7 @@ api:
 model:
   creator: Google
   homepage: https://ai.google.dev/gemma
-  released_at: '2026-04-01'
+  released_at: '2026-04-02'
   parameter_count: 8000000000
   active_parameter_count: 4500000000
   architecture: dense

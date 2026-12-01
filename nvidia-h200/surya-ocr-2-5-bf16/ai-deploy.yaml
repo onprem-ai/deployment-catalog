@@ -5,9 +5,9 @@ display:
   subtitle: 0.7B · BF16
   logo: assets/logo.svg
   short_description: >-
-    Datalab's 689M OCR model: layout, text in reading order, tables and math from a page image,
-    as HTML blocks. 83.7 on olmOCR-Bench. Free for research, personal use and companies under
-    5M USD revenue or funding; above that the weights need a paid license from Datalab.
+    OCR model from Datalab, released in October 2026, which Datalab calls the most accurate
+    open OCR model under 1 billion parameters: layout, text in reading order, tables and math
+    in 90+ languages. Weights free below 5M USD revenue or funding.
   maturity: stable
   author: onprem-ai
 
