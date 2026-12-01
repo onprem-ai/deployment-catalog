@@ -10,7 +10,7 @@ display:
     through a bounded RAM cache. 748B parameters, 16B active per output token, FP4 experts and
     FP8 dense weights, DSpark speculative decoding. Tensor-parallel across four RTX PRO 6000
     Blackwell GPUs; fits hosts with little RAM.
-  maturity: experimental
+  maturity: stable
   author: onprem-ai
 
 hardware:
