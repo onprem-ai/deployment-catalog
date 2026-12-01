@@ -42,11 +42,11 @@ services:
       - --moe-runner-backend
       - flashinfer_mxfp4
       - --mem-fraction-static
-      - "0.85"
+      - "0.832"
       - --chunked-prefill-size
       - "2048"
       - --context-length
-      - "131072"
+      - "1048576"
       - --max-running-requests
       - "8"
       - --cuda-graph-max-bs-decode
