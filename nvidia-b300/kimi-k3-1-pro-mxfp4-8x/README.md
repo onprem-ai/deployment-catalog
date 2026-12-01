@@ -22,9 +22,24 @@ checkpoint, on eight B300 GPUs with vLLM, tensor parallel 8, one replica on the 
 
 ## The model
 
+Kimi K3.1 Pro comes from Moonshot AI, a Chinese AI lab
+([The Next Web](https://thenextweb.com/news/moonshot-kimi-k3-1-pro-open-weight-cyber)). Moonshot
+describes it as an open-weight, natively multimodal agentic model, post-trained from Kimi K3 and
+the first model of its K3.1 series, with its gains in coding, 3D creation, financial research and
+factual accuracy ([model card](https://huggingface.co/moonshotai/Kimi-K3.1-Pro)). Moonshot made it
+available in its Kimi apps and API first and published the weights afterwards
+([Moonshot's announcement](https://www.kimi.ai/blog/kimi-k3-1-pro)). The independent evaluator
+Artificial Analysis ranked it fourth on its Intelligence Index at launch and the highest-ranked
+open-weight model once the weights were out
+([China Daily](https://www.chinadaily.com.cn/a/202610/27/WS6adff3c1e4b06d4aa0564e78.html));
+Moonshot published them on 2026-11-04
+([GPUJournal](https://gpujournal.ai/story/kimi-k3-1-pro-weights-released-nov-4)). On Terminal-Bench
+4.0 Moonshot reports 65.7%, against 66.4% for Claude Opus 5.5 and 58.2% for GPT-6 Astra
+([Moonshot's announcement](https://www.kimi.ai/blog/kimi-k3-1-pro)).
+
 | | |
 |---|---|
-| Publisher | Moonshot AI, released 2026-11-02 |
+| Publisher | Moonshot AI, announced 2026-10-23, [weights released 2026-11-04](https://gpujournal.ai/story/kimi-k3-1-pro-weights-released-nov-4) |
 | Parameters | 2.8T total, 104B active; mixture of experts with 896 experts, 16 per token |
 | Layers | 93: 69 with Kimi Delta Attention (linear, a fixed-size state for each request) and 24 with sparse attention that keep the context |
 | Input / output | text and images / text |
@@ -71,7 +86,8 @@ decoding): 223 against 107 decode tok/s for one request, 3,674 against 2,809 at 
 
 - **3 draft tokens where the recipe names 5.** With 5, each request's drafter state left less KV
   cache (1,794,314 tokens) and requests waited above 48 in flight: 2,824 decode tok/s at best in
-  `max-decode`, 1,408 in `mixed-load`. With 3, one request is 1% slower.
+  `max-decode`, 1,408 in `mixed-load`. With 3, one request is as fast (223 against 221 decode
+  tok/s in `max-decode`).
 - **vLLM's default weight loader.** The recipe sets `--load-format fastsafetensors`; with it the
   same weights loaded for about 33 minutes on this hardware (in NVIDIA's NIM), longer than the
   inference node lets a replica load. The default loader needed 160 s.
@@ -79,6 +95,32 @@ decoding): 223 against 107 decode tok/s for one request, 3,674 against 2,809 at 
   chooses for the model by itself.
 - **Eight API server processes (`--api-server-count 8`).** One is the engine's default.
 - **An engine booking of 254 GiB** on each GPU, where the recipe sets no limit.
+
+## How we deployed it
+
+The profile started on 2026-11-29 as a catalog entry built from vLLM's recipe, whose B300 setup
+had no verified entry and was marked as not tuned for throughput. We took Moonshot's own
+checkpoint, the one vLLM, SGLang and NVIDIA's NIM use, and the recipe's DSpark drafter with its
+5 draft tokens. The GPU bookings were estimates, and the CPU and host memory limits were set wide on
+purpose.
+
+Before the first start that evening we dropped the recipe's weight loader: in NVIDIA's NIM on the
+same machine it would have needed about 33 minutes, and the inference node ends a replica that
+loads for more than 30. The first start, with 16 API server processes, was stopped after 3 minutes
+for the settings listed above; the second came up in 10.05 minutes. It passed every answer check,
+from an image to tool calls and a hidden fact at 858,249 prompt tokens. A dropped SSH tunnel
+cost one benchmark start; the replica was not affected.
+
+The benchmark then showed decode stalling at 2,824 tok/s from 48 requests in flight, with the
+first token waiting 6.4 s at 64. A probe with 3 draft tokens the same night found the cause: the
+drafter keeps state for each request, and with 5 tokens that state filled the KV cache pool. With 3
+the pool held 2,102,892 tokens instead of 1,794,314.
+
+On 2026-11-30 we benchmarked 3 draft tokens on another machine with the same disk: ready in 10.4
+minutes, the answer checks passed, 3,674 decode tok/s at best and no failed request. The
+engine still counted 17 preemptions at the highest levels, and the GPU peak stayed 6.93 GiB below
+the hardware booking. Open next: 2 draft tokens, a larger engine booking, and CPU and memory limits
+nearer the measured use.
 
 ## Image
 

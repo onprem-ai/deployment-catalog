@@ -37,6 +37,18 @@ The publisher recommends this checkpoint over its MXFP8 one for all uses. The H2
 compute NVFP4 or MXFP8 natively: vLLM runs the experts as weight-only quantization with 16-bit
 activations.
 
+Thinking Machines Lab, the start-up
+[led by former OpenAI technology chief Mira Murati](https://machine.net/news/thinking-machines-inkling-2-small-open-weights-apache-standard-license-safety-tests-unpublished/),
+[introduced Inkling 2 Small on 5 November 2026](https://thinkingmachines.ai/news/inkling-2-small/)
+as its second model generation, with image input and variable reasoning effort, first on its
+Tinker platform with closed weights. The lab released the weights under Apache 2.0
+[on Hugging Face on 12 November](https://thinkingmachines.ai/news/inkling-2-small/), after what
+it describes as external safety testing and red-teaming; the testers and their findings
+[have not been published](https://machine.net/news/thinking-machines-inkling-2-small-open-weights-apache-standard-license-safety-tests-unpublished/).
+By the lab's account the model scores 31 on the Artificial Analysis Intelligence Index, far
+above its previous models, and the [model card](https://huggingface.co/thinkingmachines/Inkling-2-Small)
+says it was pretrained, midtrained and post-trained in NVFP4.
+
 ## Does it fit
 
 Yes, with the full context. 366 GiB of weights across eight GPUs is 48 GiB on each, which leaves

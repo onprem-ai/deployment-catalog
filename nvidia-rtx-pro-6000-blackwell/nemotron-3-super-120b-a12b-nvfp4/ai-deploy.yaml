@@ -5,8 +5,9 @@ display:
   subtitle: NVFP4
   logo: assets/logo.svg
   short_description: >-
-    NVIDIA's flagship MoE model with NVFP4 quantization. 120B total params with 12B activated (MTP
-    architecture). Thinking mode with <think> blocks. Optimized for NVIDIA Blackwell GPUs.
+    NVIDIA's open model for AI agents, released in March 2026 together with its training data
+    and recipes: a hybrid of Mamba and Transformer layers that NVIDIA reports at up to 2.2
+    times the throughput of GPT-OSS-120B at comparable accuracy.
   maturity: stable
   author: onprem-ai
 

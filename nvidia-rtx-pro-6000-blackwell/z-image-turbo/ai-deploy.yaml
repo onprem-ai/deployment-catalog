@@ -4,9 +4,9 @@ display:
   name: Z-Image-Turbo
   logo: assets/logo.svg
   short_description: >-
-    Alibaba's 6B Single-Stream DiT for text-to-image generation. CFG-free turbo model -- 8 sampling
-    steps for fast inference. #1 open-source on Artificial Analysis leaderboard (Dec 2025). Apache
-    2.0.
+    Alibaba's 6-billion-parameter image generator from its Tongyi-MAI team, released in
+    November 2025: it draws an image in eight steps, renders English and Chinese text, and
+    became the top open-weights model on Artificial Analysis' image arena.
   maturity: stable
   author: onprem-ai
 
@@ -46,7 +46,7 @@ api:
         status: 200
 
 model:
-  released_at: '2025-11-27'
+  released_at: '2025-11-26'
   parameter_count: 6000000000
   weights_disk_size_bytes: 35433480192
   license:

@@ -4,9 +4,9 @@ display:
   name: Jina Embeddings v4
   logo: assets/logo.svg
   short_description: >-
-    Jina AI's 3.8B multimodal embedding model -- text, images, and PDFs in a unified vector space.
-    Built on Qwen2.5-VL-3B. Dense (2048-dim, Matryoshka 128–2048) and ColBERT-style multi-vector
-    modes. Pre-merged retrieval adapter for vLLM.
+    Jina AI's universal embedding model from Berlin, now part of Elastic: text, images and
+    visually rich documents such as tables and charts in one search space, ahead of OpenAI's
+    text-embedding-3-large on multilingual retrieval in Jina's tests.
   maturity: stable
   author: onprem-ai
 
@@ -40,7 +40,7 @@ api:
     - GET /v1/models
 
 model:
-  released_at: '2025-06-23'
+  released_at: '2025-06-24'
   parameter_count: 3800000000
   weights_disk_size_bytes: 8589934592
   license:

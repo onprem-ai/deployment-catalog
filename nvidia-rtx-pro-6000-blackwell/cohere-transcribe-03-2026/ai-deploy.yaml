@@ -4,9 +4,9 @@ display:
   name: Cohere Transcribe
   logo: assets/logo.svg
   short_description: >-
-    Cohere's 2B-param Conformer-based ASR model. #1 on HF Open ASR Leaderboard (5.42% avg WER).
-    Supports 14 languages. Dedicated speech-to-text architecture -- not an LLM with audio bolted on.
-    524x real-time speed. API: POST /v1/audio/transcriptions with audio file upload.
+    Cohere's first audio model, a dedicated transcription model trained from scratch for 14
+    languages: at its March 2026 release it took first place on Hugging Face's Open ASR
+    Leaderboard for English, ahead of Whisper and ElevenLabs.
   maturity: stable
   author: onprem-ai
 

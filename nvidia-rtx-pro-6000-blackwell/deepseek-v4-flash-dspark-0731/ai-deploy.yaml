@@ -5,9 +5,9 @@ display:
   subtitle: DSpark
   logo: assets/logo.svg
   short_description: >-
-    Official DeepSeek V4 Flash release with DSpark speculative decoding. 284B total / 13B active
-    params, FP8, reasoning with effort levels, tool calling. Runs tensor-parallel across both RTX
-    6000 Blackwell GPUs.
+    The official release of DeepSeek V4 Flash, from July 2026: same size as the April preview
+    with only its post-training redone, yet it beat the five-times-larger V4-Pro preview on
+    all nine agent benchmarks DeepSeek published.
   maturity: stable
   author: onprem-ai
 

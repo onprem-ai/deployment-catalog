@@ -4,7 +4,9 @@ display:
   name: PaddleOCR-VL 1.6
   logo: assets/logo.svg
   short_description: >-
-    Baidu's three-stage VLM document-parsing pipeline with a private recognition sidecar on one GPU.
+    Baidu's compact OCR and document parsing model: at 0.9 billion parameters it set a
+    state-of-the-art 96.33% on OmniDocBench v1.6 in May 2026, reading text, tables, formulas,
+    charts and seals in 111 languages.
   maturity: stable
   author: onprem-ai
 
@@ -45,7 +47,7 @@ api:
 model:
   creator: Baidu
   homepage: https://github.com/PaddlePaddle/PaddleOCR
-  released_at: '2026-08-15'
+  released_at: '2026-05-28'
   parameter_count: 900000000
   architecture: ocr-pipeline
   license:

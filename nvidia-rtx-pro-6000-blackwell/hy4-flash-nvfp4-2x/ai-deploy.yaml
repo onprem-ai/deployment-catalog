@@ -5,12 +5,9 @@ display:
   subtitle: NVFP4 · DFly · vision · Engram on disk · 2× GPU
   logo: assets/logo.svg
   short_description: >-
-    Tencent's 220B-total / 12B-active multimodal MoE with sparse attention and Engram n-gram
-    embedding tables, in a third-party NVFP4 build: text and image input, reasoning, tool
-    calling, DFly speculative decoding. Tensor-parallel across two RTX PRO 6000 Blackwell
-    GPUs with 262,144 tokens per request and 32 requests at once.
-    The four Engram tables (59 GiB) are read from the checkpoint files on disk, which leaves
-    their GPU memory to the KV cache and needs no large host memory.
+    Tencent's most cost-effective Hy model, opened in November 2026: its Engram memory keeps
+    64 billion parameters of learned word pairs and triples as a hash lookup table, while only
+    about 12 billion parameters are active per token.
   maturity: experimental
   author: onprem-ai
 

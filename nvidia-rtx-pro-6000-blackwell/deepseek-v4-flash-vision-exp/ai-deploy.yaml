@@ -5,11 +5,9 @@ display:
   subtitle: Experimental · DSpark · vision · 1M context
   logo: assets/logo.svg
   short_description: >-
-    DeepSeek's first multimodal V4 model: the V4 Flash 0731 language model (284B total / 13B
-    active, FP4 experts) with a vision encoder, continued training and a fused DSpark drafter.
-    Text and image input, reasoning with effort levels, tool calling. Runs tensor-parallel
-    across both RTX PRO 6000 Blackwell GPUs with the full 1M-token context (KV pool 1.6M tokens,
-    up to 6 requests at once).
+    The first multimodal model in DeepSeek's V4 family: an experimental version of V4 Flash
+    that also reads images, released openly in August 2026, which DeepSeek says brings its
+    multimodal agent skills close to Anthropic's Opus 4.8.
   maturity: experimental
   author: onprem-ai
 

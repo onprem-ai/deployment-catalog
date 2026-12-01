@@ -4,8 +4,9 @@ display:
   name: LTX-2.3 (22B)
   logo: assets/logo.svg
   short_description: >-
-    Lightricks' 22B DiT audio-video generation model. Generates synchronized video and audio from
-    text prompts. Served via ltx-pipelines DistilledPipeline with FP8 quantization.
+    Lightricks' open-weight model that generates video and its matching audio together in one
+    pass: released in March 2026, it makes clips of up to 4K, and its weights are free for
+    companies under 10 million USD annual revenue.
   maturity: unsupported
   author: onprem-ai
 
@@ -31,7 +32,7 @@ api:
     port: 8000
 
 model:
-  released_at: '2025-04-01'
+  released_at: '2026-03-05'
   parameter_count: 22000000000
   weights_disk_size_bytes: 71940702208
   license:

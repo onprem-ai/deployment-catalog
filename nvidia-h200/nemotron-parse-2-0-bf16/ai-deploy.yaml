@@ -5,9 +5,9 @@ display:
   subtitle: BF16
   logo: assets/logo.svg
   short_description: >-
-    NVIDIA's document parsing model (under 1B parameters): text in reading order, tables,
-    charts and handwriting from a page image, with layout classes and boxes. Commercial use
-    allowed.
+    NVIDIA's compact document parser, released openly in August 2026: it turns scanned PDFs,
+    slides and forms into structured text with layout classes, boxes and reading order,
+    including handwriting, tables and charts, for commercial use.
   maturity: stable
   author: onprem-ai
 

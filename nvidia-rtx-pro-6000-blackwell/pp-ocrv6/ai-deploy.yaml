@@ -4,11 +4,9 @@ display:
   name: PP-OCRv6 Medium
   logo: assets/logo.svg
   short_description: >-
-    Baidu's 34.5M-parameter traditional OCR pipeline for fast text detection and recognition. One
-    recognition model supports 50 languages and is optimized for general and industrial text,
-    including displays, dot-matrix characters, and tire printing. Prefer PaddleOCR-VL for structured
-    document layout, tables, formulas, charts, and Markdown generation. Endpoint: POST /ocr with a
-    base64 image or URL.
+    Baidu's sixth-generation OCR model from PaddleOCR, released in June 2026: with just 34.5
+    million parameters it reads 50 languages in one model and, in Baidu's own tests, beats far
+    larger AI models such as GPT-5.5.
   maturity: stable
   author: onprem-ai
 

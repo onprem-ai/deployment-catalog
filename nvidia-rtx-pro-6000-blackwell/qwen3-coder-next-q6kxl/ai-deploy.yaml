@@ -5,9 +5,9 @@ display:
   subtitle: Q6_K_XL
   logo: assets/logo.svg
   short_description: >-
-    Alibaba's specialized coding agent model. 80B total params with 3B activated (MoE). Excellent
-    for long-horizon reasoning, tool usage, and IDE integration. Q6_K_XL quantization for NVIDIA
-    Blackwell.
+    Alibaba's open model for coding agents: it uses only 3 of its 80 billion parameters per
+    token, scores over 70% on SWE-Bench Verified and, by Qwen's count, rivals models with 10
+    to 20 times more active parameters.
   maturity: deprecated
   author: onprem-ai
 

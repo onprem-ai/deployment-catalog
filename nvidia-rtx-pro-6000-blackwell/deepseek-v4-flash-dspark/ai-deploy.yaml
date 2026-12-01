@@ -5,8 +5,9 @@ display:
   subtitle: DSpark
   logo: assets/logo.svg
   short_description: >-
-    DeepSeek's fast MoE flagship with DSpark speculative decoding. 284B total / 13B active params,
-    FP8, reasoning and tool calling. Runs tensor-parallel across both RTX 6000 Blackwell GPUs.
+    The fast, low-cost member of DeepSeek's V4 family, released with open weights in April
+    2026: 284 billion parameters, a million-token context, and reasoning that DeepSeek says
+    comes close to its far larger V4-Pro.
   maturity: deprecated
   author: onprem-ai
 

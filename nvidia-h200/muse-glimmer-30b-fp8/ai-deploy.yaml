@@ -5,9 +5,9 @@ display:
   subtitle: FP8 · vision · DFlash
   logo: assets/logo.svg
   short_description: >-
-    Meta's dense agentic model with FP8 block-quantized weights on vLLM and Meta's DFlash drafter
-    for fast single-user answers. Image input, reasoning and tool calls, 128K context. Runs on a
-    single H200 (141 GB).
+    Meta's first fully open-licensed model since it swapped Llama for the proprietary Muse
+    Spark: a 30-billion-parameter agent model distilled from Spark and released in August 2026
+    under the Apache 2.0 license.
   maturity: stable
   author: onprem-ai
 

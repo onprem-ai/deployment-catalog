@@ -5,11 +5,9 @@ display:
   subtitle: SGLang · MTP
   logo: assets/logo.svg
   short_description: >-
-    Same Qwen3.6 35B-A3B NVFP4 weights as the vLLM entry, served by SGLang with
-    --mamba-scheduler-strategy extra_buffer. Enables radix prefix caching for hybrid GDN models, the
-    overlap scheduler, and EAGLE speculative decoding running concurrently with the radix cache.
-    1.5x faster decode than vLLM sibling (298 vs 195 tok/s) but slower prefill. Best for
-    chat/interactive workloads.
+    The first open-weight model of Alibaba's Qwen3.6 generation, released in April 2026: it
+    uses only 3 billion of its 35 billion parameters per token, yet in Alibaba's tests rivals
+    larger dense models such as Gemma 4 31B at agentic coding, and it reads images.
   maturity: stable
   author: onprem-ai
 
@@ -45,7 +43,7 @@ api:
     - POST /v1/messages
 
 model:
-  released_at: '2026-04-17'
+  released_at: '2026-04-16'
   parameter_count: 35000000000
   active_parameter_count: 3000000000
   weights_disk_size_bytes: 25769803776

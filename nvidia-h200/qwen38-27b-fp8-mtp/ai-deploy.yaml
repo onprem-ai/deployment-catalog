@@ -5,9 +5,9 @@ display:
   subtitle: FP8 · MTP
   logo: assets/logo.svg
   short_description: >-
-    Alibaba's dense 27B hybrid-attention model in Qwen's official block-scaled FP8 checkpoint on vLLM,
-    with its built-in MTP head for speculative decoding. Text, image and video input, reasoning, tool
-    calls and 256K context on a single H200 (141 GB).
+    Alibaba's compact Qwen3.8 model from August 2026: with 27 billion parameters it matches
+    Qwen3.7-Plus, a model ten times its size, on coding and agentic work, and became one of
+    Hugging Face's five most-liked models within two days.
   maturity: stable
   author: onprem-ai
 

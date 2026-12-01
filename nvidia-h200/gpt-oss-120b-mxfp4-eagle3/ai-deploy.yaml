@@ -5,9 +5,9 @@ display:
   subtitle: MXFP4 · EAGLE3 · FP8 KV
   logo: assets/logo.svg
   short_description: >-
-    OpenAI's open-weight reasoning model (117B, 5.1B active) in its native MXFP4 weights on vLLM,
-    with NVIDIA's EAGLE3 drafter. Reasoning efforts, tool calls, 128K context on a single H200
-    (141 GB).
+    OpenAI's first open-weight language model since GPT-2: released in August 2025 under the
+    Apache 2.0 license, it comes close to OpenAI's o4-mini on core reasoning benchmarks, with
+    adjustable reasoning effort and strong tool use.
   maturity: stable
   author: onprem-ai
 

@@ -5,11 +5,9 @@ display:
   subtitle: NVFP4 · DSpark · vision · 1M context · 8× GPU
   logo: assets/logo.svg
   short_description: >-
-    Thinking Machines' 594B-total / 17B-active multimodal MoE transformer (48 layers, 384
-    experts, 8 for each token): text and image input, reasoning with effort levels, tool
-    calling, NVFP4 and MXFP8 experts as shipped, DSpark speculative decoding.
-    Tensor-parallel across eight H200 GPUs with the model's full 1,048,576-token context and a
-    16-bit KV cache of 2.4M tokens.
+    The second model generation from Thinking Machines Lab, the startup led by former OpenAI
+    technology chief Mira Murati: it reads text and images, scales its reasoning effort per
+    request, and its weights went public under Apache 2.0 in November 2026.
   maturity: experimental
   author: onprem-ai
 

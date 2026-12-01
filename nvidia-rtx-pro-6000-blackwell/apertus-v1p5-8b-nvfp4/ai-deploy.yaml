@@ -5,8 +5,9 @@ display:
   subtitle: NVFP4
   logo: assets/logo.svg
   short_description: >-
-    Mixed NVFP4, FP8, and BF16 quantization of Apertus v1.5 8B for multimodal chat on one RTX PRO
-    6000 Blackwell GPU.
+    The compact model of Switzerland's fully open Apertus family from EPFL, ETH Zurich and
+    CSCS: weights, training data and code are all public, and version 1.5 adds image
+    understanding, an optional thinking mode and better tool use.
   maturity: stable
   author: onprem-ai
 

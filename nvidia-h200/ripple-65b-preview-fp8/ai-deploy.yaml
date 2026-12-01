@@ -5,9 +5,9 @@ display:
   subtitle: FP8 · DFlash2
   logo: assets/logo.svg
   short_description: >-
-    Ricursive's dense 65B reasoning and agentic-coding model, quantized to FP8 by vLLM at load
-    from the official BF16 weights, with Ricursive's DFlash2 drafter. Runs on a single H200
-    (141 GB).
+    The first model from Ricursive Intelligence, the lab of the ex-Google researchers behind
+    the AlphaChip chip-layout AI: trained from scratch for $32 million, it claims the top U.S.
+    open-weight score on the Terminal-Bench 2.1 coding test.
   maturity: experimental
   author: onprem-ai
 

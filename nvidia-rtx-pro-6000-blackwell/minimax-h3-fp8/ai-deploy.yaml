@@ -4,10 +4,8 @@ display:
   name: MiniMax H3
   logo: assets/logo.svg
   short_description: >-
-    MiniMax's 33B omni-modal model generating synchronized video + native stereo audio in one pass.
-    Initial server API supports text-to-video; first/last-frame inputs are deferred. Official
-    diffusers checkpoint quantized to FP8 at load (diffusers + torchao), all components resident, NO
-    offload, on a single RTX PRO 6000 Blackwell. NOT for EU/UK/US/KR nodes (license).
+    MiniMax's third-generation video model and the Shanghai company's first with open weights:
+    it generates video together with native stereo audio in a single pass.
   maturity: experimental
   author: onprem-ai
 
@@ -49,7 +47,7 @@ api:
         status: 200
 
 model:
-  released_at: '2026-08-02'
+  released_at: '2026-08-03'
   parameter_count: 33000000000
   weights_disk_size_bytes: 144020990853
   license:

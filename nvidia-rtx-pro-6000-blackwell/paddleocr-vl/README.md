@@ -47,6 +47,17 @@ PaddleOCR-VL: Boosting Multilingual Document Parsing via a 0.9B Ultra-Compact Vi
 <img src="https://huggingface.co/datasets/PaddlePaddle/PaddleOCR-VL_demo/resolve/main/imgs/allmetric.png" width="800"/>
 </div>
 
+## The model
+
+This profile serves PaddleOCR-VL-1.5, which Baidu's PaddlePaddle team released on
+[2026-01-29](https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.4.0) under the Apache 2.0
+license; the upstream card below is for the earlier PaddleOCR-VL 1.0. Version 1.5 keeps the
+0.9B-parameter vision-language model and, by Baidu's own evaluation,
+[reaches a state-of-the-art 94.5% on OmniDocBench v1.5](https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.5).
+It locates document elements with irregular polygons, so it holds up on scanned, skewed, warped,
+screen-photographed and badly lit pages, and it adds seal recognition and text spotting
+([Baidu's ERNIE blog](https://ernie.baidu.com/research/posts/paddleocr-vl-1.5/)).
+
 ## Introduction
 
 **PaddleOCR-VL** is a SOTA and resource-efficient model tailored for document parsing. Its core component is PaddleOCR-VL-0.9B, a compact yet powerful vision-language model (VLM) that integrates a NaViT-style dynamic resolution visual encoder with the ERNIE-4.5-0.3B language model to enable accurate element recognition. This innovative model efficiently supports 109 languages and excels in recognizing complex elements (e.g., text, tables, formulas, and charts), while maintaining minimal resource consumption. Through comprehensive evaluations on widely used public benchmarks and in-house benchmarks, PaddleOCR-VL achieves SOTA performance in both page-level document parsing and element-level recognition. It significantly outperforms existing solutions, exhibits strong competitiveness against top-tier VLMs, and delivers fast inference speeds. These strengths make it highly suitable for practical deployment in real-world scenarios.

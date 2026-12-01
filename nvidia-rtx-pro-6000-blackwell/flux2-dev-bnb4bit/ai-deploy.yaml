@@ -4,9 +4,9 @@ display:
   name: FLUX.2-dev
   logo: assets/logo.svg
   short_description: >-
-    Black Forest Labs' 32B rectified flow transformer for text-to-image generation. NF4-quantized
-    transformer and Mistral3 text encoder via bitsandbytes. Generates photorealistic images from
-    text prompts.
+    The open-weight image model from Black Forest Labs in Freiburg, Germany, founded by the
+    creators of Stable Diffusion: released in November 2025, FLUX.2 [dev] generates and edits
+    images from text and up to 10 reference images.
   maturity: stable
   author: onprem-ai
 
@@ -46,7 +46,7 @@ api:
         status: 200
 
 model:
-  released_at: '2025-04-01'
+  released_at: '2025-11-25'
   parameter_count: 32000000000
   weights_disk_size_bytes: 34359738368
   license:

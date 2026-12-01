@@ -28,6 +28,14 @@ as verified. The whole GPU is booked and a request may use the model's full cont
 | Checkpoint | one 19.5 GB safetensors file, mixed NVFP4 and MXFP8, plus a 0.6 GB `mtp.safetensors` |
 | Reasoning | always on; the minimum effort does not fully disable it |
 
+Inkling 2 Mini comes from [Thinking Machines Lab, Mira Murati's startup](https://thenextweb.com/news/inkling-2-mini-thinking-machines-looped-open-weights-laptop),
+and is [a looped transformer](https://thinkingmachines.ai/news/inkling-2-mini/): its middle layers
+run three times for every token, so it can reason more while writing fewer tokens, and it is small
+enough to run on a laptop. Artificial Analysis
+[put it at 20 on its Intelligence Index, level with Qwen3.8 27B with about five times fewer active parameters](https://thenextweb.com/news/inkling-2-mini-thinking-machines-looped-open-weights-laptop).
+The lab released it partly so that researchers can study whether looping makes a model's
+chain of thought harder to monitor.
+
 ## Speed on one H200
 
 `benchmarks/2026-11-29-1117Z-llmperfbench.yaml`: 55 minutes, no failed request at any of 45

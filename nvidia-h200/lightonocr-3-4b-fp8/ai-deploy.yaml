@@ -5,7 +5,9 @@ display:
   subtitle: FP8 · OCR
   logo: assets/logo.webp
   short_description: >-
-    LightOn's largest and most accurate OCR model (4.5B, Qwen3.5 vision-language architecture): pages to Markdown, or with the `grounding` prompt every block with its label and bounding box, image descriptions and chart data as tables. olmOCR-Bench 86.3 (LightOn). FP8 at load time on one H200.
+    OCR model from Paris-based LightOn, released in October 2026: one model turns document
+    pages into text, locates every block on the page, describes images and extracts chart
+    data, and LightOn reports it first among open-weight models on ParseBench.
   maturity: experimental
   author: onprem-ai
 

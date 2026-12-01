@@ -5,9 +5,9 @@ display:
   subtitle: FP8 · MTP
   logo: assets/logo.svg
   short_description: >-
-    DEPRECATED: MTP is 50% slower than baseline on Blackwell (102 vs 207 tok/s). Use
-    gemma-4-26b-a4b-it instead. Google's Gemma 4 26B MoE with Multi-Token Prediction speculative
-    decoding.
+    Google DeepMind's open mixture-of-experts model, built from Gemini 3 research: the #6 open
+    model on the Arena AI text leaderboard at its April 2026 launch, while activating only 3.8
+    billion of its 26 billion parameters per token.
   maturity: deprecated
   author: onprem-ai
 
@@ -42,7 +42,7 @@ api:
     - POST /v1/messages
 
 model:
-  released_at: '2026-04-22'
+  released_at: '2026-04-02'
   parameter_count: 26000000000
   active_parameter_count: 3800000000
   weights_disk_size_bytes: 30064771072

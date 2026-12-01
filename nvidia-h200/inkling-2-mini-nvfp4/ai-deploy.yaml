@@ -5,10 +5,9 @@ display:
   subtitle: NVFP4 · DSpark · vision · 1M context
   logo: assets/logo.svg
   short_description: >-
-    Thinking Machines' 26.4B-total / 3.4B-active multimodal looped MoE transformer (the middle
-    12 of 24 layers run three times): text and image input, reasoning, tool calling, mixed
-    NVFP4 and MXFP8 as shipped, DSpark speculative decoding. One H200 with the model's full
-    1,048,576-token context and a 16-bit KV cache of 1.78M tokens.
+    Mira Murati's Thinking Machines Lab built it as a looped transformer that runs its middle
+    layers three times per token: small enough for a laptop, it ties Qwen3.8 27B on Artificial
+    Analysis' Intelligence Index with about five times fewer active parameters.
   maturity: experimental
   author: onprem-ai
 

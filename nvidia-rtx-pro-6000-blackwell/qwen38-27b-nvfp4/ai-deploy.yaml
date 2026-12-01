@@ -5,8 +5,9 @@ display:
   subtitle: NVFP4 · MTP
   logo: assets/logo.svg
   short_description: >-
-    Unsloth Dynamic V3.0 NVFP4 quantization of Qwen3.8-27B with native multimodal input, reasoning,
-    tool use, and MTP speculative decoding.
+    Alibaba's compact Qwen3.8 model from August 2026: with 27 billion parameters it matches
+    Qwen3.7-Plus, a model ten times its size, on coding and agentic work, and became one of
+    Hugging Face's five most-liked models within two days.
   maturity: stable
   author: onprem-ai
 

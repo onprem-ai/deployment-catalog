@@ -5,8 +5,9 @@ display:
   subtitle: AWQ
   logo: assets/logo.svg
   short_description: >-
-    Alibaba's hybrid architecture model with AWQ 4-bit quantization. 122B total params with ~10B
-    activated (MoE). Uses vLLM nightly for inference. Thinking mode with <think> blocks.
+    The largest of Alibaba's mid-sized Qwen3.5 open models, released in February 2026: it uses
+    only 10 billion of its 122 billion parameters per token and beats OpenAI's GPT-5-mini on
+    most language and vision benchmarks.
   maturity: unsupported
   author: onprem-ai
 
@@ -41,7 +42,7 @@ api:
     - POST /v1/messages
 
 model:
-  released_at: '2026-02-25'
+  released_at: '2026-02-24'
   weights_disk_size_bytes: 82678120448
   license:
     expression: Apache-2.0

@@ -4,8 +4,9 @@ display:
   name: Nomic Embed v2
   logo: assets/logo.svg
   short_description: >-
-    Nomic's text embedding model with Mixture of Experts architecture. Produces 768-dimension
-    embeddings, supports ~100 languages. Q8_0 quantization. EMBEDDING ONLY - no chat.
+    Nomic AI's multilingual text embedding model for search and retrieval, released openly in
+    February 2025: the first general-purpose embedding model built as a mixture of experts,
+    covering about 100 languages, with its training data and code published too.
   maturity: stable
   author: onprem-ai
 

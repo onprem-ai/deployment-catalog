@@ -5,9 +5,9 @@ display:
   subtitle: FP8 · 1M context
   logo: assets/logo.svg
   short_description: >-
-    Aleph Alpha's German-English mixture-of-experts reasoning model (78B, 3.5B active) in its
-    official FP8 weights on vLLM, with tool calls, four reasoning efforts and 1M context.
-    Runs on a single H200 (141 GB).
+    Aleph Alpha's sovereign German-English reasoning model, released openly on the Day of
+    German Reunification 2026: built in Germany, trained in Germany and Finland under European
+    law, for public administration, industry and aerospace.
   maturity: stable
   author: onprem-ai
 

@@ -5,8 +5,9 @@ display:
   subtitle: NVFP4 · vision
   logo: assets/logo.svg
   short_description: >-
-    Google DeepMind's frontier multimodal model with NVIDIA FP4 quantization. 31B parameters, 256K
-    context. Handles text, image, and video inputs. Runs on single RTX 6000 Blackwell (96GB).
+    Google DeepMind's most capable open model family, built from the same research as Gemini
+    3: the 31B ranked as the #3 open model on the Arena AI text leaderboard at its April 2026
+    launch, the first Gemma released under the Apache 2.0 license.
   maturity: experimental
   author: onprem-ai
 
@@ -48,7 +49,7 @@ api:
     - POST /v1/messages
 
 model:
-  released_at: '2026-04-22'
+  released_at: '2026-04-02'
   parameter_count: 31000000000
   weights_disk_size_bytes: 33285996544
   license:

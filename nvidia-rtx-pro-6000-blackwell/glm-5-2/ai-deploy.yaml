@@ -5,9 +5,9 @@ display:
   subtitle: NVFP4 · SGLang
   logo: assets/logo.svg
   short_description: >-
-    Zhipu AI's flagship MoE model with IndexShare sparse attention and solid 1M-token context. 256
-    experts (8 active), reasoning, tool calling, and MTP speculative decoding. NVFP4 quantized by
-    NVIDIA. MIT licensed.
+    Z.ai's MIT-licensed flagship for long-running coding agents: when its weights came out in
+    June 2026 it led Artificial Analysis' Intelligence Index among open-weight models, and
+    NIST's AI evaluator CAISI judged it probably the most capable open-weight model.
   maturity: experimental
   author: onprem-ai
 
