@@ -5,8 +5,7 @@ display:
   logo: assets/logo.svg
   short_description: >-
     MiniMax's third-generation video model and the Shanghai company's first with open weights:
-    it generates video together with native stereo audio in a single pass. Its license
-    excludes the EU, the UK, the US and South Korea.
+    it generates video together with native stereo audio in a single pass.
   maturity: experimental
   author: onprem-ai
 

@@ -4,9 +4,9 @@ display:
   name: PaddleOCR-VL 1.5
   logo: assets/logo.svg
   short_description: >-
-    Baidu's 0.9-billion-parameter document parsing model from January 2026: Baidu reports a
-    state-of-the-art 94.5% on OmniDocBench, and it reads skewed, warped and photographed
-    pages, tables, formulas and seals.
+    Baidu's 0.9-billion-parameter OCR and document parsing model from January 2026: Baidu
+    reports a state-of-the-art 94.5% on OmniDocBench, and it reads skewed, warped and
+    photographed pages, tables, formulas and seals.
   maturity: stable
   author: onprem-ai
 
