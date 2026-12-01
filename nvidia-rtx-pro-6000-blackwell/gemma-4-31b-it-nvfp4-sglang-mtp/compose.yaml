@@ -2,8 +2,7 @@ services:
   inference:
     # bcf8d100 MTP overlay + gemma4 streaming tool_calls[].index fix (sglang#25073):
     # strict OpenAI clients crashed or merged parallel tool calls.
-    # Build: the platform repository's dev/inference-engine-images/sglang-mtp/, then
-    # dev/inference-engine-images/sglang-mtp-tool-index-fix/
+    # Build: runtime/sglang-mtp/, then runtime/tool-index-fix/ on top of it.
     image: onpremai/sglang-gemma4-mtp:bcf8d100-toolidx@sha256:9caf91e8424f2efa1c66ff7e7b725dd6587c48c270bb679eace751943543440f
     entrypoint: [bash, -c]
     command:
