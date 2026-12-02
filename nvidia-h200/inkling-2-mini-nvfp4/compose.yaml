@@ -61,7 +61,6 @@ services:
       retries: 60
       start_period: 600s
     # At most 6 CPUs and 20G of host memory; the journal has the use measured on an H200.
-    shm_size: 8gb
     deploy:
       resources:
         reservations:

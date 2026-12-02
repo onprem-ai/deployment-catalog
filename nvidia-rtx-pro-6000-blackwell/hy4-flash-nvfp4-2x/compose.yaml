@@ -62,7 +62,6 @@ services:
       start_period: 1800s
     # The page cache holds the Engram rows in use and the kernel can drop them: the
     # container held 10.3 to 12.9 GiB of the 24G limit during the benchmarks.
-    shm_size: 16gb
     deploy:
       resources:
         reservations:
