@@ -53,7 +53,6 @@ services:
       retries: 60
       start_period: 600s
     # Host memory is an estimate: measure it at the first deploy.
-    shm_size: 8gb
     deploy:
       resources:
         reservations:

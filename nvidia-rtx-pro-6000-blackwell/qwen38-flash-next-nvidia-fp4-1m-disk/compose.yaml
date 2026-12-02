@@ -131,7 +131,6 @@ services:
       timeout: 5s
       retries: 120
       start_period: 1800s
-    shm_size: 8gb
     # Host RAM per replica (journal/2026-12-01-disk-ple-native-aio.md): no PLE table in host memory. Measured at
     # rest 5.5 GiB anonymous memory; the rest of the cgroup's usage is page cache from the weight load, which the
     # kernel reclaims. The reservation is what a replica takes from the host; the limit leaves room for the page
