@@ -319,6 +319,10 @@ results:
   `to_markdown(answer: str) -> str`: the checker converts every page's answer with it
   before it scores. The file is found by its name; it is no field of the format, and it
   is never sent to an engine.
+- A profile whose model reads a page only when it is asked in its own words may hold
+  `benchmarks/ocr-prompt.txt`: the text an OCR benchmark sends after every page image.
+  Like the converter, it is found by its name, it is no field of the format, and it is
+  never sent to an engine.
 - The replica benchmark runs it only when it is named, on a model whose
   `model.capabilities.input` lists `image`, and answers such a file.
 - The catalog card shows, beside the text generation figures, the seconds one page waits
@@ -338,7 +342,7 @@ measured_on: '2026-12-02T09:12:00Z'
 subject: {...}
 run: {...}
 results:
-- workload: decide-text/1.0.0            # the text cases, one per request
+- workload: decide-text/1.0.1            # the text cases, one per request
   stop_reason: plateau
   plateau_concurrency: 8
   levels:
@@ -363,7 +367,7 @@ results:
       - {name: banking77-16, cases: 1000, score: 0.884}
 ```
 
-- `decide-text/1.0.0` and `decide-image/1.0.0` fix the cases (built from JevBench at one
+- `decide-text/1.0.1` and `decide-image/1.0.1` fix the cases (built from JevBench at one
   pinned revision), their gold answers, the request and the order. The run reads the
   cases from a cached file set the inference node downloads once and keeps.
 - `decisions_correct` counts a level's answers that equal their gold answer, so a level

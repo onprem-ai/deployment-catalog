@@ -125,8 +125,10 @@ reading follow:
 
 ## A new version, step by step
 
-1. Copy the newest schema to `json_schemas/ai-deploy-profiles/v<new version>/`, set its
-   `$id`, and make the change there. Never edit a released version's file.
+1. Copy the newest schema to `schemas/ai-deploy-profiles/v<new version>/` of this spec,
+   set its `$id`, and make the change there; copy the file unchanged into the control
+   plane's `json_schemas/ai-deploy-profiles/v<new version>/`, which a check keeps equal
+   to the spec. Never edit a released version's file.
 2. Add the version to `AI_DEPLOY_SCHEMA_IDS_BY_VERSION`, and point `AI_DEPLOY_SCHEMA_ID`
    at it.
 3. Change the reading models (`ai_deploy_profiles.py`) so a field of the new version is
