@@ -19,7 +19,9 @@ hardware:
   cpu:
     architecture: amd64
   memory:
-    host_bytes: 34359738368
+    # 20 GiB: the replica's processes peak at 15.2 GB (14.2 GiB) RSS on long prompts; the container
+    # limit stays 32G. See journal/2026-12-04-host-ram-booking.md.
+    host_bytes: 21474836480
 
 runtime:
   engine: sglang
