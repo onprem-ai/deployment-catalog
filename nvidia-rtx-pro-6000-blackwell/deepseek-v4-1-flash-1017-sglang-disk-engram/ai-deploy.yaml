@@ -8,7 +8,7 @@ display:
     The model that made DeepSeek retire its own flagship: released openly in September 2026,
     V4.1 Flash took over all of V4-Pro's traffic, and its Engram memory adds knowledge as a
     fast lookup table instead of more computation.
-  maturity: stable
+  maturity: experimental
   author: onprem-ai
 
 hardware:
