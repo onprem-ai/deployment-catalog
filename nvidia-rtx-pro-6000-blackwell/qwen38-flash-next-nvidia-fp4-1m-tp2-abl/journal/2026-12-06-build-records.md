@@ -35,10 +35,10 @@ base. With the base and the output as separate bind mounts, the first bake fell 
 only inside the container; they were replaced with hard links afterwards. The MXFP8 bake: 49 weight tensors
 edited, 19 base shards hard-linked, no symlinks, mean relative edit (Frobenius) 0.056.
 
-The bake runs in float64 on the CPU and keeps NVIDIA's block scales, so the same base, `directions.npz` and
-lambda are expected to give the published bytes again; `SHA256SUMS` below is the check (not run yet). A new
-capture runs on GPUs and is not expected to give the directions bit for bit, so its bake would be checked by
-the refusal probe and GSM8K, not by the hashes.
+The captured directions were not kept: a new capture with the pinned inputs above takes under an hour on two
+GPUs. It is not expected to give the directions bit for bit, so a new bake is checked by the refusal probe and
+GSM8K, not by the published hashes. The engine image's kernel caches do not need the directions: they depend on
+the tensors' names, dtypes and shapes and the engine's settings, which the abliteration does not change.
 
 ## Published weights
 
