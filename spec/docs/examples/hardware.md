@@ -76,7 +76,7 @@ The profile declares what the model needs; on which GPU and in which slice a rep
 runs is the platform's decision. The hardware catalog's side is
 `nvidia.mig_profiles` on the product: each profile's name, its memory in bytes as the
 driver reports it on a GPU in MIG mode, its compute slices, and how many fit on one GPU
-([`gpu-partitioning-mig.md`](https://github.com/onprem-ai/platform-alpha/blob/main/docs/proposals/gpu-partitioning-mig.md)).
+([`gpu-partitioning-mig.md`](https://github.com/onprem-ai/platform/blob/main/docs/proposals/gpu-partitioning-mig.md)).
 
 ## Unified memory: MacBook Pro with M4 Max
 
