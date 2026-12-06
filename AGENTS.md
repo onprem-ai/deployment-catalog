@@ -9,14 +9,19 @@ The method is not in this repository. It is in the guides of the platform reposi
 (https://github.com/onprem-ai/platform, folder `docs/guides/models-and-deployments/`).
 Read them first, also when you are only asked to explain how a profile is made:
 
-1. [`tuning-model-performance.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/tuning-model-performance.md):
-   the research, the answer checks, the rounds with a short probe, the full benchmark,
-   the journal. It applies to a new profile's first start as much as to tuning one.
-2. [`catalogs.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/catalogs.md):
-   catalogs without an upstream, drafts, duplicating a profile, the profile checks.
-3. [`measuring-gpu-memory.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/measuring-gpu-memory.md):
-   the measured memory values in `ai-deploy.yaml`.
-4. [`deploying-models.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/deploying-models.md)
+1. [`adding-a-new-model.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/adding-a-new-model.md):
+   a model no catalog holds yet. The research, a draft to work in, a copy of the closest
+   profile as a template, the first start, the answer checks.
+2. [`optimizing-model-deployments.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/optimizing-model-deployments.md):
+   a faster profile. One engine option per round, a short probe at a few concurrency
+   levels, the full benchmark once on the winner, the journal.
+3. [`measuring-model-performance.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/measuring-model-performance.md)
+   and [`measuring-gpu-memory.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/measuring-gpu-memory.md):
+   the benchmark and its files, and the measured memory values in `ai-deploy.yaml`.
+4. [`catalogs.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/catalogs.md):
+   catalogs without an upstream, drafts, the profile checks, and how a profile is
+   proposed to this repository as a pull request.
+5. [`deploying-models.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/deploying-models.md)
    and [`model-logs.md`](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/model-logs.md):
    the deploy and the engine's start-up log.
 
