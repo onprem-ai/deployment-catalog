@@ -54,7 +54,9 @@ before you start:
 - [Deploying models](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/deploying-models.md): deploying the profile under test, and reading
   what its replica does.
 
-The format of a profile is specified in [`spec/`](spec/README.md). Coding agents find the
+The format of a profile is specified in [`spec/`](spec/README.md). How this catalog writes a
+profile's description and README is in
+[`docs/writing-profile-texts.md`](docs/writing-profile-texts.md). Coding agents find the
 same pointers, and this repository's own rules, in [`AGENTS.md`](AGENTS.md).
 
 ## Attribution
