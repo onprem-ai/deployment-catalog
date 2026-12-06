@@ -32,6 +32,23 @@ The profiles are read by the onprem.ai control plane. Add this repository under
 **Configuration → Catalogs** with a branch, tag or commit, and optionally a subdirectory
 such as `nvidia-rtx-pro-6000-blackwell`.
 
+## Adding Deployment Profiles
+
+A new profile, or a change to an existing one, is written and measured on an onprem.ai
+control plane and then proposed here as a pull request. The method is described in the
+guides of the [platform repository](https://github.com/onprem-ai/platform); read them
+before you start:
+
+| Guide | What it covers |
+|---|---|
+| [Catalogs](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/catalogs.md) | A catalog of your own on the control plane, drafts, duplicating an existing profile as a template, the profile checks. |
+| [Tuning a Model's Performance](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/tuning-model-performance.md) | Choosing the checkpoint, the engine and its options; checking the answers; one option per round, measured with a short probe; the full benchmark once at the end; the journal. |
+| [Measuring a Model's GPU Memory](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/measuring-gpu-memory.md) | The measured memory values a profile's `ai-deploy.yaml` states. |
+| [Deploying models](https://github.com/onprem-ai/platform/blob/main/docs/guides/models-and-deployments/deploying-models.md) | Deploying the profile under test, and reading what its replica does. |
+
+The format of a profile is specified in [`spec/`](spec/README.md). Coding agents find the
+same pointers, and this repository's own rules, in [`AGENTS.md`](AGENTS.md).
+
 ## Attribution
 
 Built by humans with support of agentic coding tools like OpenCode, Pi, or Claude.
