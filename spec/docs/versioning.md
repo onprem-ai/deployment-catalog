@@ -133,6 +133,6 @@ reading follow:
    at it.
 3. Change the reading models (`ai_deploy_profiles.py`) so a field of the new version is
    optional: a profile of an older version has none of it.
-4. Run the cold read, and record it in [`cold-reads.md`](https://github.com/onprem-ai/platform-alpha/blob/main/docs/architecture/ai-deploy-profiles/cold-reads.md).
+4. Run the cold read, and record it in [`cold-reads.md`](https://github.com/onprem-ai/platform/blob/main/docs/architecture/ai-deploy-profiles/cold-reads.md).
 5. Raise a shipped profile's `$schema` only when it uses a field of the new version, and
    publish it as the rules above allow.

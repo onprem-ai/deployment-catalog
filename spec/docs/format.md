@@ -8,7 +8,7 @@ https://github.com/onprem-ai/deployment-catalog, and anyone may publish their ow
 
 This document and the documents beside it describe the format as the onprem-ai control
 plane, its reference implementation, reads it today. What the format may become is in
-[`docs/proposals/ai-deploy-profiles/`](https://github.com/onprem-ai/platform-alpha/blob/main/docs/proposals/ai-deploy-profiles/README.md).
+[`docs/proposals/ai-deploy-profiles/`](https://github.com/onprem-ai/platform/blob/main/docs/proposals/ai-deploy-profiles/README.md).
 
 | Document | What it covers |
 |---|---|
@@ -19,7 +19,7 @@ plane, its reference implementation, reads it today. What the format may become 
 | [`examples/runtime.md`](examples/runtime.md) | the `runtime` section and the files the containers read |
 | [`examples/api.md`](examples/api.md) | the `api` section: OpenAI, Anthropic and passthrough APIs, the smoke test |
 | the cards of this catalog, for example [`nvidia-rtx-pro-6000-blackwell/`](../../nvidia-rtx-pro-6000-blackwell/) | complete profiles |
-| [`cold-reads.md`](https://github.com/onprem-ai/platform-alpha/blob/main/docs/architecture/ai-deploy-profiles/cold-reads.md) | the cold reads behind each shape of the format |
+| [`cold-reads.md`](https://github.com/onprem-ai/platform/blob/main/docs/architecture/ai-deploy-profiles/cold-reads.md) | the cold reads behind each shape of the format |
 | [`versioning.md`](versioning.md) | how the format changes without making a catalog's profiles unreadable to older control planes |
 
 ## The schema is the definition
@@ -528,7 +528,7 @@ same meaning.
 - **The deploy profile checker:** every rule, with errors, warnings and hints, each
   with its file and line. It runs at push, import, listing and deploy, and as an MCP
   operation for agents writing profiles. Nothing it finds blocks a deploy
-  ([`deploy-profile-checker.md`](https://github.com/onprem-ai/platform-alpha/blob/main/docs/architecture/deploy-profile-checker.md)).
+  ([`deploy-profile-checker.md`](https://github.com/onprem-ai/platform/blob/main/docs/architecture/deploy-profile-checker.md)).
 - **The inference node:** validates the deployment plan before it runs it. That is the
   safety boundary.
 
@@ -538,6 +538,6 @@ A change to the format must keep every profile a catalog publishes readable by e
 control plane that may read it; [`versioning.md`](versioning.md) says how, and why an
 optional field is not enough. A field is added only when it passes "Generic fields only"
 and a cold read;
-[`cold-reads.md`](https://github.com/onprem-ai/platform-alpha/blob/main/docs/architecture/ai-deploy-profiles/cold-reads.md) records each one. A change lands in the schema, the strict models in
+[`cold-reads.md`](https://github.com/onprem-ai/platform/blob/main/docs/architecture/ai-deploy-profiles/cold-reads.md) records each one. A change lands in the schema, the strict models in
 `planes/control/backend/control_plane/ai_deploy_profiles.py`, every shipped profile, and
 these documents in one change.

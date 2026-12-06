@@ -33,7 +33,7 @@ Compose itself refuses it, and ignoring it would lose a setting with no error.
   (`planes/inference/lifecycle-manager/internal/reconciliation/deployment_plan.go`).
   That check is the safety boundary: the node runs only what passes it.
 - Both validators run the same cases,
-  [`contracts/deployment-plans/compose-subset-conformance.yaml`](https://github.com/onprem-ai/platform-alpha/blob/main/contracts/deployment-plans/compose-subset-conformance.yaml),
+  [`contracts/deployment-plans/compose-subset-conformance.yaml`](https://github.com/onprem-ai/platform/blob/main/contracts/deployment-plans/compose-subset-conformance.yaml),
   so they cannot drift apart. A change to the subset lands in both validators and in
   the cases in one change.
 

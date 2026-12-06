@@ -353,7 +353,7 @@ For `provider: huggingface`, `repository` and an immutable `revision` are requir
 OnPrem AI model storage, not a directory on the inference node. Every listed path must
 be one the repository's signed `SHA256SUMS` names, and the inference node keeps that
 `SHA256SUMS` and its signature unchanged beside the files. How providers work, and how to add one, is in
-[`model-weight-providers.md`](https://github.com/onprem-ai/platform-alpha/blob/main/docs/architecture/model-weight-providers.md). For `provider: oci`, a
+[`model-weight-providers.md`](https://github.com/onprem-ai/platform/blob/main/docs/architecture/model-weight-providers.md). For `provider: oci`, a
 digest-pinned `reference` is required and Hugging Face fields are invalid. Future source
 values add their own strict field set rather than a bag of optional provider-specific
 properties.

@@ -46,7 +46,7 @@ do not ignore them, as draft 2020-12 allows, and validate the same.
 
 ## Implementations
 
-The onprem-ai platform (https://github.com/onprem-ai/platform-alpha) is the reference
+The onprem-ai platform (https://github.com/onprem-ai/platform) is the reference
 implementation: its control plane imports catalogs, checks every profile against these
 schemas and its own deploy profile checker, and deploys profiles on its inference nodes. It
 ships a copy of every schema version it reads.
