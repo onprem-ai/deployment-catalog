@@ -46,7 +46,8 @@ start a new one from the closest existing profile (the same model family, engine
   replace another run's file.
 - Every session writes a dated entry in the profile's `journal/`, failed attempts included.
 - No names of machines, customers or people in any file.
-- `display.short_description` tells the model's story (who made it, when, what it is).
-  The hardware, the context length, the quantization and the engine belong in the
-  subtitle and the README.
+- `display.short_description` tells the model's story (who made it, when, what it is known
+  for), with no deployment detail, and the README has fixed sections with a source for
+  every fact. Read [`docs/writing-profile-texts.md`](docs/writing-profile-texts.md) before
+  you write or change a description, a `released_at` or a README.
 - A new profile starts with `maturity: experimental`.
