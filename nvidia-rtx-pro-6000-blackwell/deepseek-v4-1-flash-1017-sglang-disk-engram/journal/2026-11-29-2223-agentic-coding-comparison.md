@@ -5,8 +5,9 @@ tasks), SWE-bench Verified Mini (50), Aider Polyglot (225, pass@1) and SWE-bench
 Python from SWE-bench Verified and JavaScript, Rust, Go and Java from SWE-bench Multilingual, chosen by seed,
 every task checked with its reference solution). One attempt per task; the same harness versions, task lists
 and order for every model; requests through the API gateway. Per-task values are in the agentbench files
-(`benchmarks/*-agentbench-coding.yaml`); the method is agentic/docs/agentic-accuracy-benchmarks.md in
-the onprem-ai/model-benchmarks repository.
+(`benchmarks/*-agentbench-coding.yaml`); the method is described in a separate repository,
+onprem-ai/model-benchmarks:
+https://github.com/onprem-ai/model-benchmarks/blob/main/agentic/docs/agentic-accuracy-benchmarks.md
 
 ## Results of this card
 
