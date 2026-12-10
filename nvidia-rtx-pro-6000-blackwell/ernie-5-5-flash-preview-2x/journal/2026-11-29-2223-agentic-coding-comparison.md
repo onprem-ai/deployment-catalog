@@ -7,7 +7,7 @@ every task checked with its reference solution). One attempt per task; the same 
 and order for every model; requests through the API gateway. Per-task values are in the agentbench files
 (`benchmarks/*-agentbench-coding.yaml`); the method is described in a separate repository,
 onprem-ai/model-benchmarks:
-https://github.com/onprem-ai/model-benchmarks/blob/main/agentic/docs/agentic-accuracy-benchmarks.md
+https://github.com/onprem-ai/model-benchmarks/blob/main/accuracy/agentic/docs/agentic-accuracy-benchmarks.md
 
 ## Results of this card
 
