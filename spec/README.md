@@ -33,11 +33,11 @@ $schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.js
 | Schema | Versions | Validates |
 |---|---|---|
 | `ai-deploy.schema.json` | `v1` (1.0.0), `v1.1.0` | a profile's `ai-deploy.yaml` |
-| `benchmark.schema.json` | `v1` (1.0.0), `v1.1.0` | a throughput benchmark file in a profile's `benchmarks/` |
-| `ocr-benchmark.schema.json` | `v1.0.0`, `v1.1.0` | an OCR accuracy benchmark file |
-| `embedding-benchmark.schema.json` | `v1.0.0` | an embedding benchmark file |
-| `decision-benchmark.schema.json` | `v1.0.0` | a decision benchmark file |
-| `agentic-benchmark.schema.json` | `v1.0.0` | an agentic benchmark file |
+| `benchmark.schema.json` | `v1` (1.0.0), `v1.1.0` | a text generation benchmark file in a profile's `benchmarks/` (performance) |
+| `ocr-benchmark.schema.json` | `v1.0.0`, `v1.1.0` | an OCR benchmark file (performance; accuracy from a full pass) |
+| `embedding-benchmark.schema.json` | `v1.0.0` | an embedding benchmark file (performance) |
+| `decision-benchmark.schema.json` | `v1.0.0` | a decision benchmark file (performance; accuracy from a full pass) |
+| `agentic-benchmark.schema.json` | `v1.0.0` | an agentic benchmark file (accuracy) |
 
 A published version never changes; a change is a new version
 ([`docs/versioning.md`](docs/versioning.md)). The schemas carry `errorMessage` keywords with
