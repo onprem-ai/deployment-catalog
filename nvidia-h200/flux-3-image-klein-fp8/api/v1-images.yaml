@@ -1,0 +1,58 @@
+openapi: 3.1.0
+info:
+  title: Publisher-maintained FLUX 3 Image Klein contract
+  version: '1'
+  description: Bounded compatibility description of this proxy entry's endpoints, maintained by the
+    profile publisher from the engine's FLUX.3 serving recipe. Not published or endorsed by OpenAI or
+    Black Forest Labs.
+paths:
+  /v1/images/generations:
+    post:
+      summary: Text-to-image generation (OpenAI-compatible /v1/images/generations)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prompt]
+              properties:
+                prompt:
+                  type: string
+                  description: A full scene caption, or a short request together with enhance_prompt.
+                enhance_prompt:
+                  type: boolean
+                  default: false
+                  description: Send the prompt through the prompt upsampler first. Set it for every
+                    prompt that is not already a full scene caption.
+                n: {type: integer, default: 1}
+                size: {type: string, examples: [1024x1024]}
+                seed: {type: integer}
+                num_inference_steps: {type: integer, description: 16 when left out.}
+                response_format: {type: string, enum: [b64_json, url]}
+      responses:
+        '200':
+          description: The generated images.
+  /v1/images/edits:
+    post:
+      summary: Image editing with 1 to 10 reference images (OpenAI-compatible /v1/images/edits)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image, prompt]
+              properties:
+                image:
+                  description: One to 10 reference images; repeat the field for each.
+                  type: array
+                  items: {type: string, format: binary}
+                prompt: {type: string}
+                enhance_prompt: {type: boolean, default: false}
+                size: {type: string, description: The first reference's size when left out.}
+                seed: {type: integer}
+                response_format: {type: string, enum: [b64_json, url]}
+      responses:
+        '200':
+          description: The edited image.
