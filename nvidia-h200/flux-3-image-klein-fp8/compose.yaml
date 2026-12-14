@@ -1,0 +1,80 @@
+services:
+  # The image model: text to image and image editing. It asks the upsampler for the full
+  # caption when a request sets "enhance_prompt": true.
+  inference:
+    image: lmsysorg/sglang:v1.0.0@sha256:02dea624d027bf1ecd8bbab4638b7c8481f8bb90a882c5b187e609c6b7110c97
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        sglang serve \
+          --model-path /models/model \
+          --model-variant fp8r \
+          --host 0.0.0.0 --port 8000 \
+          --performance-mode speed \
+          --enable-metrics \
+          --prompt-enhancer-config /container-files/flux3_pup.json
+    volumes:
+      - model:/models/model:ro
+      - upsampler:/models/upsampler:ro
+      - ./container-files:/container-files:ro
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 5s
+    deploy:
+      resources:
+        reservations:
+          cpus: '4'
+          memory: 16G
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: '8'
+          memory: 24G
+
+  # The prompt upsampler: a 9B vision-language model that writes the full scene caption the
+  # image model is trained on. Reached by the image model only.
+  upsampler:
+    image: lmsysorg/sglang:v1.0.0@sha256:02dea624d027bf1ecd8bbab4638b7c8481f8bb90a882c5b187e609c6b7110c97
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        sglang serve /models/upsampler \
+          --model-type llm \
+          --served-model-name flux-3-image-klein-pup \
+          --host 0.0.0.0 --port 8001 \
+          --context-length 16384 \
+          --mem-fraction-static 0.18 \
+          --reasoning-parser qwen3
+    volumes:
+      - upsampler:/models/upsampler:ro
+    expose:
+      - "8001"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8001/health"]
+      interval: 10s
+      timeout: 5s
+    deploy:
+      resources:
+        reservations:
+          cpus: '2'
+          memory: 8G
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: '8'
+          memory: 16G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main
+  upsampler:
+    x-ai-deploy:
+      weights: upsampler
