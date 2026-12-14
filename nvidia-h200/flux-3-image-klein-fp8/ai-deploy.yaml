@@ -16,7 +16,7 @@ hardware:
   gpu:
     product: nvidia-h200
     count: 1
-    memory_bytes_per_device: 77309411328
+    memory_bytes_per_device: 128849018880
   cpu:
     architecture: amd64
   memory:

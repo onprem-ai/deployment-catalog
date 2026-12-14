@@ -10,6 +10,8 @@ services:
           --model-path /models/model \
           --model-variant fp8r \
           --host 0.0.0.0 --port 8000 \
+          --performance-mode speed \
+          --enable-metrics \
           --prompt-enhancer-config /container-files/flux3_pup.json
     volumes:
       - model:/models/model:ro
@@ -46,7 +48,7 @@ services:
           --served-model-name flux-3-image-klein-pup \
           --host 0.0.0.0 --port 8001 \
           --context-length 16384 \
-          --mem-fraction-static 0.25 \
+          --mem-fraction-static 0.18 \
           --reasoning-parser qwen3
     volumes:
       - upsampler:/models/upsampler:ro
