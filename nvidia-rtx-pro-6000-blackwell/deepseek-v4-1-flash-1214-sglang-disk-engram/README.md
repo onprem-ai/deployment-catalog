@@ -1,14 +1,9 @@
 # DeepSeek V4.1 Flash 1214 (MXFP4 + FP8, DSpark, Engram on disk, 1M context, 4× RTX PRO 6000 Blackwell)
 
 [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/1589ebaad349c28fa53ee02584ff0b48c1728522),
-DeepSeek's own checkpoint, on four RTX PRO 6000 Blackwell GPUs with SGLang, tensor parallel 4 and
-expert parallel 4, one replica on the whole machine. The two Engram tables (183 GiB) stay on local
-disk and are read row by row, so the host needs little RAM.
-
-The memory and speed figures on this page were measured with the 1017 weights, in the profile
-[`deepseek-v4-1-flash-1017-sglang-disk-engram`](../deepseek-v4-1-flash-1017-sglang-disk-engram/).
-The two checkpoints have the same architecture and this profile uses the same `compose.yaml`. A
-benchmark with the 1214 weights follows.
+DeepSeek's own checkpoint, on four RTX PRO 6000 Blackwell GPUs with SGLang, the Engram tables on
+local disk. Memory and speed figures were measured with the
+[1017 weights](../deepseek-v4-1-flash-1017-sglang-disk-engram/), which have the same architecture.
 
 ## This profile
 
@@ -16,8 +11,8 @@ benchmark with the 1214 weights follows.
 |---|---|
 | GPUs | 4× NVIDIA RTX PRO 6000 Blackwell Server Edition (97,887 MiB each), tensor parallel 4, expert parallel 4 |
 | GPU memory booked | 94 GiB on each GPU, 79.0 GiB of it for the engine (`--mem-fraction-static 0.832`) |
-| GPU memory at the peak | 97,249 MiB on a GPU, the whole GPU, at a 1,041,766-token prompt with seven other requests decoding (1017 weights) |
-| KV cache | 3.5 GiB on each GPU, 1,848,320 tokens, FP8 (`fp8_e4m3`) (1017 weights) |
+| GPU memory at the peak | 97,249 MiB on a GPU, the whole GPU, at a 1,041,766-token prompt with seven other requests decoding |
+| KV cache | 3.5 GiB on each GPU, 1,848,320 tokens, FP8 (`fp8_e4m3`) |
 | Tokens per request | 1,048,576 |
 | Requests at once | at most 8 (`--max-running-requests`); more requests wait |
 | Prefill chunk | 2,048 tokens (`--chunked-prefill-size`) |
@@ -39,40 +34,29 @@ benchmark with the 1214 weights follows.
 | Tool use | yes, with SGLang's `deepseekv41` tool call parser |
 | Sampling | not set in the engine command |
 
-DeepSeek released V4.1 Flash on 2026-09-10 as
-[the smallest model of its new architecture family](https://www.deepseek.com/en/news/deepseek-v4-1-flash/),
-with open weights under the MIT license. DeepSeek retired its flagship V4-Pro for it and
-[sent every V4-Pro request to V4.1 Flash from 2026-09-14](https://www.deepseek.com/en/news/deepseek-v4-1-flash/).
-Its Engram parameters work as
-[large lookup tables that add knowledge without a matching rise in compute](https://www.theregister.com/ai-and-ml/2026/09/11/deepseeks-new-model-sets-a-template-for-powerful-llms-that-run-lean/5295715).
-The [technical report](https://arxiv.org/abs/2609.19969v1) describes 552B backbone parameters plus
-196B parameters of Engram, with 8B parameters active per token in prefill and 16B in decode.
+DeepSeek released V4.1 Flash on 2026-09-10 with open weights, retired its flagship V4-Pro for it and
+[sent every V4-Pro request to it from 2026-09-14](https://www.deepseek.com/en/news/deepseek-v4-1-flash/).
+Of its parameters, [196B are Engram](https://arxiv.org/abs/2609.19969v1),
+[lookup tables that add knowledge without a matching rise in compute](https://www.theregister.com/ai-and-ml/2026/09/11/deepseeks-new-model-sets-a-template-for-powerful-llms-that-run-lean/5295715).
 
 The 1214 checkpoint is
 [the update of 2026-12-14, focused on long-horizon, complex agent tasks](https://api-docs.deepseek.com/updates/).
 In [DeepSeek's own tests](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) it scores
-61.1 on Terminal-Bench 4.1, where 1017 scores 39.2, and 13.1 on SWE-sweep, where 1017 scores 4.9.
-DeepSeek also reports
-[fewer tool-call round trips through parallel tool calls, at a comparable output length](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214).
-The model also [accepts images](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash); this
-profile serves text only.
-
-The model's code runs from the checkpoint (`--trust-remote-code`), pinned by the weights
-repository's revision. DeepSeek
-[recommends temperature 1.0 and top_p 1.0](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214);
-the profile leaves sampling to the client.
+61.1 on Terminal-Bench 4.1 (1017: 39.2) and 13.1 on SWE-sweep (1017: 4.9). The model also
+[accepts images](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash); this profile serves text
+only. DeepSeek
+[recommends temperature 1.0 and top_p 1.0](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214).
 
 ## Does it fit
 
-With the 1017 weights, yes, with a thin margin at a full 1M prompt: on each GPU the main model
-takes 72.51 GiB, the DSpark drafter 2.03 GiB, the CUDA graphs 0.85 GiB and the KV cache 3.5 GiB,
-and the prefill's working memory reaches 16.08 GiB at the peak. The 1214 tensors have the same
-names, types and shapes, so the same split is expected. It is not measured yet.
+Yes, with a thin margin at a full 1M prompt: on each GPU the main model takes 72.51 GiB, the DSpark
+drafter 2.03 GiB, the CUDA graphs 0.85 GiB and the KV cache 3.5 GiB, and the prefill's working
+memory reaches 16.08 GiB at the peak.
 
 ## Speed on four RTX PRO 6000 Blackwell
 
-`benchmarks/2026-12-01-0125Z-llmperfbench.yaml` is the 1017 profile's file with its figures unchanged. It was
-measured with the 1017 weights and the same engine settings: no failed request at any level.
+`benchmarks/2026-12-01-0125Z-llmperfbench.yaml`, from the 1017 profile, with the same engine
+settings: no failed request at any level.
 
 | Workload | 1 request | Plateau | Best |
 |---|---|---|---|
@@ -80,8 +64,7 @@ measured with the 1017 weights and the same engine settings: no failed request a
 | `max-decode/1.1.0` | 93 decode tok/s, 10.4 ms per token | 8 | 360 decode tok/s at 24 |
 | `mixed-load/1.1.0` | 66 decode tok/s | 12 | 193 decode tok/s at 8 |
 
-Decode runs with speculative decoding, so it also depends on how many drafted tokens the 1214
-weights accept. The 1017 profile's agentic coding result measures accuracy and is not copied.
+Decode also depends on how many drafted tokens the 1214 weights accept.
 
 ## Settings that differ from the recipe
 
