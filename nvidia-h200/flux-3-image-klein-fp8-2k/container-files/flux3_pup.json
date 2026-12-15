@@ -1,0 +1,6 @@
+{
+  "base_url": "http://upsampler:8001/v1",
+  "model": "flux-3-image-klein-pup",
+  "protocol": "flux3-klein-pup",
+  "protocol_source": "/models/upsampler"
+}

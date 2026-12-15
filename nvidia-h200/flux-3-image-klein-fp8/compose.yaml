@@ -13,6 +13,10 @@ services:
           --performance-mode speed \
           --enable-metrics \
           --prompt-enhancer-config /container-files/flux3_pup.json
+    environment:
+      # The most GPU memory this server's allocator takes, in GiB. The engine has no option to
+      # refuse a large image; without this limit it grew to 111.5 GiB over a few 4096x4096 requests.
+      SGLANG_DIFFUSION_TEST_CAP_DEVICE_MEMORY_GIB: "88"
     volumes:
       - model:/models/model:ro
       - upsampler:/models/upsampler:ro
@@ -26,18 +30,21 @@ services:
     deploy:
       resources:
         reservations:
-          cpus: '4'
-          memory: 16G
+          cpus: '2'
+          memory: 4G
           devices:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
         limits:
-          cpus: '8'
-          memory: 24G
+          cpus: '6'
+          memory: 6G
 
   # The prompt upsampler: a 9B vision-language model that writes the full scene caption the
   # image model is trained on. Reached by the image model only.
+  # Its caches have fixed sizes (--max-total-tokens, --max-mamba-cache-size), so it takes the
+  # same memory whatever else runs on the GPU. --mem-fraction-static is a share of the memory
+  # free at the start; 0.9 only keeps the engine's own start check away from these sizes.
   upsampler:
     image: lmsysorg/sglang:v1.0.0@sha256:02dea624d027bf1ecd8bbab4638b7c8481f8bb90a882c5b187e609c6b7110c97
     entrypoint: [bash, -c]
@@ -48,7 +55,10 @@ services:
           --served-model-name flux-3-image-klein-pup \
           --host 0.0.0.0 --port 8001 \
           --context-length 16384 \
-          --mem-fraction-static 0.18 \
+          --mem-fraction-static 0.9 \
+          --max-total-tokens 32768 \
+          --max-mamba-cache-size 20 \
+          --max-running-requests 4 \
           --reasoning-parser qwen3
     volumes:
       - upsampler:/models/upsampler:ro
@@ -62,14 +72,14 @@ services:
       resources:
         reservations:
           cpus: '2'
-          memory: 8G
+          memory: 6G
           devices:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
         limits:
-          cpus: '8'
-          memory: 16G
+          cpus: '2'
+          memory: 8G
 
 volumes:
   model:
