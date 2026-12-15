@@ -71,7 +71,7 @@ names, types and shapes, so the same split is expected. It is not measured yet.
 
 ## Speed on four RTX PRO 6000 Blackwell
 
-`benchmarks/2026-12-01-0125Z-llmperfbench.yaml` is the 1017 profile's file, copied unchanged. It was
+`benchmarks/2026-12-01-0125Z-llmperfbench.yaml` is the 1017 profile's file with its figures unchanged. It was
 measured with the 1017 weights and the same engine settings: no failed request at any level.
 
 | Workload | 1 request | Plateau | Best |
