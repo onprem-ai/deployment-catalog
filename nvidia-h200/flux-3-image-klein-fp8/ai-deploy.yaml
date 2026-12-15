@@ -2,7 +2,7 @@ $schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.js
 
 display:
   name: FLUX 3 Image Klein
-  subtitle: FP8 · prompt upsampler · image editing
+  subtitle: FP8 · prompt upsampler · image editing · up to 4096x4096
   logo: assets/logo.svg
   short_description: >-
     The open-weight image model from Black Forest Labs in Freiburg, Germany, founded by the
@@ -16,11 +16,11 @@ hardware:
   gpu:
     product: nvidia-h200
     count: 1
-    memory_bytes_per_device: 128849018880
+    memory_bytes_per_device: 121332826112
   cpu:
     architecture: amd64
   memory:
-    host_bytes: 42949672960
+    host_bytes: 15032385536
 
 runtime:
   engine: sglang

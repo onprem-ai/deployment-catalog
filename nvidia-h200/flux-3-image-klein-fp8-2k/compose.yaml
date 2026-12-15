@@ -1,0 +1,91 @@
+services:
+  # The image model: text to image and image editing. It asks the upsampler for the full
+  # caption when a request sets "enhance_prompt": true.
+  inference:
+    image: lmsysorg/sglang:v1.0.0@sha256:02dea624d027bf1ecd8bbab4638b7c8481f8bb90a882c5b187e609c6b7110c97
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        sglang serve \
+          --model-path /models/model \
+          --model-variant fp8r \
+          --host 0.0.0.0 --port 8000 \
+          --performance-mode speed \
+          --enable-metrics \
+          --prompt-enhancer-config /container-files/flux3_pup.json
+    environment:
+      # The most GPU memory this server's allocator takes, in GiB: enough for images up to
+      # 2048x2048 at full speed. The engine has no option to refuse a large image; a 4096x4096
+      # request fails at this limit with HTTP 500 and the server keeps serving.
+      SGLANG_DIFFUSION_TEST_CAP_DEVICE_MEMORY_GIB: "44"
+    volumes:
+      - model:/models/model:ro
+      - upsampler:/models/upsampler:ro
+      - ./container-files:/container-files:ro
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 5s
+    deploy:
+      resources:
+        reservations:
+          cpus: '2'
+          memory: 4G
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: '6'
+          memory: 6G
+
+  # The prompt upsampler: a 9B vision-language model that writes the full scene caption the
+  # image model is trained on. Reached by the image model only.
+  # Its caches have fixed sizes (--max-total-tokens, --max-mamba-cache-size), so it takes the
+  # same memory whatever else runs on the GPU. --mem-fraction-static is a share of the memory
+  # free at the start; 0.9 only keeps the engine's own start check away from these sizes.
+  upsampler:
+    image: lmsysorg/sglang:v1.0.0@sha256:02dea624d027bf1ecd8bbab4638b7c8481f8bb90a882c5b187e609c6b7110c97
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        sglang serve /models/upsampler \
+          --model-type llm \
+          --served-model-name flux-3-image-klein-pup \
+          --host 0.0.0.0 --port 8001 \
+          --context-length 16384 \
+          --mem-fraction-static 0.9 \
+          --max-total-tokens 32768 \
+          --max-mamba-cache-size 20 \
+          --max-running-requests 4 \
+          --reasoning-parser qwen3
+    volumes:
+      - upsampler:/models/upsampler:ro
+    expose:
+      - "8001"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8001/health"]
+      interval: 10s
+      timeout: 5s
+    deploy:
+      resources:
+        reservations:
+          cpus: '2'
+          memory: 6G
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: '2'
+          memory: 8G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main
+  upsampler:
+    x-ai-deploy:
+      weights: upsampler
