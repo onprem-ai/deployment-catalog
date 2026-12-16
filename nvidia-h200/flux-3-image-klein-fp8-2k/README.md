@@ -137,8 +137,13 @@ request is refused while the server keeps serving. CPU and host memory were meas
 services use about one core and 3.6 and 5.3 GiB. The final file was measured next to a process
 that held 69.6 GiB of the GPU, with every answer checked and the pictures looked at.
 
-Still open: the smoke test through the API gateway of a control plane is not checked. This is why
-the profile is `experimental`.
+2026-12-16: deployed through a control plane (release 5.10.5) on a rented H200 joined as an
+inference node. The profile now names its image server as `engine: sglang-diffusion`: with
+`engine: sglang` the inference node waited for a log line this server never prints, and the
+replica failed after 30 minutes in model loading. With the new name the replica was ready about 2
+minutes after its containers started, and the smoke test passed through the API gateway.
+
+The profile stays `experimental` until it has run for a customer.
 
 ## License
 

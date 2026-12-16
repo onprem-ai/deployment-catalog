@@ -23,7 +23,7 @@ hardware:
     host_bytes: 15032385536
 
 runtime:
-  engine: sglang
+  engine: sglang-diffusion
   compose: compose.yaml
 
 api:
