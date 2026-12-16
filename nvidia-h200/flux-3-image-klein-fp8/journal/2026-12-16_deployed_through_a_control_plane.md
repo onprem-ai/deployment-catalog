@@ -23,7 +23,7 @@ Deployed with `ai-deploy.yaml` replaced for the one service, the same file as in
 
 | Request through the API gateway | Result |
 |---|---|
-| The profile's smoke test (1024x1024, prompt upsampler on) | HTTP 200, 2.9 s |
+| The smoke test's request, sent by hand (1024x1024, prompt upsampler on) | HTTP 200, 2.9 s |
 | Generate 4096x4096 | HTTP 200, 57.1 s, a correct picture |
 | Edit of that picture at 4096x4096 | HTTP 200, 80.4 s, see below |
 
@@ -31,3 +31,7 @@ The pictures were looked at. The 4096x4096 edit kept the fox and the scene, but 
 left a red patch on the fur; the 4096x4096 edit of 2026-12-15 on the same engine gave only a small
 scarf. The model edits well up to 2048x2048 and poorly at 4096x4096; this profile does not change
 that.
+
+The control plane did not run the smoke test itself: it runs a passthrough API's smoke test
+only when the API declares exactly one endpoint, and this API declares two (generations and
+edits). The playground has no request example for the profile for the same reason.

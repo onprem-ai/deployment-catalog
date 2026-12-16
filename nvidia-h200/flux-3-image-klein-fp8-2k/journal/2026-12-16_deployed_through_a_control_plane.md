@@ -40,7 +40,7 @@ The profile was deployed with `ai-deploy.yaml` replaced for the one service
 
 | Request through the API gateway | Result |
 |---|---|
-| The profile's smoke test (1024x1024, prompt upsampler on) | HTTP 200, 3.1 s |
+| The smoke test's request, sent by hand (1024x1024, prompt upsampler on) | HTTP 200, 3.1 s |
 | Edit of that picture at 2048x2048 | HTTP 200, 8.2 s, the scarf is there and the rest is kept |
 
 The pictures were looked at.
@@ -53,3 +53,7 @@ The pictures were looked at.
   way out was to remove the failed download and request it again.
 - The control plane warns that `--max-total-tokens` caps the upsampler's KV cache. The cap is on
   purpose: it keeps the upsampler at the same size whatever else runs on the GPU.
+
+The control plane did not run the smoke test itself: it runs a passthrough API's smoke test
+only when the API declares exactly one endpoint, and this API declares two (generations and
+edits). The playground has no request example for the profile for the same reason.
