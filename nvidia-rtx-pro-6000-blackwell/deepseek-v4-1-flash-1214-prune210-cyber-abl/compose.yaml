@@ -1,9 +1,8 @@
 # DeepSeek V4.1 Flash 1214 on two RTX PRO 6000, a draft derived from the 1017 card of the same name: the
 # same keep set (container-files/keep210-cyber.json, ranked on the 1017 model, not on 1214), the same loader
 # and engine settings, DeepSeek's 1214 checkpoint. The DSpark drafter keeps all 128 experts.
-# The refusal direction is the 1017 one: derive_directions.py recovers it at start from the published 1017
-# overlay and the 1017 attention output projections (volume base1017, the 1017 cards' cached weights),
-# and abl41.py bakes it into the 1214 projections while they load (ABL_BAKE_DIRECTIONS).
+# The refusal direction is the 1017 one (container-files/directions-1017.npz.b64, recovered from the published
+# 1017 overlay, see runtime/abliteration/), baked into the 1214 projections while they load (abl41.py).
 services:
   inference:
     image: onpremai/sglang-dsv41-disk-engram:c4ca651-20261122@sha256:1c991c1a1cd438f452e8c86d2b7e6e21bf137b0680fab6a732d8366ef2ce59bd
@@ -11,7 +10,6 @@ services:
     command:
       - |-
         set -euo pipefail
-        python3 /opt/profile-files/derive_directions.py /models/base1017 /models/overlay/abliterated-wo_b.safetensors 2.125 /tmp/abl/directions-1017.npz
         python3 /opt/profile-files/make_view_prune.py /models/model /opt/model-view
         exec /opt/dsv41/bin/dsv41-start python3 -m sglang.launch_server \
           --model-path /opt/model-view \
@@ -31,7 +29,7 @@ services:
       PYTHONPATH: "/opt/profile-files:/opt/dsv41/adapter"
       PYTHONUNBUFFERED: "1"
       TQDM_DISABLE: "1"
-      ABL_BAKE_DIRECTIONS: "/tmp/abl/directions-1017.npz"
+      ABL_BAKE_DIRECTIONS: "/opt/profile-files/directions-1017.npz.b64"
       ABL_BAKE_LAMBDA: "2.125"
       DSV41_EXPERT_KEEP_SET: "/opt/profile-files/keep210-cyber.json"
       DSV41_SM120_PREFILL_BACKEND: "dec64"
@@ -44,7 +42,6 @@ services:
       PYTORCH_CUDA_ALLOC_CONF: "expandable_segments:True"
     volumes:
       - model:/models/model:ro
-      - base1017:/models/base1017:ro
       - overlay:/models/overlay:ro
       - ./container-files:/opt/profile-files:ro
     expose:
@@ -70,9 +67,6 @@ volumes:
   model:
     x-ai-deploy:
       weights: main
-  base1017:
-    x-ai-deploy:
-      weights: base1017
   overlay:
     x-ai-deploy:
       weights: overlay
