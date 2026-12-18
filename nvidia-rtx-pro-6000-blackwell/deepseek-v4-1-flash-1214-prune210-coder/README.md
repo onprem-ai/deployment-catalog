@@ -7,7 +7,7 @@ PRO 6000 Blackwell GPUs with SGLang, the Engram tables read from local disk.
 **A draft from `deepseek-v4-1-flash-1017-prune210-coder`** (`main` of this repository): the same loader, engine
 settings and ranking method, DeepSeek's 1214 checkpoint, and a keep set (`container-files/keep210-coder.json`)
 ranked on 1214's own routing with the 1017 corpora (`journal/2026-12-18-ranking-on-1214.md`). It shares 198 of
-210 experts per layer with the 1017 set. The pruned card itself has not been evaluated yet.
+210 experts per layer with the 1017 set. Measured on two GPUs: GSM8K 96.8 % (first 250, thinking), HumanEval 97.0 %, tool calls 8 of 8, needle 12 of 12 (journal/2026-12-18-ranking-on-1214.md).
 
 ## The model
 
