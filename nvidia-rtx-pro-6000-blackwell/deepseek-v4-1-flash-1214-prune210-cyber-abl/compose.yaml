@@ -1,8 +1,9 @@
 # DeepSeek V4.1 Flash 1214 on two RTX PRO 6000, a draft derived from the 1017 card of the same name: the
 # same keep set (container-files/keep210-cyber.json, ranked on the 1017 model, not on 1214), the same loader
 # and engine settings, DeepSeek's 1214 checkpoint. The DSpark drafter keeps all 128 experts.
-# The refusal direction is the 1017 one (container-files/directions-1017.npz.b64, recovered from the published
-# 1017 overlay, see runtime/abliteration/), baked into the 1214 projections while they load (abl41.py).
+# The refusal direction is 1214's own, measured on this pruned model (container-files/directions-1214.npz,
+# runtime/abliteration/), baked into the attention output projections while they load (abl41.py,
+# ABL_BAKE_LAMBDA 2.125 for an effective 2.0 after FP8 rounding).
 services:
   inference:
     image: onpremai/sglang-dsv41-disk-engram:c4ca651-20261122@sha256:1c991c1a1cd438f452e8c86d2b7e6e21bf137b0680fab6a732d8366ef2ce59bd
@@ -29,7 +30,7 @@ services:
       PYTHONPATH: "/opt/profile-files:/opt/dsv41/adapter"
       PYTHONUNBUFFERED: "1"
       TQDM_DISABLE: "1"
-      ABL_BAKE_DIRECTIONS: "/opt/profile-files/directions-1017.npz.b64"
+      ABL_BAKE_DIRECTIONS: "/opt/profile-files/directions-1214.npz"
       ABL_BAKE_LAMBDA: "2.125"
       DSV41_EXPERT_KEEP_SET: "/opt/profile-files/keep210-cyber.json"
       DSV41_SM120_PREFILL_BACKEND: "dec64"
@@ -42,7 +43,6 @@ services:
       PYTORCH_CUDA_ALLOC_CONF: "expandable_segments:True"
     volumes:
       - model:/models/model:ro
-      - overlay:/models/overlay:ro
       - ./container-files:/opt/profile-files:ro
     expose:
       - "8080"
@@ -67,6 +67,3 @@ volumes:
   model:
     x-ai-deploy:
       weights: main
-  overlay:
-    x-ai-deploy:
-      weights: overlay

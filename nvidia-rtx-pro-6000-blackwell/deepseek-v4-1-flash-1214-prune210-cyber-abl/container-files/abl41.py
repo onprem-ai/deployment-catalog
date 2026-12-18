@@ -17,6 +17,25 @@ ABL_RUNTIME=1  hooks on every attention output projection (`wo_b`) of the target
                Routes: POST /abl/control (JSON merged into the control file), POST
                /abl/directions (an .npz with r [layers, hidden] and r_draft [hidden]), GET
                /abl/status, GET /abl/file?name=... (files the ranks wrote).
+ABL_ROUTING=1  per-expert routing statistics of the target model's MoE layers (not the drafter's),
+               for ranking experts before pruning. A hook on each target layer's router (`mlp.gate`,
+               whose output are the router logits) recomputes the text-token routing: sqrtsoftplus
+               scores plus the gate's correction bias, top-k, weights renormalized as the layer
+               does. The router is the one call every MoE path shares: V4.1 routes through
+               `vision_topk` (it has an image-token bias) or fused graph kernels, not through
+               `TopK`, and the flashinfer backends return no expert ids. Per layer and expert it
+               accumulates the routed-token count and the sum, sum of squares and maximum of the
+               gate weight in fixed GPU buffers, separately for prompt tokens and generated tokens:
+               an eager forward (prefill) writes the prompt buffers, a forward SGLang captures into
+               a CUDA graph (decode) writes the decode buffers, so every graph replay counts its
+               tokens there. Run without speculative decoding and with a graph for every batch size
+               up to --max-running-requests, so the decode counts are exactly the generated tokens
+               (no rejected draft tokens, no padding rows).
+               POST /abl/control {"routing": "<suite>"} arms a suite; switching to another suite
+               (or "") writes the finished one to rank<r>/routing-<suite>.pt ({layer: {counts,
+               weight_sum, weight_sq, weight_max, "decode": {the same four}}}, float64 on CPU; the
+               top-level keys are the prompt tokens) and zeroes the buffers.
+               Combines with ABL_OVERLAY (routing of the abliterated model).
 ABL_BAKE_DIRECTIONS=<npz> with ABL_BAKE_LAMBDA=<float>
                the load-time weight edit: W <- W - lambda * r (r^T W) on each `wo_b`
                (axis 0 is the output axis), re-quantized to FP8 e4m3 with the checkpoint's
@@ -61,6 +80,9 @@ class _Runtime:
         self.thread = None
         self.device = None
         self.errors = []
+        self.routing = []        # (layer, buffers dict) of the target model's TopK hooks
+        self.routing_on = {}     # device -> 0-dim float64 tensor, 1 while a suite is armed
+        self.routing_suite = ""
 
     def rank_dir(self):
         d = os.path.join(WORK, "rank%s" % self.rank)
@@ -80,6 +102,11 @@ class _Runtime:
         import torch.distributed as dist
         if self.rank is None:
             self.rank = dist.get_rank() if dist.is_available() and dist.is_initialized() else 0
+        if os.environ.get("ABL_ROUTING") == "1" and not drafter:
+            self._attach_routing(model)
+        if os.environ.get("ABL_RUNTIME") != "1":
+            self._start_control()
+            return
         n = 0
         for name, mod in model.named_modules():
             if not name.endswith("wo_b"):
@@ -104,9 +131,102 @@ class _Runtime:
             mod.register_forward_hook(self._make_hook(layer, r, lam))
             n += 1
         _log("rank %s: hooked %d wo_b modules of the %s" % (self.rank, n, "drafter" if drafter else "target"))
+        self._start_control()
+
+    def _start_control(self):
         if self.thread is None:
             self.thread = threading.Thread(target=self._control_loop, daemon=True)
             self.thread.start()
+
+    def _attach_routing(self, model):
+        import torch
+        n = 0
+        mods = dict(model.named_modules())
+        for name, gate in mods.items():
+            if not name.endswith(".mlp.gate") or getattr(gate, "e_score_correction_bias", None) is None:
+                continue
+            topk = getattr(mods.get(name[: -len(".gate")]), "topk", None)
+            cfg = getattr(topk, "topk_config", None)
+            m = _LAYER.search(name)
+            if cfg is None or not m:
+                self.errors.append("routing: no top-k config or layer index for %s" % name)
+                continue
+            layer = int(m.group(1))
+            if cfg.scoring_func != "sqrtsoftplus" or cfg.use_grouped_topk:
+                self.errors.append("routing: layer %s scoring %s not supported" % (layer, cfg.scoring_func))
+                continue
+            bias = gate.e_score_correction_bias
+            device = bias.device
+            if self.device is None and device.type == "cuda":
+                self.device = device
+            e = int(bias.numel())
+            bufs = {phase: {k: torch.zeros((e,), dtype=torch.float64, device=device)
+                            for k in ("counts", "weight_sum", "weight_sq", "weight_max")}
+                    for phase in ("prompt", "decode")}
+            on = self.routing_on.get(device)
+            if on is None:
+                on = torch.zeros((), dtype=torch.float64, device=device)
+                self.routing_on[device] = on
+            gate.register_forward_hook(self._make_routing_hook(bias, int(cfg.top_k), bool(cfg.renormalize), bufs, on))
+            self.routing.append((layer, bufs))
+            n += 1
+        _log("rank %s: routing counters on %d MoE gates" % (self.rank, n))
+
+    def _make_routing_hook(self, bias, k, renorm, phases, on):
+        import torch
+        import torch.nn.functional as F
+
+        def hook(_mod, _args, logits):
+            if not isinstance(logits, torch.Tensor) or logits.dim() != 2 or logits.shape[0] == 0:
+                return None
+            capturing = torch.cuda.is_available() and torch.cuda.is_current_stream_capturing()
+            bufs = phases["decode" if capturing else "prompt"]
+            t = logits.shape[0]
+            scores = F.softplus(logits.float()).sqrt()
+            ids = torch.topk(scores + bias.float().unsqueeze(0), k, dim=-1, sorted=False).indices
+            w = scores.gather(1, ids).double()
+            if renorm:
+                w = w / w.sum(-1, keepdim=True).clamp_min(1e-20)
+            vm = on.expand(t * k)
+            flat = ids.reshape(-1)
+            wv = w.reshape(-1) * vm
+            bufs["counts"].index_add_(0, flat, vm)
+            bufs["weight_sum"].index_add_(0, flat, wv)
+            bufs["weight_sq"].index_add_(0, flat, wv * w.reshape(-1))
+            bufs["weight_max"].scatter_reduce_(0, flat, wv, reduce="amax")
+            return None
+        return hook
+
+    def _set_routing(self, suite):
+        import torch
+        if self.routing_suite:
+            self._flush_routing(self.routing_suite)
+        for _l, phases in self.routing:
+            for bufs in phases.values():
+                for b in bufs.values():
+                    b.zero_()
+        for t in self.routing_on.values():
+            t.fill_(1.0 if suite else 0.0)
+        if self.device is not None:
+            torch.cuda.synchronize(self.device)
+        self.routing_suite = suite
+        _log("rank %s: routing suite %r" % (self.rank, suite))
+
+    def _flush_routing(self, suite):
+        import torch
+        if self.device is not None:
+            torch.cuda.synchronize(self.device)
+        out = {}
+        for layer, phases in self.routing:
+            out[layer] = {k: b.detach().cpu().clone() for k, b in phases["prompt"].items()}
+            out[layer]["decode"] = {k: b.detach().cpu().clone() for k, b in phases["decode"].items()}
+        path = os.path.join(self.rank_dir(), "routing-%s.pt" % suite)
+        torch.save(out, path + ".partial")
+        os.replace(path + ".partial", path)
+        n = max(1, len(out))
+        pt = sum(float(v["counts"].sum()) for v in out.values()) / n
+        dt = sum(float(v["decode"]["counts"].sum()) for v in out.values()) / n
+        _log("rank %s: saved routing %s (%d layers; routed slots per layer: %.0f prompt, %.0f decode)" % (self.rank, suite, len(out), pt, dt))
 
     def _make_hook(self, layer, r, lam):
         import torch
@@ -197,12 +317,15 @@ class _Runtime:
                     self.suite = suite
                 if ctl.get("dirs_version") not in (None, self.dirs_version):
                     self._apply_directions(ctl["dirs_version"])
-                if float(ctl.get("lambda", 0.0)) != self.lam_value:
+                if float(ctl.get("lambda", 0.0)) != self.lam_value and self.lam:
                     self._apply_lam(ctl.get("lambda", 0.0))
+                if (ctl.get("routing") or "") != self.routing_suite and self.routing:
+                    self._set_routing(ctl.get("routing") or "")
                 with open(os.path.join(self.rank_dir(), "heartbeat.json"), "w") as f:
                     json.dump({"rank": self.rank, "suite": self.suite, "lambda": self.lam_value,
                                "dirs_version": self.dirs_version, "target_hooks": len(self.target),
-                               "draft_hooks": len(self.draft), "errors": self.errors[-20:],
+                               "draft_hooks": len(self.draft), "routing_layers": len(self.routing),
+                               "routing_suite": self.routing_suite, "errors": self.errors[-20:],
                                "time": time.time()}, f)
             except Exception as e:  # report, never kill serving
                 self.errors.append("control: %s: %s" % (type(e).__name__, e))
