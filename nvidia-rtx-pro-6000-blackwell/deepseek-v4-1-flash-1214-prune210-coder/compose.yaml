@@ -1,6 +1,6 @@
-# DeepSeek V4.1 Flash 1214 on two RTX PRO 6000, a draft derived from the 1017 card of the same name: the
-# same keep set (container-files/keep210-coder.json, ranked on the 1017 model, not on 1214), the same loader
-# and engine settings, DeepSeek's 1214 checkpoint. The DSpark drafter keeps all 128 experts.
+# DeepSeek V4.1 Flash 1214 on two RTX PRO 6000, a draft from the 1017 card of the same name: its loader,
+# engine settings and ranking method, with a keep set ranked on 1214's own routing
+# (container-files/keep210-coder.json, journal/2026-12-18-ranking-on-1214.md). The DSpark drafter keeps all 128 experts.
 services:
   inference:
     image: onpremai/sglang-dsv41-disk-engram:c4ca651-20261122@sha256:1c991c1a1cd438f452e8c86d2b7e6e21bf137b0680fab6a732d8366ef2ce59bd
