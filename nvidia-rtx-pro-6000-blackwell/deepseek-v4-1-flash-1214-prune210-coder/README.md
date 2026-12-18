@@ -4,10 +4,10 @@ DeepSeek's [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deeps
 with its routed experts pruned at load time to 210 of 384 per layer for coding, across two RTX
 PRO 6000 Blackwell GPUs with SGLang, the Engram tables read from local disk.
 
-**A draft derived from `deepseek-v4-1-flash-1017-prune210-coder`** (`main` of this repository): the same keep set
-(`container-files/keep210-coder.json`), the same loader and engine settings, DeepSeek's 1214 checkpoint. The keep
-set was ranked on the 1017 model's routing. Nothing on this card has been measured with the 1214 weights
-yet: `journal/2026-12-17-derived-from-1017.md` lists the assumptions and what checks them.
+**A draft from `deepseek-v4-1-flash-1017-prune210-coder`** (`main` of this repository): the same loader, engine
+settings and ranking method, DeepSeek's 1214 checkpoint, and a keep set (`container-files/keep210-coder.json`)
+ranked on 1214's own routing with the 1017 corpora (`journal/2026-12-18-ranking-on-1214.md`). It shares 198 of
+210 experts per layer with the 1017 set. The pruned card itself has not been evaluated yet.
 
 ## The model
 
