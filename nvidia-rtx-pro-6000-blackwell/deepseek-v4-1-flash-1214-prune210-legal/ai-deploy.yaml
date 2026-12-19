@@ -28,7 +28,7 @@ runtime:
   engine_memory_booking_bytes_per_device: 95251737870
 
 api:
-  routing_model_id: deepseek-v4.1-flash-1214-legal
+  routing_model_id: deepseek-v4.1-flash-legal
   openai:
     container: inference
     port: 8080
