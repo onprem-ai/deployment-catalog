@@ -112,7 +112,16 @@ A 95 % floor costs the corpus up to 7 points in its worst layer; 92 % costs at m
 
 The one-third share keeps the needle loss small; the half share was too much.
 
+## The agentic benchmarks against the pruned card
+
+Two GPUs, the keep set put in at deploy time, the bench app at 6 tasks at once, thinking off. A timeout is the
+agent running out of time (scored 0).
+
+| Keep set | Terminal-Bench (40) | SWE-bench polyglot (60) |
+|---|---|---|
+| Full model, 4 GPUs (the ranking run) | 26 (65 %) | 59 (98 %) |
+| One third agentic, floor 92 % | 30 (75 %), 5 timeouts | running |
+| Card's set (no agentic share) | queued | queued |
+
 ## Next
 
-- The agentic benchmarks themselves on the pruned card, to see whether the coverage gain turns into solved
-  tasks.
