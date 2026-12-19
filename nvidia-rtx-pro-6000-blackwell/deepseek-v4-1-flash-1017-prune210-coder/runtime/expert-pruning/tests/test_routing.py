@@ -1,9 +1,9 @@
 """Unit test of the routing counter against a direct computation (CPU torch)."""
 import os, sys, tempfile, types
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "abliteration", "deepseek-v4-1-flash-1017", "container-files"))
-os.environ["ABL_WORK"] = tempfile.mkdtemp(); os.environ["ABL_ROUTING"] = "1"
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "container-files"))
+os.environ["DSV41_ROUTING_WORK"] = tempfile.mkdtemp()
 import torch, torch.nn as nn, torch.nn.functional as F
-import abl41
+import routing41
 torch.manual_seed(0)
 E, K, T = 16, 3, 10
 class Gate(nn.Module):
@@ -18,9 +18,9 @@ class L(nn.Module):
     def __init__(self): super().__init__(); self.mlp = MLP()
 class M(nn.Module):
     def __init__(self): super().__init__(); self.layers = nn.ModuleList([L() for _ in range(2)])
-m = M(); rt = abl41.RUNTIME; rt.rank = 0
+m = M(); rt = routing41.RUNTIME; rt.rank = 0
 rt._attach_routing(m); assert len(rt.routing) == 2
-rt._set_routing("s1")
+rt.set_suite("s1")
 logits = torch.randn(T, E)
 m.layers[0].mlp.gate(logits)
 s = F.softplus(logits).sqrt(); ids = torch.topk(s + m.layers[0].mlp.gate.e_score_correction_bias.detach(), K).indices
@@ -32,8 +32,8 @@ b = dict(rt.routing)[0]["prompt"]
 assert torch.allclose(b["counts"], exp_c), (b["counts"], exp_c)
 assert torch.allclose(b["weight_sum"], exp_w, atol=1e-6)
 assert float(b["counts"].sum()) == T * K
-rt._set_routing("")   # flushes s1
-out = torch.load(os.path.join(os.environ["ABL_WORK"], "rank0", "routing-s1.pt"))
+rt.set_suite("")   # flushes s1
+out = torch.load(os.path.join(os.environ["DSV41_ROUTING_WORK"], "rank0", "routing-s1.pt"))
 assert torch.allclose(out[0]["counts"], exp_c) and float(out[1]["counts"].sum()) == 0 and float(out[0]["decode"]["counts"].sum()) == 0
 m.layers[0].mlp.gate(logits)   # disarmed: no counting
 assert float(dict(rt.routing)[0]["prompt"]["counts"].sum()) == 0

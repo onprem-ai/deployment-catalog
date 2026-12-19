@@ -2,7 +2,7 @@
 
   build_keep_set.py --keep 210 --stats coding=routing-coding.pt:1 --out keep210-coder.json
 
-Each --stats NAME=FILE[#PHASE]:WEIGHT is a rank's routing-<suite>.pt written by abl41.py (ABL_ROUTING=1):
+Each --stats NAME=FILE[#PHASE]:WEIGHT is a rank's routing-<suite>.pt written by routing41.py (DSV41_ROUTING=1):
 {layer: {counts, weight_sum, weight_sq, weight_max, "decode": {...}}}; PHASE is prompt (the top-level
 counts, the default), decode (the generated tokens) or all (both summed). Per layer and corpus the criterion (weight_sum,
 the gate-weight mass an expert carries) is normalized to sum 1. Per layer the script solves a 0/1

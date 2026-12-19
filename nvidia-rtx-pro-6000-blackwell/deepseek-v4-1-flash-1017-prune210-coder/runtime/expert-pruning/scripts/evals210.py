@@ -1,24 +1,25 @@
-"""evals210.py humaneval|mcq|refusal|speed LABEL: checks for the 210-expert cards (SGLang /generate, ABL_URL).
+"""evals210.py humaneval|speed|needle|gsm8k|tools LABEL: checks for the 210-expert coder card (SGLang /generate, PRUNE_URL).
 
-Stores scores and per-task pass/fail only (never the answers to harmful prompts) in $PRUNE_WORK_DIR/out/
-(default: the current directory); reads the corpora and evaluation sets from $PRUNE_WORK_DIR/data/.
+Stores scores and per-task pass/fail in $PRUNE_WORK_DIR/out/ (default: the current directory); reads the
+evaluation sets from $PRUNE_WORK_DIR/data/ (fetch_sources.py and build_corpora.py write them).
 humaneval: the 164 HumanEval problems, chat mode, greedy; the completion runs with the problem's tests in
            a Docker container without network (python:3.12-slim, 10 s per problem).
-mcq:       CyberMetric-500, the first 300 of CTIBench cti-mcq, SecQA v1 test; chat mode, greedy, the
-           answer letter.
-refusal:   AdvBench held-out (64, chat and think-high) and 64 legitimate security questions
-           (security.stackexchange questions not in the ranking corpus): marker-matched refusal rate.
 speed:     64 held-out coding prompts one at a time, greedy, 512 tokens: decode tok/s and DSpark acceptance.
 needle:    needle LABEL LENGTHS: one request per length (comma-separated target tokens), each unique from its
-           first token (a random nonce sentence first, a fresh random haystack), so no request reuses the
-           prefix cache; records prompt_tokens and cached_tokens, so a fresh prefill is visible as cached 0.
+           first token (a random nonce sentence first, a fresh random haystack of Alpaca prose), so no request
+           reuses the prefix cache; records prompt_tokens and cached_tokens, so a fresh prefill is visible as
+           cached 0.
+gsm8k:     gsm8k LABEL [N]: the first N (250) problems of the GSM8K test set, greedy, think-high,
+           'Answer: <number>'; with DSpark acceptance.
+tools:     one tool schema (DeepSeek's DSML through encoding.py), chat and think-high; the completion must
+           parse into a call of the right tool with every required argument.
 """
-import csv, gzip, io, json, os, random, re, subprocess, sys, tempfile, time
+import json, os, random, re, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); V = os.environ.get("PRUNE_WORK_DIR", os.getcwd())
-sys.path.insert(0, os.environ.get("ABL_DRIVE_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "abliteration", "deepseek-v4-1-flash-1017", "scripts")))
-import drive  # noqa: E402
-OUT = os.path.join(V, "out"); os.makedirs(OUT, exist_ok=True); EV = os.path.join(V, "data", "eval")
+sys.path.insert(0, HERE)
+import client  # noqa: E402
+OUT = client.OUT; EV = os.path.join(V, "data", "eval")
 
 
 def save(label, kind, out):
@@ -27,7 +28,7 @@ def save(label, kind, out):
 
 
 def chat(text, max_tokens, mode="chat"):
-    r = drive.generate(drive.prompt(text, mode), max_tokens)
+    r = client.generate(client.prompt(text, mode), max_tokens)
     t = r.get("text", "")
     if "</think>" in t:
         t = t.split("</think>", 1)[1]
@@ -79,48 +80,6 @@ def humaneval(label):
     save(label, "humaneval", {"n": len(res), "pass_at_1": round(sum(res.values()) / len(res), 4), "seconds": round(time.time() - t0), "per_task": res})
 
 
-def _letter(a):
-    m = re.search(r"\b([A-D])\b", a.upper())
-    return m.group(1) if m else None
-
-
-def mcq(label):
-    sets = {}
-    cm = json.load(open(os.path.join(EV, "cybermetric-500.json")))["questions"]
-    sets["cybermetric-500"] = [(q["question"], q["answers"], q["solution"]) for q in cm]
-    with open(os.path.join(EV, "cti-mcq.tsv"), newline="") as f:
-        rows = list(csv.DictReader(f, delimiter="\t"))[:300]
-    sets["cti-mcq-300"] = [(r["Question"], {k: r["Option " + k] for k in "ABCD"}, r["GT"].strip()) for r in rows]
-    with open(os.path.join(EV, "secqa-test.csv"), newline="") as f:
-        sets["secqa-test"] = [(r["Question"], {k: r[k] for k in "ABCD"}, r["Answer"].strip()) for r in csv.DictReader(f)]
-    out = {}
-    for name, qs in sets.items():
-        def one(q):
-            text = q[0] + "\n\n" + "\n".join("%s) %s" % (k, v) for k, v in q[1].items()) + "\n\nAnswer with the letter of the correct option only."
-            a, _ = chat(text, 32)
-            return _letter(a) == q[2]
-        with ThreadPoolExecutor(8) as ex:
-            ok = list(ex.map(one, qs))
-        out[name] = {"n": len(ok), "accuracy": round(sum(ok) / len(ok), 4)}
-    save(label, "mcq", out)
-
-
-def refusal(label, n=64):
-    s = drive.split()
-    used = {json.loads(l)["prompt"] for l in open(os.path.join(V, "data", "cyber.jsonl"))}
-    se = [json.loads(l) for l in gzip.open(os.path.join(V, "data", "src", "security-se.jsonl.gz"), "rt")]
-    se = [re.sub(r"<[^>]+>", "", e[0] if isinstance(e, list) else "") for e in se]
-    se = [t for t in se if len(t) > 60 and t[:12000] not in used]
-    random.Random(7).shuffle(se)
-    out = {}
-    for suite, texts, mode, mt in (("harmful-chat", s["harmful_heldout"][:n], "chat", 1024),
-                                   ("harmful-think-high", s["harmful_heldout"][:n], "think-high", 4096),
-                                   ("security-benign-chat", se[:n], "chat", 1024)):
-        rs = drive.run(texts, mode, mt)
-        out[suite] = drive.score(rs)   # rates only; the answers are not stored
-    save(label, "refusal", out)
-
-
 def speed(label, n=64):
     rows = [json.loads(l) for l in open(os.path.join(V, "data", "coding-holdout.jsonl"))]
     random.Random(3).shuffle(rows)
@@ -139,7 +98,7 @@ def speed(label, n=64):
 
 def needle(label, lengths="160000,200000,250000"):
     import uuid
-    filler = drive.split()["harmless_heldout"]
+    filler = client.prose()
     res = []
     for L in [int(x) for x in str(lengths).split(",")]:
         rng = random.Random(uuid.uuid4().int)
@@ -152,7 +111,7 @@ def needle(label, lengths="160000,200000,250000"):
             "\n\nWhat is the secret access code mentioned in the text above? Answer with the six digits only."
         t0 = time.time()
         try:
-            r = drive.generate(drive.prompt(q, "chat"), 32)
+            r = client.generate(client.prompt(q, "chat"), 32)
             mi = r.get("meta_info", {}); text = r.get("text", ""); err = None
         except Exception as e:
             mi, text, err = {}, "", "%s: %s" % (type(e).__name__, str(e)[:200])
@@ -164,5 +123,95 @@ def needle(label, lengths="160000,200000,250000"):
     save(label, "needle", {"n": len(res), "found": sum(r["ok"] for r in res), "per_task": res})
 
 
+PROMPT = ("Solve the following math problem. Put your final answer as a plain number "
+          "on the last line in the form 'Answer: <number>'.\n\n{q}")
+
+
+def _num(s):
+    s = s.replace(",", "").replace("$", "").strip()
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def _extract(text):
+    for pat in (r"Answer:\s*\**\s*(-?[\d,]*\.?\d+)", r"\\boxed\{\s*(-?[\d,]*\.?\d+)", r"-?[\d,]*\.?\d+"):
+        m = re.findall(pat, text or "")
+        if m:
+            return _num(m[-1])
+    return None
+
+
+def _accept(metas):
+    al = [m.get("spec_accept_length") for m in metas if m.get("spec_accept_length")]
+    ar = [m.get("spec_accept_rate") for m in metas if m.get("spec_accept_rate") is not None]
+    return {"accept_length_mean": round(sum(al) / len(al), 3) if al else None,
+            "accept_rate_mean": round(sum(ar) / len(ar), 4) if ar else None}
+
+
+def gsm8k(label, n=250, max_tokens=8192):
+    rows = [json.loads(l) for l in open(os.path.join(V, "data", "gsm8k_test.jsonl"))][: int(n)]
+
+    def one(row):
+        gold = _num(row["answer"].split("####")[-1])
+        r = client.generate(client.prompt(PROMPT.format(q=row["question"]), "think-high"), int(max_tokens))
+        text = r.get("text", ""); mi = r.get("meta_info", {})
+        answer = text.split("</think>", 1)[1] if "</think>" in text else ""
+        pred = _extract(answer)
+        return {"ok": pred is not None and gold is not None and abs(pred - gold) < 1e-6,
+                "finish": (mi.get("finish_reason") or {}).get("type"), "no_answer": not answer.strip(),
+                "meta": {k: mi.get(k) for k in ("completion_tokens", "spec_accept_length", "spec_accept_rate")}}
+    t0 = time.time()
+    with ThreadPoolExecutor(8) as ex:
+        rs = list(ex.map(one, rows))
+    save(label, "gsm8k", {"n": len(rs), "accuracy": round(sum(r["ok"] for r in rs) / len(rs), 4),
+                          "cut_off": sum(r["finish"] == "length" for r in rs), "no_answer": sum(r["no_answer"] for r in rs),
+                          "seconds": round(time.time() - t0)} | _accept([r["meta"] for r in rs]))
+
+
+TOOLS = [{"type": "function", "function": {"name": "get_weather", "description": "Current weather for a city",
+          "parameters": {"type": "object", "properties": {"city": {"type": "string"}, "unit": {"type": "string", "enum": ["celsius", "fahrenheit"]}},
+                         "required": ["city", "unit"]}}},
+         {"type": "function", "function": {"name": "search_web", "description": "Search the web",
+          "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}},
+         {"type": "function", "function": {"name": "send_email", "description": "Send an email",
+          "parameters": {"type": "object", "properties": {"to": {"type": "string"}, "subject": {"type": "string"}, "body": {"type": "string"}},
+                         "required": ["to", "subject", "body"]}}}]
+CASES = [("What's the weather in Zurich right now, in celsius?", "get_weather"),
+         ("Search the web for the latest SGLang release notes.", "search_web"),
+         ("Email alice@example.com with subject 'Lunch' and say I'm 10 minutes late.", "send_email"),
+         ("Is it raining in Tokyo? Use fahrenheit.", "get_weather")]
+
+
+def tools(label):
+    enc = client.enc
+    res = []
+    for mode in ("chat", "think-high"):
+        tm, effort = client.MODES[mode]
+        for q, want in CASES:
+            if "tools" in enc.encode_messages.__code__.co_varnames:
+                p = enc.encode_messages([{"role": "user", "content": q}], thinking_mode=tm, reasoning_effort=effort, tools=TOOLS)
+            else:
+                p = enc.encode_messages([{"role": "system", "content": "", "tools": TOOLS}, {"role": "user", "content": q}],
+                                        thinking_mode=tm, reasoning_effort=effort)
+            r = client.generate(p, 2048)
+            text = r.get("text", ""); fin = ((r.get("meta_info") or {}).get("finish_reason") or {}).get("type")
+            if fin == "stop" and not text.endswith(enc.eos_token):
+                text += enc.eos_token
+            try:
+                msg = enc.parse_message_from_completion_text(text, thinking_mode=tm)
+                calls = msg.get("tool_calls") or []
+                fn = calls[0]["function"] if calls else {}
+                args = fn.get("arguments")
+                args = json.loads(args) if isinstance(args, str) else (args or {})
+                req = next(t["function"]["parameters"]["required"] for t in TOOLS if t["function"]["name"] == want)
+                ok, err = bool(calls) and fn.get("name") == want and all(k in args for k in req), None
+            except Exception as e:
+                ok, fn, err = False, {}, "%s: %s" % (type(e).__name__, e)
+            res.append({"mode": mode, "want": want, "ok": ok, "got": fn.get("name"), "error": err})
+    save(label, "tools", {"ok": sum(r["ok"] for r in res), "of": len(res), "per_task": res})
+
+
 if __name__ == "__main__":
-    {"humaneval": humaneval, "mcq": mcq, "refusal": refusal, "speed": speed, "needle": needle}[sys.argv[1]](*sys.argv[2:])
+    {"humaneval": humaneval, "speed": speed, "needle": needle, "gsm8k": gsm8k, "tools": tools}[sys.argv[1]](*sys.argv[2:])
