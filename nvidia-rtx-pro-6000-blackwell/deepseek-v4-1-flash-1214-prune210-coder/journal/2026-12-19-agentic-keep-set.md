@@ -16,7 +16,7 @@ take only the tasks of each file's own run.
 |---|---|---|
 | Terminal-Bench 40 | 40 | 26 |
 | SWE-bench polyglot 60 | 60 | 59 |
-| Aider Polyglot 225 | running | |
+| Aider Polyglot 225 | 225 (223 with routing) | 117 |
 
 Weighting barely matters: per token against each task scaled to the same total, Spearman per layer 0.968
 (Terminal-Bench) and 0.990-0.996 (SWE-bench); solved tasks only against all tasks 0.955 (Terminal-Bench).
@@ -64,9 +64,55 @@ the filler text instead of the question; the agentic set does so three times mor
 sets. Small numbers, but the same direction in both wordings: the experts the agentic share swaps out may
 carry part of picking one fact out of a long instruction-like context.
 
+## Solved and failed tasks route alike
+
+Each task scaled to the same total, decode routing: Spearman per layer between solved and failed tasks 0.872
+(Terminal-Bench), 0.981 (Aider), 0.951 (Cybench), 0.995 (ExCyTIn-Bench). The best 210 for the solved tasks keep
+95.9-99.9 % (mean) of what the best 210 for the failed tasks would. A task does not fail for running through
+other experts; ranking on solved tasks only is kept, but it changes little.
+
+## Agentic work across domains
+
+Decode routing, Spearman per layer (solved tasks, each task scaled equally):
+
+| | Terminal-Bench | SWE-bench | Aider | Cybench | ExCyTIn | coding corpus | security corpus |
+|---|---|---|---|---|---|---|---|
+| Terminal-Bench | 1 | 0.79 | 0.57 | 0.90 | 0.76 | 0.71 | 0.63 |
+| Aider | 0.57 | 0.58 | 1 | 0.59 | 0.50 | 0.65 | 0.66 |
+| Cybench | 0.90 | 0.75 | 0.59 | 1 | 0.73 | 0.67 | 0.64 |
+
+Terminal-Bench and Cybench (the same terminal agent, terminus-2) route more alike than either routes like its own
+domain's corpus. Aider (another agent program, file edits) stands apart. Only about 8 experts per layer (1-20) are
+used clearly more by all agentic benchmarks than by the single-turn corpora: agentic work shifts the whole routing
+rather than calling a small group of experts.
+
+## An agentic floor
+
+So every keep set gets an agentic floor, like the reasoning floor: `agentic-all.pt` mixes the solved tasks of
+Terminal-Bench, SWE-bench, Aider, Cybench, ExCyTIn-Bench and CyberGym, each benchmark with the same share, and
+the kept mass must reach 92 % of the best possible 210 in every layer, prompt and decode. On top, a third of the
+weight goes to the card's own agentic benchmarks (here Terminal-Bench, SWE-bench, Aider), two thirds to its corpus.
+
+| Set (kept share of the best possible, mean / worst layer) | Coding prompt | Coding decode | All agentic, decode |
+|---|---|---|---|
+| Card's set | 95.6 / 88.5 % | 97.2 / 94.4 % | 92.1 / 86.5 % |
+| One third agentic, no floor | 94.8 / 87.6 % | 97.0 / 94.3 % | 94.8 / 91.3 % |
+| One third agentic, floor 92 % | 94.7 / 85.8 % | 96.8 / 92.5 % | 94.9 / 92.0 % |
+| One third agentic, floor 95 % | 93.9 / 83.0 % | 96.2 / 90.5 % | 95.7 / 94.5 % |
+
+A 95 % floor costs the corpus up to 7 points in its worst layer; 92 % costs at most 3.
+
+| Check | Card's set | Half agentic (TB + SWE) | One third agentic | One third, floor 92 % |
+|---|---|---|---|---|
+| GSM8K, first 250, thinking | 96.8 % | 97.6 % | 96.0 % | 96.4 % |
+| HumanEval pass@1 | 97.0 % | 96.3 % | 96.3 % | 96.3 % |
+| Tool calls | 8 of 8 | 8 of 8 | 8 of 8 | 8 of 8 |
+| Needle, credential wording | 12 of 12 | 9 of 12 | 10 of 12 | 10 of 12 |
+| Needle, neutral wording | 8 of 12 | 5 of 12 | 8 of 12 | 7 of 12 |
+
+The one-third share keeps the needle loss small; the half share was too much.
+
 ## Next
 
-- The final set with Aider's routing, and a lighter agentic share (one third instead of half), checked on the
-  needle test above.
 - The agentic benchmarks themselves on the pruned card, to see whether the coverage gain turns into solved
   tasks.
