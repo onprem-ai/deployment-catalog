@@ -1,7 +1,7 @@
 # Expert pruning for DeepSeek V4.1 Flash 1017: domain-ranked keep sets
 
 Builds the keep sets of the two-GPU cards `deepseek-v4-1-flash-1017-prune210-coder` (deployment-catalog
-`main`) and `deepseek-v4-1-flash-1017-prune210-cyber` (the private repository
+`main`) and `deepseek-v4-1-flash-1017-cyber-p210` (the private repository
 `onprem-ai/deployment-catalog-cyber`): 210 of 384 routed experts
 per layer, chosen from the routing the unpruned model shows on a domain's traffic, with the experts it
 reasons with protected. The cards' journals record the runs, the measurement design and the results; this
