@@ -1,7 +1,8 @@
 # Expert pruning for DeepSeek V4.1 Flash 1017: domain-ranked keep sets
 
 Builds the keep sets of the two-GPU cards `deepseek-v4-1-flash-1017-prune210-coder` (deployment-catalog
-`main`) and `deepseek-v4-1-flash-1017-prune210-cyber-abl` (branch `abliterated`): 210 of 384 routed experts
+`main`) and `deepseek-v4-1-flash-1017-prune210-cyber` (the private repository
+`onprem-ai/deployment-catalog-cyber`): 210 of 384 routed experts
 per layer, chosen from the routing the unpruned model shows on a domain's traffic, with the experts it
 reasons with protected. The cards' journals record the runs, the measurement design and the results; this
 folder is the code.
@@ -9,9 +10,9 @@ folder is the code.
 ## Method
 
 1. **Count routing on the unpruned model.** `container-files/abl41.py` of the abliteration
-   pipeline (`runtime/abliteration/` of the card `deepseek-v4-1-flash-1017-abl`, branch
-   `abliterated`) with `ABL_ROUTING=1`, on a four-GPU card (the official
-   1017 card, or the abliterated card for the cyber variant): a hook on every target layer's router
+   pipeline (`runtime/abliteration/` of the card `deepseek-v4-1-flash-1017-cyber` in
+   `onprem-ai/deployment-catalog-cyber`) with `ABL_ROUTING=1`, on a four-GPU card (the official
+   1017 card, or the cyber card for the cyber variant): a hook on every target layer's router
    (`mlp.gate`) recomputes the text-token routing (sqrtsoftplus scores plus the correction bias, top 6,
    renormalized) and sums, per expert, the routed-token count and the gate-weight mass, separately for
    prompt tokens (eager prefill) and generated tokens (the decode CUDA graphs). The router is hooked
@@ -37,7 +38,7 @@ In a work directory (`PRUNE_WORK_DIR`, default the current directory):
    `eval/`. Place `coding/prompts.jsonl` from OnPrem AI model storage `onprem-ai--coding-prompts--v1`.
 2. `scripts/build_corpora.py` (pandas, pyarrow): prompts only, seed 1 (coding-rank, coding-holdout,
    coding-security, cyber, reasoning, coding-gen, cyber-gen).
-3. A profiling card: the official (or abliterated) 1017 four-GPU card with `ABL_ROUTING=1` and
+3. A profiling card: the official (or cyber) 1017 four-GPU card with `ABL_ROUTING=1` and
    `container-files/abl41.py`, without speculative decoding, `--max-running-requests 16`,
    `--cuda-graph-bs 1 ... 16`. Open an SSH tunnel to the replica's port.
 4. `scripts/profile_routing.py SUITE CORPUS OUT` per corpus: prompt profile with `ABL_MAX_TOKENS=1`;
@@ -47,7 +48,7 @@ In a work directory (`PRUNE_WORK_DIR`, default the current directory):
    --stats DOMAIN-decode=routing-X-gen.pt#decode:0.5 --stats reasoning=routing-reasoning.pt#decode:0
    --floor reasoning=0.95 --out keep210-X.json`.
 6. `scripts/make_cards.py coder|cyber KEEP_SET MEM_FRACTION`: the card directory from the prune224 card
-   (`PRUNE224_CARD_DIR`; for cyber also `ABL_CARD_DIR`, the abliterated card). `container-files/sitecustomize.py`
+   (`PRUNE224_CARD_DIR`; for cyber also `ABL_CARD_DIR`, the cyber card). `container-files/sitecustomize.py`
    here applies the keep set and the abliteration overlay in one loader (two finders for the same modules
    would never both run).
 7. `scripts/evals210.py humaneval|mcq|refusal|speed|needle LABEL` plus `evals.py gsm8k|tools` of the
