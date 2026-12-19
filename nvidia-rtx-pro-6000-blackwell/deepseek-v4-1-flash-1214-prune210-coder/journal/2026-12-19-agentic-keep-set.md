@@ -2,7 +2,7 @@
 
 The card's keep set is ranked on single-turn coding corpora (prompt and decode) with a reasoning floor.
 Agentic coding (multi-turn tool use: terminal output, file listings, error logs read back, many small
-steps) routes differently, so the keep set gets an agentic share as well. Not yet in the card.
+steps) routes differently, so the keep set gets an agentic share as well. In the card since the end of this day.
 
 ## Routing per task
 
@@ -120,10 +120,17 @@ agent running out of time (scored 0).
 | Keep set | Terminal-Bench (40) | SWE-bench polyglot (60) |
 |---|---|---|
 | Full model, 4 GPUs (the ranking run) | 26 (65 %) | 59 (98 %) |
-| One third agentic, floor 92 % | 30 (75 %), 5 timeouts | running |
-| Card's set (no agentic share) | queued | queued |
+| One third agentic, floor 92 % | 30 (75 %), 5 timeouts | 50 (83 %), 0 timeouts, 1 error |
+| Card's set (no agentic share) | 29 (72 %), 5 timeouts | 39 (65 %), 2 timeouts |
+
+Pruning costs SWE-bench most (59 of 60 on the full model); the agentic share wins back 11 of the 20 tasks lost,
+Terminal-Bench is even. In-sample: the ranking used these benchmarks' solved tasks. The error is one agent exit
+(`NonZeroAgentExitCodeError`), not a model failure.
+
+**Decision (2026-12-19):** the set with one third agentic share and the 92 % agentic floor is the card's
+`container-files/keep210-coder.json` (GSM8K 96.4 %, HumanEval 96.3 %, tools 8 of 8, needle 10 of 12 / 7 of 12).
 
 ## Next
 
 
-- Finish the table above, then choose the set and put it into `container-files/keep210-coder.json`.
+- Nothing open on the keep set; GPU memory not re-measured (the 1017 figures).
