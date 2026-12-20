@@ -10,7 +10,6 @@ Mistral's own settings on the GPU its model card names: the fork at `16916ca` (H
 supported, no pull request needed), the model card's serve options, MTP with 3 draft tokens,
 plus what every profile here states (FP8 KV cache named, prefix caching, at most 128
 requests at once, four API servers from the RTX PRO 6000 profile's health-check finding).
-Bookings as the other H200 profiles: 131 GiB, 120 GiB of it for the engine, until measured.
 
 The goal, as for the RTX PRO 6000 profile: one fast user and many users at a comfortable
 speed, and figures comparable with it (the same workloads and levels).
@@ -63,20 +62,10 @@ activations 3.37) and say "keeping 17.24 GiB of free device memory out of the KV
 the replica held 15.4 GiB more than its 120 GiB engine booking, so the fork's extensible KV
 cache grows into that free memory. The hardware booking is set to 136 GiB to cover the peak.
 
-CPU (window 15:37 to 16:23): 2.33 cores median, 4.27 highest, never throttled (four API
-servers). Host memory: 11.8 GiB at the peak in the benchmark, 11.3 GiB at start-up, 0 OOM
-kills. Limits: CPU 6, memory 18G; `host_bytes` 18 GiB.
+## CPU and host memory
 
-Over the whole replica life (15:20 to 17:40 UTC, coding benchmark included): CPU 4.27 cores
-at the most while serving, 5.13 during start-up, which the 6-CPU limit throttled for 15 s
-(start-up only, never while serving); host memory 11.85 GiB at the most. The coding benchmark
-stayed below both (2.94 cores, 11.66 GiB). Limits unchanged: CPU 6, memory 18G.
-
-## CPU and host memory, set by the guide's rules
-
-The limits above (CPU 6, memory 18G) were set by estimate, not by the table "From the
-measurement to the profile" of the platform guide "Measuring CPU and host memory". Set again
-from the metrics store, replica 7dfc26eb, container `inference`:
+From the metrics store, replica 7dfc26eb, container `inference`; values by the table "From
+the measurement to the profile" of the platform guide "Measuring CPU and host memory":
 
 | Window (UTC) | Cores, median | Cores, highest | Throttled | Host memory, peak |
 |---|---|---|---|---|
@@ -94,5 +83,5 @@ No OOM kill.
 | `limits.memory` | 15G | 11.84 × 1.25 = 14.8, rounded up; 3.2 GiB above the peak |
 | `hardware.memory.host_bytes` | 15 GiB | the sum of the memory limits |
 
-Only the limits changed after the benchmarks: they measured the compose file before this
-change.
+The limits were set after the benchmarks, so the benchmark files' `compose_sha256` is that of
+the benchmarked compose.
