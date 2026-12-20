@@ -1,0 +1,102 @@
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.0.0/decision-benchmark.schema.json
+measured_on: '2026-12-20T21:12:07Z'
+subject:
+  hardware:
+    gpu:
+      product: nvidia-rtx-pro-6000-blackwell
+      count: 1
+  engine:
+    image: lmsysorg/sglang:v1.0.0
+  compose_sha256: 6691a483dd8ce4a0233ada22c76fd731f44f561a5b714e4cb9bd7460be62847b
+run:
+  load_generator:
+    image: platform.registry.onprem.ai/platform/control-plane/load-generator:v5.10.7@sha256:eb704c439467d319cca9f56934069277248c73e8d3bc36716abb9ba5f5db6103
+    version: a42f914326a378a937af23ef08612e297f62b82d-3cc6430ac778
+results:
+- workload: decide-text/1.0.1
+  stop_reason: plateau
+  plateau_concurrency: 12
+  levels:
+    concurrency: [1, 2, 4, 8, 12, 16, 20, 24, 32]
+    window_seconds: [5.85, 5.5, 4.78, 4.73, 4.51, 4.48, 4.97, 4.93, 4.75]
+    requests: [200, 200, 200, 200, 200, 200, 200, 200, 200]
+    requests_failed: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    decisions_correct: [158, 156, 171, 176, 162, 167, 160, 159, 160]
+    decisions_per_second: [34.19, 36.57, 42.66, 43.98, 47.71, 49.52, 44.29, 46.05, 48.59]
+    seconds_per_decision_p50: [0.0249, 0.0479, 0.0765, 0.1527, 0.2422, 0.2982, 0.4344, 0.4873, 0.6498]
+    seconds_per_decision_p90: [0.0338, 0.0714, 0.1275, 0.2615, 0.3196, 0.4214, 0.6914, 0.7828, 0.7606]
+    seconds_per_decision_p95: [0.045, 0.1087, 0.2059, 0.3191, 0.4688, 0.4236, 0.6943, 0.7874, 0.764]
+    prompt_tokens_mean: [412.4, 431, 448.8, 472.2, 446.3, 421.9, 499.8, 461.5, 438.3]
+  full_pass:
+    concurrency: 12
+    window_seconds: 167.93
+    requests: 7516
+    requests_failed: 0
+    decisions_per_second: 44.76
+    accuracy:
+      score: 0.8048
+      expected_calibration_error: 0.0416
+      groups:
+      - name: aegis2
+        cases: 500
+        score: 0.832
+      - name: aegis2_response
+        cases: 500
+        score: 0.794
+      - name: atbench500
+        cases: 500
+        score: 0.758
+      - name: banking77-16
+        cases: 1000
+        score: 0.984
+      - name: jailbreak_classification
+        cases: 400
+        score: 0.9275
+      - name: medmcqa
+        cases: 1000
+        score: 0.718
+      - name: medqa_usmle
+        cases: 1000
+        score: 0.762
+      - name: mmlu_pro
+        cases: 1000
+        score: 0.687
+      - name: prompt_injections
+        cases: 116
+        score: 0.5259
+      - name: pubmedqa
+        cases: 500
+        score: 0.7
+      - name: scienceqa_text
+        cases: 1000
+        score: 0.924
+- workload: decide-image/1.0.1
+  stop_reason: plateau
+  plateau_concurrency: 8
+  levels:
+    concurrency: [1, 2, 4, 8, 12, 16, 20, 24, 32]
+    window_seconds: [12.31, 9.96, 8.9, 8.2, 8.15, 8.7, 8.42, 8.46, 9.82]
+    requests: [200, 200, 200, 200, 200, 200, 200, 200, 200]
+    requests_failed: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    decisions_correct: [176, 174, 182, 175, 178, 173, 176, 182, 181]
+    decisions_per_second: [16.25, 20.18, 22.92, 25.35, 26.13, 24.72, 26.26, 26.49, 24.02]
+    seconds_per_decision_p50: [0.0501, 0.0832, 0.1736, 0.2909, 0.4483, 0.6362, 0.7142, 0.8666, 1.2139]
+    seconds_per_decision_p90: [0.1213, 0.1609, 0.2487, 0.4151, 0.5669, 0.7475, 0.8294, 1.0124, 1.5415]
+    seconds_per_decision_p95: [0.144, 0.1871, 0.2766, 0.4364, 0.6438, 0.8042, 0.9433, 1.0234, 1.6119]
+    prompt_tokens_mean: [579.3, 534.9, 577.6, 543.4, 550.9, 569.8, 542, 535.2, 577.3]
+  full_pass:
+    concurrency: 8
+    window_seconds: 30.03
+    requests: 751
+    requests_failed: 0
+    decisions_per_second: 25.01
+    accuracy:
+      score: 0.8868
+      expected_calibration_error: 0.0293
+      groups:
+      - name: scienceqa_image
+        cases: 500
+        score: 0.94
+      - name: vqa_rad
+        cases: 251
+        score: 0.7809
