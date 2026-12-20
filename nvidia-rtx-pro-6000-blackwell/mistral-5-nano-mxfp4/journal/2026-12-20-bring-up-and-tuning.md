@@ -210,3 +210,13 @@ with 2 draft tokens: 3,364,126 tokens (3.21 full-context requests).
 The routing model id and served name are `mistral-5-nano` again (`mistral-5-nano-tuning`
 during tuning). Limits and served name changed after the benchmark, so its `compose_sha256`
 is that of the benchmarked compose.
+
+## Coding benchmark on the final settings
+
+The default workloads leave out `coding-greedy` (platform issue 128), so it ran as a second
+benchmark file on the final revision: `benchmarks/2026-12-20-1630Z-llmperfbench.yaml`
+(16:30 to 18:20 UTC), no failed request. Per user: 179.5 tok/s at 1, 75.2 at 16, 46.2 at 64,
+32.4 at 128 (4,133 in total, TTFT p50 0.42 s), plateau at 128; at 160 and 192 the total
+stays at 4,113 and 4,068 and requests wait for a slot (TTFT p50 20.9 and 40.9 s). The
+probes of the tuning rounds measured 179.9, 80.5, 45.1 and 32.4 (4,154): the same within the
+noise of 8 requests per level.
