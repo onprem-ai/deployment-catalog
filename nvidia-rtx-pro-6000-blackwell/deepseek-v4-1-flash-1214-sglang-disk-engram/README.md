@@ -30,7 +30,7 @@ local disk. Memory and speed figures were measured with the
 | Input / output | text / text in this profile |
 | Context | up to 1,048,576 tokens |
 | Checkpoint | 48 safetensors files, 475 GiB: experts in MXFP4, dense weights in FP8; the two Engram tables are in shards 47 and 48, 101.5 GB each |
-| Reasoning | on; SGLang's `deepseek-v41` reasoning parser separates it from the answer |
+| Reasoning | on by default (effort high); a request turns it off with `reasoning_effort: "none"` or `chat_template_kwargs: {"thinking": false}`; SGLang's `deepseek-v41` reasoning parser separates it from the answer |
 | Tool use | yes, with SGLang's `deepseekv41` tool call parser |
 | Sampling | not set in the engine command |
 
