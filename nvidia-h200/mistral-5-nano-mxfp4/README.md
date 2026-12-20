@@ -18,8 +18,8 @@ NVIDIA H200, the GPU the model card names, with
 | Speculative decoding | MTP, the checkpoint's own prediction layer, 3 draft tokens (Mistral's value) |
 | Engine | Mistral's vLLM fork at `16916ca` |
 | Time to ready | about 6 minutes with the weights on the node, 60 s of it installing the fork |
-| CPU limit | 6 (4.3 used at the benchmark's peak) |
-| Host memory limit | 18G (11.8 GiB used at the benchmark's peak) |
+| CPU limit | 7 (4.3 used at the benchmarks' peak) |
+| Host memory limit | 15G (11.8 GiB used at the benchmarks' peak) |
 
 ## The model
 

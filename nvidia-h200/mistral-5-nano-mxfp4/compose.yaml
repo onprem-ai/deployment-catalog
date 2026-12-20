@@ -70,20 +70,21 @@ services:
       timeout: 5s
       retries: 240
       start_period: 3600s
-    # Measured in the full benchmark (journal/2026-12-20-bring-up-and-tuning.md): 2.3 cores
-    # median, 4.3 highest, no throttling; 11.8 GiB host memory at the peak, no OOM kill.
+    # Set by the rules of the platform guide "Measuring CPU and host memory" from the
+    # benchmarks (journal/2026-12-20-bring-up-and-tuning.md, "CPU and host memory"):
+    # 2.35 cores median, 4.27 highest, 11.84 GiB host memory at the peak.
     deploy:
       resources:
         reservations:
-          cpus: "2"
-          memory: 6G
+          cpus: "3"
+          memory: 12G
           devices:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
         limits:
-          cpus: "6"
-          memory: 18G
+          cpus: "7"
+          memory: 15G
 
 volumes:
   model:

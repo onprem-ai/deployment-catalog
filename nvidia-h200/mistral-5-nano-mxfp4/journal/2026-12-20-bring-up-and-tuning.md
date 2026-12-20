@@ -71,3 +71,28 @@ Over the whole replica life (15:20 to 17:40 UTC, coding benchmark included): CPU
 at the most while serving, 5.13 during start-up, which the 6-CPU limit throttled for 15 s
 (start-up only, never while serving); host memory 11.85 GiB at the most. The coding benchmark
 stayed below both (2.94 cores, 11.66 GiB). Limits unchanged: CPU 6, memory 18G.
+
+## CPU and host memory, set by the guide's rules
+
+The limits above (CPU 6, memory 18G) were set by estimate, not by the table "From the
+measurement to the profile" of the platform guide "Measuring CPU and host memory". Set again
+from the metrics store, replica 7dfc26eb, container `inference`:
+
+| Window (UTC) | Cores, median | Cores, highest | Throttled | Host memory, peak |
+|---|---|---|---|---|
+| start-up 15:12-15:22 | 1.04 | 5.13 | 2.0 % | 10.28 GiB |
+| default benchmark 15:38-16:22 | 2.35 | 4.27 | 0 % | 11.84 GiB |
+| `coding-greedy` 16:31-17:39 | 1.60 | 2.94 | 0 % | 11.84 GiB |
+
+No OOM kill.
+
+| Value | Set | Rule |
+|---|---|---|
+| `reservations.cpus` | 3 | median under load 2.35, rounded up |
+| `limits.cpus` | 7 | highest under load 4.27 × 1.5 = 6.4, rounded up |
+| `reservations.memory` | 12G | peak 11.84 GiB, rounded up |
+| `limits.memory` | 15G | 11.84 × 1.25 = 14.8, rounded up; 3.2 GiB above the peak |
+| `hardware.memory.host_bytes` | 15 GiB | the sum of the memory limits |
+
+Only the limits changed after the benchmarks: they measured the compose file before this
+change.

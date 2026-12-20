@@ -24,7 +24,7 @@ hardware:
   cpu:
     architecture: amd64
   memory:
-    host_bytes: 19327352832
+    host_bytes: 16106127360
 
 runtime:
   engine: vllm
