@@ -1,0 +1,123 @@
+services:
+  inference:
+    # The upstream vLLM nightly of 5443de9e, the commit Mistral's vLLM fork for the Mistral 5
+    # models is based on, pinned by digest. At each start the command installs, over it, the
+    # fork with its pull request #7 (SM12x through the Hopper paths: Humming kernels for the
+    # MXFP4 experts, Triton kernels for the sparse MQA attention) at 961a335, from GitHub's
+    # tarball checked against its SHA-256, by the fork's precompiled path (no compiling, about
+    # 60 s). The image of runtime/Dockerfile replaces this once it can be pushed.
+    image: vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2@sha256:dcf6956985060928409ca5a818d8de1a0e40a3c907231ed7ebab1806f15e31e2
+    # After the install, the command overlays the files of four more open fork pull requests
+    # for SM120, each at its head commit and SHA-256 checked (journal/2026-12-20-bring-up-
+    # and-tuning.md): #23 (cuteDSL BF16 router and GDP decay GEMMs), #25 (skinny GEMM plans
+    # for SM120), #26 (FLA decode tile for GDP) and #18 (lets the MTP drafter use an NVFP4
+    # copy of the lm_head; the target head still verifies every draft token in FP32).
+    # The serve command is the model card's and the fork README's for Nano on one GPU
+    # (--tokenizer-mode, --config-format and --load-format mistral, MTP speculative decoding,
+    # the mistral reasoning and tool-call parsers with --enable-auto-tool-choice,
+    # --max-model-len 1048576), with the model path, the served name and the API port, plus:
+    # - --kv-cache-dtype fp8_ds_mla, named outright: FP8, the type the engine picks for this
+    #   model (params.json sets fp8_kv_cache);
+    # - --gpu-memory-utilization, which the deploy replaces with the engine booking's share;
+    # - --enable-prefix-caching written out;
+    # - --kernel-config.linear_backend_per_quant mxfp8=b12x: the MXFP8 linear layers on the
+    #   b12x GEMM instead of FlashInfer's CUTLASS one (fork PR #19's change, as a flag).
+    #   With #23, #25 and #26: one user 117.6 -> 165.6 tok/s (round 1);
+    # - "draft_lm_head_quantization": "nvfp4" (PR #18): one user 165.6 -> 192.3 tok/s,
+    #   16 users +8 % (round 2);
+    # - 2 draft tokens (the publisher's value is 3): 4,154 instead of 3,590 decode tok/s at
+    #   128 coding requests in flight, without queueing (TTFT 0.41 s instead of 18.6 s),
+    #   +6 % at 64 users, about 6 % slower for one user (rounds 4 and 8); 4 was slower
+    #   everywhere (round 3);
+    # - --max-num-seqs 128: the same speed up to 64 users, more throughput at 128 (round 6);
+    #   256 gained nothing (round 7);
+    # - --max-num-batched-tokens stays at the default 8192: 4096 was worse at 64 users
+    #   (round 5).
+    # - --api-server-count 4: four front-end processes. With one, 192 requests in flight kept
+    #   it too busy to answer the node's health check, and the node restarted the engine.
+    # No --moe-backend: with #7 the engine picks Humming for the MXFP4 experts on SM120.
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        set -euo pipefail
+        python3 - <<'PY'
+        import hashlib, io, tarfile, urllib.request
+        sha = "961a33537c7d7a41c9e11303f4cc7f331a185ec7"
+        url = "https://codeload.github.com/GaetanLepage/Mistral5-NemoChonk-Preview/tar.gz/" + sha
+        data = urllib.request.urlopen(url, timeout=300).read()
+        digest = hashlib.sha256(data).hexdigest()
+        assert digest == "f7b0af6fa5ab4753f1f6c2eacd0eef0e0b5d29e9b10c44c38c1e70890bc46f43", digest
+        tarfile.open(fileobj=io.BytesIO(data)).extractall("/tmp")
+        PY
+        cd /tmp/Mistral5-NemoChonk-Preview-961a33537c7d7a41c9e11303f4cc7f331a185ec7
+        pip install -q --root-user-action ignore "setuptools>=78.1.1,<81.0.0" "setuptools-rust>=1.9.0,<1.14"
+        SETUPTOOLS_SCM_PRETEND_VERSION=0.1.dev0+g961a335 VLLM_USE_PRECOMPILED=1 \
+          VLLM_PRECOMPILED_WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2 \
+          pip install -q --root-user-action ignore ".[runai]" --no-build-isolation
+        cd / && rm -rf /tmp/Mistral5-NemoChonk-Preview-961a33537c7d7a41c9e11303f4cc7f331a185ec7
+        python3 - <<'PY'
+        # Files of open fork pull requests for SM120, each at its head commit, SHA-256 checked.
+        import hashlib, os, urllib.request, vllm
+        root = os.path.dirname(os.path.dirname(vllm.__file__))
+        for repo, sha, path, digest in [
+          ("moritzscheele/Mistral5-NemoChonk-Preview", "58c9d1a6a872e5ba474204088b584bd7a2cd9c80", "vllm/model_executor/layers/logits_processor.py", "861b2281a447b28ba929d18859f7c5d4f13088223f129578896d37a09653755d"),
+          ("moritzscheele/Mistral5-NemoChonk-Preview", "58c9d1a6a872e5ba474204088b584bd7a2cd9c80", "vllm/v1/worker/gpu/spec_decode/dspark/config.py", "7d4174867e24ee2d7e4c121d2e5df40191af5de3179dd39c452bd3f275997198"),
+          ("moritzscheele/Mistral5-NemoChonk-Preview", "58c9d1a6a872e5ba474204088b584bd7a2cd9c80", "vllm/v1/worker/gpu/spec_decode/eagle/config.py", "ec688c4ac459453d51c6c2df8c31ac41c66f3230b81c50232b0eac78b519b80e"),
+          ("shisa-ai/Mistral5-NemoChonk-Preview", "c57018e3fac36dcb7895e09055ff36ed22c58cc6", "vllm/model_executor/layers/fused_moe/router/gate_linear.py", "bcc64539292a8d67361a94053cdf9133f1ef6fa4c7c529bdc4c722d47b4c3f2a"),
+          ("shisa-ai/Mistral5-NemoChonk-Preview", "c57018e3fac36dcb7895e09055ff36ed22c58cc6", "vllm/models/mistral/mistral_large5/nvidia/gdp.py", "12bab4812806edb11212aebb6be7605370e0880ce078775b4012bb8ffb21e22a"),
+          ("shisa-ai/Mistral5-NemoChonk-Preview", "9e73836e07a34c34861bf89f7056f63699d1ed8b", "vllm/model_executor/kernels/linear/cute_dsl/skinny_gemm_plans.py", "2c2e88dc00a8d9acbe9776ac3bace81106b0373d12ff552858c5544f9a85e700"),
+          ("shisa-ai/Mistral5-NemoChonk-Preview", "37419ef364febed46a72e0c26f6a7fb93b352048", "vllm/third_party/flash_linear_attention/ops/fused_recurrent.py", "49e10d56871b18de488e95d0802884df43417158068dc8363be60c587d76642b"),
+        ]:
+            data = urllib.request.urlopen(f"https://raw.githubusercontent.com/{repo}/{sha}/{path}", timeout=120).read()
+            assert hashlib.sha256(data).hexdigest() == digest, path
+            open(os.path.join(root, path), "wb").write(data)
+            print("overlaid", repo, sha[:7], path)
+        PY
+        exec vllm serve /models/model \
+          --served-model-name mistral-5-nano \
+          --host 0.0.0.0 --port 8080 \
+          --tokenizer-mode mistral \
+          --config-format mistral \
+          --load-format mistral \
+          --gpu-memory-utilization 0.9205 \
+          --max-model-len 1048576 \
+          --kv-cache-dtype fp8_ds_mla \
+          --tool-call-parser mistral \
+          --reasoning-parser mistral \
+          --enable-auto-tool-choice \
+          --enable-prefix-caching \
+          --max-num-seqs 128 \
+          --api-server-count 4 \
+          --kernel-config.linear_backend_per_quant '{"mxfp8": "b12x"}' \
+          --speculative-config '{"method":"mtp","num_speculative_tokens":2,"draft_lm_head_quantization":"nvfp4"}'
+    environment:
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - model:/models/model:ro
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 240
+      start_period: 3600s
+    # Measured at 128 coding requests in flight (journal/2026-12-20-bring-up-and-tuning.md):
+    # 1.25 cores median, 1.82 highest, 6.0 GiB host memory at the peak, no throttling.
+    deploy:
+      resources:
+        reservations:
+          cpus: "2"
+          memory: 6G
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: "4"
+          memory: 12G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main
