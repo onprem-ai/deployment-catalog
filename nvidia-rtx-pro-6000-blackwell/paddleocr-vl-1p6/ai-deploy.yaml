@@ -1,4 +1,4 @@
-$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1/ai-deploy.schema.json
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.2.0/ai-deploy.schema.json
 
 display:
   name: PaddleOCR-VL 1.6
@@ -63,6 +63,7 @@ model:
     output:
     - text
     max_context_length: 16384
+    ocr: true
   weights:
     main:
       provider: onprem-ai
