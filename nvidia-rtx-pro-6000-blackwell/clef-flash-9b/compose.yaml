@@ -1,0 +1,83 @@
+services:
+  inference:
+    # SGLang v1.0.0 (CUDA 13 build, amd64 and arm64), pinned by digest. SGLang serves
+    # Cloudflare's Clef decision models natively since 0.5.22: it finds
+    # joint_head_config.json beside the weights, loads joint_head.safetensors, and answers
+    # POST /v1/systemone with one prefill for all questions of a request (radix cache,
+    # chunked prefill and CUDA graphs are switched off for it). It refuses /v1/decisions,
+    # chat and generation (SGLang cookbook, Cloudflare/clef; docs/docs/supported-models/
+    # decision_models.mdx at v1.0.0).
+    image: lmsysorg/sglang:v1.0.0@sha256:02dea624d027bf1ecd8bbab4638b7c8481f8bb90a882c5b187e609c6b7110c97
+    # Two processes in one container:
+    # - the engine on 127.0.0.1:8081, reachable only inside the container;
+    # - container-files/decisions_adapter.py on 0.0.0.0:8080, the port the API gateway
+    #   connects to: it answers POST /v1/decisions (the OpenAI Decisions API, which the
+    #   platform's decision benchmark and smoke test send) through one /v1/systemone
+    #   request, and forwards every other path (/v1/systemone, /health, /metrics) as it is.
+    # The container stops when either process stops, so a dead engine is not hidden.
+    # --mem-fraction-static 0.27 (about 26 GiB of 95.6): 17.8 GiB of BF16 weights with the
+    # head and vision encoder, the rest for the KV and linear-attention state of
+    # concurrent 16K-token prefills. An estimate, below the engine booking (26 GiB);
+    # measured at the bring-up.
+    # --context-length 16384 is Clef's own prompt limit (encode_record's max_length, which
+    # SGLang applies): a longer state is truncated to leave room for the questions.
+    # --kv-cache-dtype fp8_e4m3: FP8 by default (Adding a new model, "Research"). The KV
+    # cache of a decision request is written and read within its single prefill; the
+    # answer checks of the first start compare it with bfloat16.
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        set -euo pipefail
+        MODEL_PATH=/models/model
+        python3 -m sglang.launch_server \
+          --model-path "$$MODEL_PATH" \
+          --served-model-name clef-flash-9b \
+          --host 127.0.0.1 --port 8081 \
+          --enable-metrics \
+          --tp 1 \
+          --context-length 16384 \
+          --kv-cache-dtype fp8_e4m3 \
+          --mem-fraction-static 0.27 &
+        engine=$$!
+        python3 -m uvicorn decisions_adapter:app --app-dir /opt/profile-files \
+          --host 0.0.0.0 --port 8080 --log-level warning &
+        adapter=$$!
+        trap 'kill -TERM $$engine $$adapter 2>/dev/null' TERM INT
+        set +e
+        wait -n $$engine $$adapter
+        status=$$?
+        kill -TERM $$engine $$adapter 2>/dev/null
+        wait
+        exit $$status
+    environment:
+      DECISIONS_ENGINE_URL: http://127.0.0.1:8081
+    volumes:
+      - model:/models/model:ro
+      - ./container-files:/opt/profile-files:ro
+    expose:
+      - "8080"
+    healthcheck:
+      # Through the adapter, so it is healthy only when both processes answer.
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 90
+      start_period: 600s
+    deploy:
+      resources:
+        # Set from the measured start-up and benchmark (Measuring CPU and host memory).
+        reservations:
+          cpus: "2"
+          memory: 5G
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+        limits:
+          cpus: "5"
+          memory: 7G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main
