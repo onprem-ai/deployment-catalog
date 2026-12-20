@@ -66,3 +66,8 @@ cache grows into that free memory. The hardware booking is set to 136 GiB to cov
 CPU (window 15:37 to 16:23): 2.33 cores median, 4.27 highest, never throttled (four API
 servers). Host memory: 11.8 GiB at the peak in the benchmark, 11.3 GiB at start-up, 0 OOM
 kills. Limits: CPU 6, memory 18G; `host_bytes` 18 GiB.
+
+Over the whole replica life (15:20 to 17:40 UTC, coding benchmark included): CPU 4.27 cores
+at the most while serving, 5.13 during start-up, which the 6-CPU limit throttled for 15 s
+(start-up only, never while serving); host memory 11.85 GiB at the most. The coding benchmark
+stayed below both (2.94 cores, 11.66 GiB). Limits unchanged: CPU 6, memory 18G.
