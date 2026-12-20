@@ -130,7 +130,52 @@ Terminal-Bench is even. In-sample: the ranking used these benchmarks' solved tas
 **Decision (2026-12-19):** the set with one third agentic share and the 92 % agentic floor is the card's
 `container-files/keep210-coder.json` (GSM8K 96.4 %, HumanEval 96.3 %, tools 8 of 8, needle 10 of 12 / 7 of 12).
 
+## Correction (2026-12-20): the full model thought on SWE-bench, the pruned card did not
+
+The table above does not compare like with like. The call timing the bench app stores (the first token before the
+first answer text) shows which runs thought:
+- The full model's bench entry has `reasoning_effort` high. mini-swe-agent passes it on, so its SWE-bench runs
+  thought in 82 to 86 % of calls. terminus-2 drops it (model-benchmarks issue 7), so its Terminal-Bench runs did
+  not think.
+- The pruned cards' bench entries had no reasoning setting, so none of their runs thought.
+
+So SWE-bench, full 59 against pruned 50, sets thinking against no thinking; Terminal-Bench is without thinking on
+both sides. The bench app's relay now puts the model's settings into every call that lacks them.
+
+The set of the decision is running again with thinking (`reasoning_effort` high, temperature 1.0, top-p 0.95,
+the sampling of ERNIE 5.5 Flash Preview's runs): Terminal-Bench, SWE-bench, Aider. The first Terminal-Bench calls
+think in 85 % of cases.
+
+### With thinking (2026-12-20)
+
+The decision's set, two GPUs, 6 tasks at once, `reasoning_effort` high, temperature 1.0, top-p 0.95, every call
+through the fixed relay (85 to 99 % of calls thought). Next to the full model (4 GPUs, 12 at once, recording
+routing statistics, so slower per request) and ERNIE 5.5 Flash Preview (12 at once):
+
+| Run | Terminal-Bench (40) | SWE-bench polyglot (60) | Aider polyglot (225) |
+|---|---|---|---|
+| Pruned, thinking | 26 (65 %), 15 timeouts | 57 (95 %), 0 timeouts | 53.8 %, 11 errors |
+| Pruned, no thinking | 30 (75 %), 5 timeouts | 50 (83 %), 0 timeouts | |
+| Full model (thinking on SWE and Aider only) | 25 and 26 (63, 65 %), 12 to 13 timeouts | 55 and 59 (92, 98 %) | 52.0 %, 12 errors |
+| ERNIE 5.5 Flash Preview (thinking) | 31 (78 %), 6 timeouts | 55 (92 %) | 42.2 %, 16 errors |
+
+Output tokens per task and minutes per run, pruned with thinking / full / ERNIE: Terminal-Bench 39k / 11k / 21k
+tokens, 86 / 43 to 52 / 50 min; SWE-bench 11k / 11k / 18k, 63 / 91 to 100 / 77 min; Aider 5.6k / 5.6k / 6.1k,
+92 / 117 / 127 min.
+
+- With thinking the pruned card matches the full model on SWE-bench and Aider (57 of 60 against 55 and 59;
+  53.8 against 52.0 %) and beats ERNIE on both. So the SWE-bench loss of the first table was thinking, not
+  pruning.
+- Terminal-Bench gets worse with thinking: the card thinks long (39k tokens per task) and 15 of 40 tasks run
+  out of time, against 5 without thinking. Terminal-Bench's time limit counts thinking time; on two GPUs at 6
+  tasks at once the card is too slow for it. ERNIE thinks less per task (21k) and times out on 6.
+- The Aider errors are the harness's (similar counts for every model), not the model's.
+
+**The decision stands.** The set of the agentic floor is the card's set; for Terminal-Bench-like work with a time
+limit, thinking off or a lower `reasoning_effort` is the better setting on this card.
+
 ## Next
 
-
-- Nothing open on the keep set; GPU memory not re-measured (the 1017 figures).
+- The tool-call floor (legal card journal 2026-12-19-ranked-on-1214.md): the set with that floor is being
+  checked; if it passes, it replaces this one (and the benchmarks run again).
+- GPU memory not re-measured (the 1017 figures).
