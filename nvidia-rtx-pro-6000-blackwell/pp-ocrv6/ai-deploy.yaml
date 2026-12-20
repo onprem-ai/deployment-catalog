@@ -1,4 +1,4 @@
-$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1/ai-deploy.schema.json
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.2.0/ai-deploy.schema.json
 
 display:
   name: PP-OCRv6 Medium
@@ -64,6 +64,7 @@ model:
     - image
     output:
     - text
+    ocr: true
   weights:
     detection:
       provider: onprem-ai

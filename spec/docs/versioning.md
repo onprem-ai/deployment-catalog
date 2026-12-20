@@ -27,7 +27,7 @@ $schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.js
 | Change | Version | Example |
 |---|---|---|
 | A field is removed, renamed, made required, or changes its meaning, or a value it took is refused | major | 2.0.0 |
-| An optional field is added, or a field takes values it refused before, every value it took still valid with the same meaning | minor | 1.1.0 added `runtime.engine_memory_booking_bytes_per_device`; the benchmark file's 1.1.0 lets `measured_on` hold a UTC time as well as a day |
+| An optional field is added, or a field takes values it refused before, every value it took still valid with the same meaning | minor | 1.1.0 added `runtime.engine_memory_booking_bytes_per_device`; 1.2.0 added `model.capabilities.ocr`; the benchmark file's 1.1.0 lets `measured_on` hold a UTC time as well as a day |
 | A description or an error message changes, no field | patch, or none | 1.1.1 |
 
 A new value differs from a new field in one way: an older control plane leaves out a

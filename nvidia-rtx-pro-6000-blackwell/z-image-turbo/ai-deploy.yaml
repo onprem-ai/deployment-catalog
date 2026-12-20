@@ -61,7 +61,7 @@ model:
     - text
     - image
     output:
-    - text
+    - image
   weights:
     main:
       provider: onprem-ai

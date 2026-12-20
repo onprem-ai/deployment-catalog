@@ -197,6 +197,7 @@ model:
   capabilities:
     input: [image]
     output: [text]
+    ocr: true          # made to read documents (format 1.2.0)
 
   weights:
     detection:
@@ -422,6 +423,13 @@ Rules:
   to a vendored license text.
 - `capabilities` describes what this deployment exposes, not every theoretical capability
   of the upstream model. Alternatives may override it.
+- The catalog's Capability filter reads only `capabilities` and the endpoints the APIs
+  declare, never the name or the description: `input` names `image` or `video` (Vision)
+  and `audio` (Audio); `output` names `image`, `video` or `audio` (Image Gen, Video Gen,
+  Audio Gen); `tool_use` (Tools), `embedding` (Embeddings), `decisions` (Decisions) and
+  `ocr` (OCR, a deployment made to read page images into text; format 1.2.0); and the
+  standard endpoints `POST /v1/audio/transcriptions` (Transcription),
+  `POST /v1/images/generations` (Image Gen) and `POST /v1/rerank` (Reranking).
 - `format` and `quantization` occur once and classify the primary served model.
 - A role is a lowercase name (`main`, `draft`, `detection`) the compose file binds the
   download by; being a map key, it is unique by construction.

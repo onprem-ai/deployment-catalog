@@ -1,4 +1,4 @@
-$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1/ai-deploy.schema.json
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.2.0/ai-deploy.schema.json
 
 display:
   name: Hunyuan OCR
@@ -54,6 +54,7 @@ model:
     output:
     - text
     max_context_length: 32768
+    ocr: true
   weights:
     main:
       provider: huggingface
