@@ -119,8 +119,7 @@ CPU and host memory (metrics store, round 6 replica dcfb5c34):
 Out-of-memory kills 0. The memory-limit-hit counter rose by 63 (9 of them during the
 probe) at a 48G limit while the process held at most 6.0 GiB: the engine reads the 59 GiB
 checkpoint through the page cache, which counts against the container's limit and is
-reclaimed there. Set by the guide's rules: reservations 2 cores and 6G, limits 3 cores and
-8G, `hardware.memory.host_bytes` 8 GiB.
+reclaimed there.
 
 ## Decision
 
@@ -161,7 +160,7 @@ could be read, platform issue 115). CPU was not throttled (1.90 cores at most). 
 the guide's query: 96,124 MiB, above the 93 GiB booking.
 
 Fix (revision 2a8ed83): `--api-server-count 4`, as the Mistral Large 4 profile needed;
-hardware booking 94 GiB; CPU limit 6 until measured. `max-decode` at 192 and 256 then ran
+hardware booking 94 GiB. `max-decode` at 192 and 256 then ran
 without a failed request: 3,905 and 3,915 decode tok/s, TTFT p50 23 s and 34 s (queueing).
 
 | Round | Change | max-decode total at 128 / 192 / 256 | per user | TTFT p50 at 192 |
@@ -204,9 +203,42 @@ rerun of `mixed-load` at 160, 192 and 224 had no failed request.
 
 Resources in that window (metrics store): GPU memory peak 93,698 MiB (booking 96,256 MiB);
 CPU 1.72 cores median, 2.89 highest, never throttled (four API servers); host memory peak
-7.9 GiB, 0 OOM kills. Limits set from them: CPU 4, memory 12G, `host_bytes` 12 GiB. KV cache
+7.9 GiB, 0 OOM kills. KV cache
 with 2 draft tokens: 3,364,126 tokens (3.21 full-context requests).
 
 The routing model id and served name are `mistral-5-nano` again (`mistral-5-nano-tuning`
 during tuning). Limits and served name changed after the benchmark, so its `compose_sha256`
 is that of the benchmarked compose.
+
+## Coding benchmark on the final settings
+
+The default workloads leave out `coding-greedy` (platform issue 128), so it ran as a second
+benchmark file on the final revision: `benchmarks/2026-12-20-1630Z-llmperfbench.yaml`
+(16:30 to 18:20 UTC), no failed request. Per user: 179.5 tok/s at 1, 75.2 at 16, 46.2 at 64,
+32.4 at 128 (4,133 in total, TTFT p50 0.42 s), plateau at 128; at 160 and 192 the total
+stays at 4,113 and 4,068 and requests wait for a slot (TTFT p50 20.9 and 40.9 s). The
+probes of the tuning rounds measured 179.9, 80.5, 45.1 and 32.4 (4,154): the same within the
+noise of 8 requests per level.
+
+## CPU and host memory
+
+From the metrics store, container `inference`; values by the table "From the measurement to
+the profile" of the platform guide "Measuring CPU and host memory":
+
+| Replica | Window (UTC) | Cores, median | Cores, highest | Throttled | Host memory, peak |
+|---|---|---|---|---|---|
+| e86751d2 | start-up and checks 10:15-10:43 | 1.41 | 2.31 | 1.0 % | 7.92 GiB |
+| e86751d2 | default benchmark 10:45-12:02 | 1.63 | 2.54 | 0 % | 7.89 GiB |
+| e86751d2 | `mixed-load` rerun 12:03-12:40 | 0.02 | 2.89 | 0 % | 7.89 GiB |
+| e4fdc5e2 | start-up 16:22-16:30 | 0.91 | 1.89 | 4.8 % | 7.13 GiB |
+| e4fdc5e2 | `coding-greedy` 16:31-18:20 | 1.26 | 2.31 | 0.3 % | 9.32 GiB |
+
+No OOM kill. The coding benchmark needs more host memory than the default workloads.
+
+| Value | Set | Rule |
+|---|---|---|
+| `reservations.cpus` | 2 | median under load 1.63, rounded up |
+| `limits.cpus` | 5 | highest under load 2.89 × 1.5 = 4.3, rounded up |
+| `reservations.memory` | 10G | peak 9.32 GiB, rounded up |
+| `limits.memory` | 12G | 9.32 × 1.25 = 11.7, rounded up; 2.7 GiB above the peak |
+| `hardware.memory.host_bytes` | 12 GiB | the sum of the memory limits |
