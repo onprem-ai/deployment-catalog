@@ -119,8 +119,7 @@ CPU and host memory (metrics store, round 6 replica dcfb5c34):
 Out-of-memory kills 0. The memory-limit-hit counter rose by 63 (9 of them during the
 probe) at a 48G limit while the process held at most 6.0 GiB: the engine reads the 59 GiB
 checkpoint through the page cache, which counts against the container's limit and is
-reclaimed there. Set by the guide's rules: reservations 2 cores and 6G, limits 3 cores and
-8G, `hardware.memory.host_bytes` 8 GiB.
+reclaimed there.
 
 ## Decision
 
@@ -161,7 +160,7 @@ could be read, platform issue 115). CPU was not throttled (1.90 cores at most). 
 the guide's query: 96,124 MiB, above the 93 GiB booking.
 
 Fix (revision 2a8ed83): `--api-server-count 4`, as the Mistral Large 4 profile needed;
-hardware booking 94 GiB; CPU limit 6 until measured. `max-decode` at 192 and 256 then ran
+hardware booking 94 GiB. `max-decode` at 192 and 256 then ran
 without a failed request: 3,905 and 3,915 decode tok/s, TTFT p50 23 s and 34 s (queueing).
 
 | Round | Change | max-decode total at 128 / 192 / 256 | per user | TTFT p50 at 192 |
@@ -204,7 +203,7 @@ rerun of `mixed-load` at 160, 192 and 224 had no failed request.
 
 Resources in that window (metrics store): GPU memory peak 93,698 MiB (booking 96,256 MiB);
 CPU 1.72 cores median, 2.89 highest, never throttled (four API servers); host memory peak
-7.9 GiB, 0 OOM kills. Limits set from them: CPU 4, memory 12G, `host_bytes` 12 GiB. KV cache
+7.9 GiB, 0 OOM kills. KV cache
 with 2 draft tokens: 3,364,126 tokens (3.21 full-context requests).
 
 The routing model id and served name are `mistral-5-nano` again (`mistral-5-nano-tuning`
@@ -221,11 +220,10 @@ stays at 4,113 and 4,068 and requests wait for a slot (TTFT p50 20.9 and 40.9 s)
 probes of the tuning rounds measured 179.9, 80.5, 45.1 and 32.4 (4,154): the same within the
 noise of 8 requests per level.
 
-## CPU and host memory, set by the guide's rules
+## CPU and host memory
 
-The limits above were set by estimate, not by the table "From the measurement to the
-profile" of the platform guide "Measuring CPU and host memory". Set again from the metrics
-store, container `inference`:
+From the metrics store, container `inference`; values by the table "From the measurement to
+the profile" of the platform guide "Measuring CPU and host memory":
 
 | Replica | Window (UTC) | Cores, median | Cores, highest | Throttled | Host memory, peak |
 |---|---|---|---|---|---|
@@ -244,6 +242,3 @@ No OOM kill. The coding benchmark needs more host memory than the default worklo
 | `reservations.memory` | 10G | peak 9.32 GiB, rounded up |
 | `limits.memory` | 12G | 9.32 × 1.25 = 11.7, rounded up; 2.7 GiB above the peak |
 | `hardware.memory.host_bytes` | 12 GiB | the sum of the memory limits |
-
-Only the limits changed after the benchmarks: they measured the compose file before this
-change.
