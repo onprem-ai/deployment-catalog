@@ -11,3 +11,7 @@ desktop.ini
 .env
 .env.*
 .onprem-ai/
+
+# Local git worktrees
+.worktrees/
+.claude/worktrees/
