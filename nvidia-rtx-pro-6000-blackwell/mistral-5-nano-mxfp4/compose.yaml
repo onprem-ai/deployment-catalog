@@ -102,19 +102,20 @@ services:
       timeout: 5s
       retries: 240
       start_period: 3600s
-    # Measured at 128 coding requests in flight (journal/2026-12-20-bring-up-and-tuning.md):
-    # 1.25 cores median, 1.82 highest, 6.0 GiB host memory at the peak, no throttling.
+    # Set by the rules of the platform guide "Measuring CPU and host memory" from the
+    # benchmarks (journal/2026-12-20-bring-up-and-tuning.md, "CPU and host memory"):
+    # 1.63 cores median, 2.89 highest, 9.32 GiB host memory at the peak.
     deploy:
       resources:
         reservations:
           cpus: "2"
-          memory: 6G
+          memory: 10G
           devices:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
         limits:
-          cpus: "4"
+          cpus: "5"
           memory: 12G
 
 volumes:

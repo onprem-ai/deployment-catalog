@@ -20,8 +20,8 @@ one request, 4,338 decode tok/s for 128 requests at 34 tok/s each.
 | Speculative decoding | MTP, the checkpoint's own prediction layer, 2 draft tokens; the drafter reads an NVFP4 copy of the lm_head |
 | Engine | Mistral's vLLM fork at pull request #7, with the files of pull requests #18, #23, #25 and #26 |
 | Time to ready | about 4 minutes with the weights on the node, 60 s of it installing the fork |
-| CPU limit | 4 (2.9 used at the benchmark's peak) |
-| Host memory limit | 12G (7.9 GiB used at the benchmark's peak) |
+| CPU limit | 5 (2.9 used at the benchmarks' peak) |
+| Host memory limit | 12G (9.3 GiB used at the benchmarks' peak) |
 
 ## The model
 
@@ -59,8 +59,9 @@ At the benchmark's peak the engine held 91.50 GiB, 3.5 GiB above its 88 GiB book
 
 ## Speed on one RTX PRO 6000
 
-`benchmarks/2026-12-20-1044Z-llmperfbench.yaml`: no failed request up to 160 requests in
-flight. One `mixed-load` request at 192 failed (connection reset); a repeat at 160, 192 and
+`benchmarks/2026-12-20-1044Z-llmperfbench.yaml` (the default workloads) and
+`benchmarks/2026-12-20-1630Z-llmperfbench.yaml` (`coding-greedy`): no failed request up to
+160 requests in flight. One `mixed-load` request at 192 failed (connection reset); a repeat at 160, 192 and
 224 had no failure (journal).
 
 | Workload | 1 request | Plateau | Best |
@@ -68,6 +69,7 @@ flight. One `mixed-load` request at 192 failed (connection reset); a repeat at 1
 | `max-prefill/1.0.0` | 7,660 prefill tok/s | 20 | 16,846 prefill tok/s at 32 |
 | `max-decode/1.1.0` | 162 decode tok/s, 168 tok/s for the user | 128 | 4,364 decode tok/s at 160 |
 | `mixed-load/1.1.0` | 128 decode tok/s, 157 tok/s for the user | | 1,955 decode tok/s at 128 |
+| `coding-greedy/1.0.0` | 176 decode tok/s, 180 tok/s for the user | 128 | 4,133 decode tok/s at 128 |
 
 For each user, `max-decode/1.1.0`:
 
@@ -80,14 +82,15 @@ For each user, `max-decode/1.1.0`:
 | 192 | 4,331 | 34 | 11.5 / 25.4 s, requests wait for a slot |
 
 Against Mistral's own settings (the fork with #7, MTP 3, nothing else), on real coding
-prompts (`coding-greedy/1.0.0`, 1,500 to 3,600 output tokens), tok/s for each user:
+prompts (`coding-greedy/1.0.0`, 1,500 to 3,600 output tokens), tok/s for each user; Mistral's
+settings from the tuning probes, this profile from the benchmark file:
 
 | Requests in flight | Mistral's settings | This profile |
 |---|---|---|
-| 1 | 117.6 | 179.9 |
-| 16 | 72.1 | 80.5 |
-| 64 | 41.9 | 45.1 |
-| 128 | | 32.4 (4,154 in total) |
+| 1 | 117.6 | 179.5 |
+| 16 | 72.1 | 75.2 |
+| 64 | 41.9 | 46.2 |
+| 128 | | 32.4 (4,133 in total) |
 
 ## Settings that differ from the recipe
 

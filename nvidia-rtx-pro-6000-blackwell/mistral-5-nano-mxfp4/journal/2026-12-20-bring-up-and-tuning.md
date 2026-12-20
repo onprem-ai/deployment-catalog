@@ -210,3 +210,40 @@ with 2 draft tokens: 3,364,126 tokens (3.21 full-context requests).
 The routing model id and served name are `mistral-5-nano` again (`mistral-5-nano-tuning`
 during tuning). Limits and served name changed after the benchmark, so its `compose_sha256`
 is that of the benchmarked compose.
+
+## Coding benchmark on the final settings
+
+The default workloads leave out `coding-greedy` (platform issue 128), so it ran as a second
+benchmark file on the final revision: `benchmarks/2026-12-20-1630Z-llmperfbench.yaml`
+(16:30 to 18:20 UTC), no failed request. Per user: 179.5 tok/s at 1, 75.2 at 16, 46.2 at 64,
+32.4 at 128 (4,133 in total, TTFT p50 0.42 s), plateau at 128; at 160 and 192 the total
+stays at 4,113 and 4,068 and requests wait for a slot (TTFT p50 20.9 and 40.9 s). The
+probes of the tuning rounds measured 179.9, 80.5, 45.1 and 32.4 (4,154): the same within the
+noise of 8 requests per level.
+
+## CPU and host memory, set by the guide's rules
+
+The limits above were set by estimate, not by the table "From the measurement to the
+profile" of the platform guide "Measuring CPU and host memory". Set again from the metrics
+store, container `inference`:
+
+| Replica | Window (UTC) | Cores, median | Cores, highest | Throttled | Host memory, peak |
+|---|---|---|---|---|---|
+| e86751d2 | start-up and checks 10:15-10:43 | 1.41 | 2.31 | 1.0 % | 7.92 GiB |
+| e86751d2 | default benchmark 10:45-12:02 | 1.63 | 2.54 | 0 % | 7.89 GiB |
+| e86751d2 | `mixed-load` rerun 12:03-12:40 | 0.02 | 2.89 | 0 % | 7.89 GiB |
+| e4fdc5e2 | start-up 16:22-16:30 | 0.91 | 1.89 | 4.8 % | 7.13 GiB |
+| e4fdc5e2 | `coding-greedy` 16:31-18:20 | 1.26 | 2.31 | 0.3 % | 9.32 GiB |
+
+No OOM kill. The coding benchmark needs more host memory than the default workloads.
+
+| Value | Set | Rule |
+|---|---|---|
+| `reservations.cpus` | 2 | median under load 1.63, rounded up |
+| `limits.cpus` | 5 | highest under load 2.89 × 1.5 = 4.3, rounded up |
+| `reservations.memory` | 10G | peak 9.32 GiB, rounded up |
+| `limits.memory` | 12G | 9.32 × 1.25 = 11.7, rounded up; 2.7 GiB above the peak |
+| `hardware.memory.host_bytes` | 12 GiB | the sum of the memory limits |
+
+Only the limits changed after the benchmarks: they measured the compose file before this
+change.
