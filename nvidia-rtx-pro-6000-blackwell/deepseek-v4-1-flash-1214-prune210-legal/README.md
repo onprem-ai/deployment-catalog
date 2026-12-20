@@ -1,13 +1,17 @@
 # DeepSeek V4.1 Flash 1214 Legal (pruned 210/384 experts, disk Engram, 2× RTX PRO 6000 Blackwell)
 
 DeepSeek's [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/1589ebaad349c28fa53ee02584ff0b48c1728522),
-with its routed experts pruned at load time to 210 of 384 per layer for legal and office document work, across two RTX
-PRO 6000 Blackwell GPUs with SGLang, the Engram tables read from local disk.
+with its routed experts pruned at load time to the 210 of 384 per layer that agentic legal and office work uses most, across two RTX
+PRO 6000 Blackwell GPUs with SGLang, the Engram tables read from local disk. Thinking is on by default.
 
-**A draft derived from `deepseek-v4-1-flash-1017-prune210-legal`** (the branch `feat/dsv41-flash-1017-prune210-legal`): the same keep set
-(`container-files/keep210-legal.json`), the same loader and engine settings, DeepSeek's 1214 checkpoint. The keep
-set was ranked on the 1017 model's routing. Nothing on this card has been measured with the 1214 weights
-yet: `journal/2026-12-17-derived-from-1017.md` lists the assumptions and what checks them.
+The keep set (`container-files/keep210-legal.json`) is ranked on 1214's own routing of the agentic office and legal suites LegalBench-RAG, OfficeBench, SpreadsheetBench and OfficeQA Pro, with floors that keep, in
+every layer, about 95 % of the best possible routing for reasoning and about 92 % for agentic work and native
+tool calls (`journal/2026-12-20-keep-set.md`). Loader and engine settings are those of
+`deepseek-v4-1-flash-1017-prune210-coder`.
+
+Measured on two GPUs, thinking on, four agents at once: LegalBench-RAG 59.0 % (unpruned on four GPUs: 56.4 %) in 1 h 36 min instead of 2 h 52 min, OfficeBench 23.0 % (21.0 %); GSM8K 94.4 %, HumanEval 96.3 %, native tool calls 8 of 8 (`journal/2026-12-20-agentic-benchmarks.md`).
+The method, the data and the comparison with the unpruned model:
+[Domain-focused expert pruning](https://www.onprem.ai/en/knowhow/domain-focused-expert-pruning/).
 
 ## The model
 
