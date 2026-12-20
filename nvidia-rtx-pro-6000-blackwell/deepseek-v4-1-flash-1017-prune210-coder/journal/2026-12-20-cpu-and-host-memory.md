@@ -12,7 +12,11 @@ per 10 minutes.
 | client load 2026-12-16 00:12-07:35 | 2.05 | 3.09 | 0 % | 13.98 GiB |
 | light load 2026-12-16 07:35-14:05 | 1.60 | 2.27 | 0 % | 13.98 GiB |
 
-No OOM kill. Host memory includes the 8 GiB Engram cache (`DSV41_CACHE_GIB`).
+Memory limit hits and OOM kills: the metrics store has no series for this replica (the node
+did not report these counters then). The same compose with the cyber expert set, measured on
+2026-12-20, counted about 4,000 limit hits at a 32G limit with at most 9 GiB used and 0 OOM
+kills: the page cache of the weight reads counts against the limit and is reclaimed. Host
+memory includes the 8 GiB Engram cache (`DSV41_CACHE_GIB`).
 
 Values by the table "From the measurement to the profile" of the platform guide "Measuring
 CPU and host memory":
