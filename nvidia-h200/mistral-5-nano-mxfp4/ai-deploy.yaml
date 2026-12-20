@@ -1,0 +1,88 @@
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.json
+
+display:
+  name: Mistral 5 Nano
+  subtitle: MXFP4 · MTP · vision · 1M context · 1× GPU
+  logo: assets/logo.svg
+  short_description: >-
+    The small model of Mistral AI's Mistral 5 family, nicknamed NemoChonk: pretrained by
+    Mistral together with NVIDIA's Nemotron team through the Nemotron Coalition, and
+    post-trained by Mistral, which calls it the heir of Mistral 7B. It reads images as well
+    as text.
+  maturity: experimental
+  author: onprem-ai
+
+hardware:
+  gpu:
+    product: nvidia-h200
+    count: 1
+    # Measured: 138,688 MiB at the peak (2026-12-20). The fork's extensible KV cache grows
+    # past the engine booking into the memory it reports as kept free, so the hardware
+    # booking covers the peak: 136 GiB of the 140.4 GiB an H200 reports, 120 GiB of it for
+    # the engine (journal/2026-12-20-bring-up-and-tuning.md).
+    memory_bytes_per_device: 146028888064
+  cpu:
+    architecture: amd64
+  memory:
+    host_bytes: 19327352832
+
+runtime:
+  engine: vllm
+  compose: compose.yaml
+  engine_memory_booking_bytes_per_device: 128849018880
+  measured_gpu_memory_bytes_per_device:             # at the peak, 2026-12-20
+    model_weights: 64156073984                      # 59.75 GiB, MTP layer included ("Model loading took")
+    cuda_graphs: 5755256177                         #  5.36 GiB
+    runtime_overhead: 13891534848                   # 12.94 GiB, the rest up to the peak of 138,688 MiB
+    kv_cache: 61622043279                          # 57.39 GiB ("Available KV cache memory")
+  measured_kv_cache_tokens_per_replica: 8967038
+
+api:
+  routing_model_id: mistral-5-nano
+  openai:
+    container: inference
+    port: 8080
+    openapi: https://raw.githubusercontent.com/openai/openai-openapi/38170fdddbb6a1813eae6c6587ee17cf2987185b/openapi.yaml
+    endpoints:
+    - POST /v1/chat/completions
+    - GET /v1/models
+
+model:
+  creator: Mistral AI
+  homepage: https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview
+  released_at: '2026-12-17'
+  parameter_count: 95200000000
+  active_parameter_count: 6700000000
+  weights_disk_size_bytes: 63329287345
+  license:
+    expression: LicenseRef-Mistral-5-Ecosystem-Open-Weight
+    name: Mistral 5 Ecosystem Open-Weight License
+    url: https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/resolve/8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07/LICENSE.md
+    file: licenses/source-0-LICENSE.txt
+  mixture_of_experts: true
+  format: safetensors
+  quantization: mxfp4-fp8
+  speculative_decoding: mtp
+  capabilities:
+    input:
+    - text
+    - image
+    output:
+    - text
+    max_context_length: 1048576
+    reasoning: true
+    tool_use: true
+  weights:
+    main:
+      provider: huggingface
+      repository: mistralai/NemoChonk-Nano-95B-A7B-Preview
+      revision: 8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07
+      files:
+      - LICENSE.md
+      - consolidated-00001-of-00004.safetensors
+      - consolidated-00002-of-00004.safetensors
+      - consolidated-00003-of-00004.safetensors
+      - consolidated-00004-of-00004.safetensors
+      - consolidated.safetensors.index.json
+      - params.json
+      - tekken.json
