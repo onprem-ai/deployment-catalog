@@ -1,0 +1,78 @@
+# The profiling deployment for the routing statistics (README.md of this folder): the unpruned four-H200
+# profile with the routing counters on (ML5_ROUTING=1), without speculative decoding (each generated token
+# passes the target model once) and without prefix caching (every prompt token is routed in every run).
+# Not a profile of the catalog: copy it into a draft as compose.yaml of a copy of mistral-5-flash-mxfp4-4x,
+# with container-files/ holding sitecustomize.py (the 2x profile's) and ml5_routing.py (this folder's).
+services:
+  inference:
+    # The image and the fork installed at start: as on mistral-5-flash-mxfp4-4x.
+    image: vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2@sha256:dcf6956985060928409ca5a818d8de1a0e40a3c907231ed7ebab1806f15e31e2
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        set -euo pipefail
+        python3 - <<'PY'
+        import hashlib, io, tarfile, urllib.request
+        sha = "16916ca8d880553d3fa46e40715654c1b6d2f2c3"
+        url = "https://codeload.github.com/mistral/Mistral5-NemoChonk-Preview/tar.gz/" + sha
+        data = urllib.request.urlopen(url, timeout=300).read()
+        digest = hashlib.sha256(data).hexdigest()
+        assert digest == "0dec3ad4ea08560fcd8283fc4952249267978dc712033d2f99f2f1d0f07729ea", digest
+        tarfile.open(fileobj=io.BytesIO(data)).extractall("/tmp")
+        PY
+        cd /tmp/Mistral5-NemoChonk-Preview-16916ca8d880553d3fa46e40715654c1b6d2f2c3
+        pip install -q --root-user-action ignore "setuptools>=78.1.1,<81.0.0" "setuptools-rust>=1.9.0,<1.14"
+        SETUPTOOLS_SCM_PRETEND_VERSION=0.1.dev0+g16916ca VLLM_USE_PRECOMPILED=1 \
+          VLLM_PRECOMPILED_WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2 \
+          pip install -q --root-user-action ignore ".[runai]" --no-build-isolation
+        cd / && rm -rf /tmp/Mistral5-NemoChonk-Preview-16916ca8d880553d3fa46e40715654c1b6d2f2c3
+        exec vllm serve /models/model \
+          --served-model-name mistral-5-flash-routing-profile \
+          --host 0.0.0.0 --port 8080 \
+          --tokenizer-mode mistral \
+          --config-format mistral \
+          --load-format runai_streamer \
+          --model-loader-extra-config '{"distributed": true}' \
+          --tensor-parallel-size 4 \
+          --gpu-memory-utilization 0.8547 \
+          --max-model-len 1048576 \
+          --kv-cache-dtype fp8_ds_mla \
+          --tool-call-parser mistral \
+          --reasoning-parser mistral \
+          --enable-auto-tool-choice \
+          --no-enable-prefix-caching \
+          --max-num-seqs 16 \
+          --api-server-count 4
+    environment:
+      HF_HUB_OFFLINE: "1"
+      PYTHONPATH: "/opt/profile-files"
+      ML5_ROUTING: "1"
+    volumes:
+      - model:/models/model:ro
+      - ./container-files:/opt/profile-files:ro
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 240
+      start_period: 3600s
+    # The first values of mistral-5-flash-mxfp4-4x.
+    deploy:
+      resources:
+        reservations:
+          cpus: "8"
+          memory: 32G
+          devices:
+            - driver: nvidia
+              count: 4
+              capabilities: [gpu]
+        limits:
+          cpus: "32"
+          memory: 64G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main
