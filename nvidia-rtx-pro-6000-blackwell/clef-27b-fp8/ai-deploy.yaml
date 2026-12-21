@@ -1,0 +1,110 @@
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.json
+
+display:
+  name: Clef 27B FP8
+  logo: assets/logo.webp
+  subtitle: FP8 · System 1 decisions · vision
+  short_description: >-
+    Cloudflare's first open decision model, post-trained from Qwen3.8-27B: it answers
+    yes/no, pick-one and graded questions about text and images with a probability for
+    every option in one pass, and led the Jev Decision Index when Cloudflare released it
+    in October 2026.
+  maturity: experimental
+  author: onprem-ai
+
+hardware:
+  gpu:
+    product: nvidia-rtx-pro-6000-blackwell
+    count: 1
+    # 53 GiB: the measured peak (50.81 GiB) and headroom.
+    memory_bytes_per_device: 56908316672
+  cpu:
+    architecture: amd64
+  memory:
+    host_bytes: 7516192768
+
+runtime:
+  engine: sglang
+  compose: compose.yaml
+  # 40 GiB, at or above --mem-fraction-static 0.41 of the GPU (compose.yaml).
+  engine_memory_booking_bytes_per_device: 42949672960
+  measured_gpu_memory_bytes_per_device:             # at the peak, while benchmarked
+    model_weights: 30848602604                      # 28.73 GiB
+    runtime_overhead: 13205514485                   # 12.30 GiB
+    kv_cache: 10501195039                           # 9.78 GiB, with the linear-attention state
+  measured_kv_cache_tokens_per_replica: 169807
+
+api:
+  routing_model_id: clef-27b
+  openai:
+    container: inference
+    port: 8080
+    openapi: https://raw.githubusercontent.com/openai/openai-openapi/38170fdddbb6a1813eae6c6587ee17cf2987185b/openapi.yaml
+    # Typed decisions only: the OpenAI Decisions API, answered by the profile's
+    # container-files/decisions_adapter.py through the engine's /v1/systemone. Clef
+    # generates no text, so there is no chat or completions endpoint.
+    endpoints:
+    - POST /v1/decisions
+  # The System One API as SGLang serves it (TypeSafe/Jev SDK clients): a state, typed
+  # questions keyed by id, one answer per id. https://<gateway>/clef-27b/v1/systemone
+  passthrough:
+  - path_prefix: /{routing_model_id}
+    container: inference
+    port: 8080
+    endpoints:
+    - POST /v1/systemone
+    smoke_test:
+      request:
+        body:
+          model: clef
+          state: 'The customer wrote: Hello, thank you for your help!'
+          questions:
+            greeting:
+              type: noul
+              instructions: Does the customer's message contain a greeting?
+      expect:
+        status: 200
+
+model:
+  creator: Cloudflare
+  homepage: https://huggingface.co/Cloudflare/clef
+  released_at: '2026-10-01'
+  # The Qwen3.8-27B backbone with its vision encoder (27,356,728,560) and the joint
+  # schema head (128,062,512).
+  parameter_count: 27484791072
+  architecture: dense-hybrid
+  weights_disk_size_bytes: 30670792881
+  license:
+    expression: Apache-2.0
+    name: Apache License 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.txt
+    file: licenses/source-0-LICENSE.txt
+  format: safetensors
+  quantization: fp8
+  capabilities:
+    input:
+    - text
+    - image
+    output:
+    - text
+    max_context_length: 16384
+    reasoning: false
+    tool_use: false
+    decisions: true
+  weights:
+    main:
+      provider: huggingface
+      repository: Level5Tech/clef-FP8
+      revision: 3031c4cb113e9d3901d7343dafc0b0a04641e00a
+      files:
+      - model-00001-of-00002.safetensors
+      - model-00002-of-00002.safetensors
+      - model.safetensors.index.json
+      - config.json
+      - generation_config.json
+      - processor_config.json
+      - tokenizer.json
+      - tokenizer_config.json
+      - chat_template.jinja
+      - clef_head/joint_head.safetensors
+      - clef_head/joint_head_config.json

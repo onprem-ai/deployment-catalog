@@ -57,8 +57,7 @@ model:
   quantization: float32
   capabilities:
     input:
-    - text
-    - image
+    - audio
     output:
     - text
   weights:

@@ -22,9 +22,6 @@ use, not to the engineer who deploys it.
   weights came out in June 2026". A result the vendor measured is called the vendor's ("in
   Baidu's own tests").
 - **Use the same text for every profile of one model.** The profiles differ in the subtitle.
-- **Keep the modality keywords.** The platform derives its modality filters from words in
-  this text: `rerank`, `audio`, `transcription`, `ocr`. A text for such a model contains its
-  word, and an edit does not add or drop one by accident.
 - **No list of the license's territory exclusions.** They are in the README's license
   section.
 

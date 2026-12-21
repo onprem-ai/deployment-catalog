@@ -47,7 +47,8 @@ model:
     - text
     - image
     output:
-    - text
+    - video
+    - audio
   weights:
     main:
       provider: onprem-ai

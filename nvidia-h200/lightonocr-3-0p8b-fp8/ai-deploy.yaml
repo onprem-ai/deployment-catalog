@@ -1,4 +1,4 @@
-$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.json
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.2.0/ai-deploy.schema.json
 
 display:
   name: LightOnOCR-3 0.8B
@@ -60,6 +60,7 @@ model:
     max_context_length: 32768
     reasoning: false
     tool_use: false
+    ocr: true
   weights:
     main:
       provider: huggingface
