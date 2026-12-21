@@ -1,0 +1,94 @@
+# Mistral 5 Flash Preview on four H200, Mistral's settings as the starting point.
+# - Mistral's vLLM fork at 16916ca, which supports Hopper (SM90) itself, installed at start
+#   over the vLLM nightly it is built against (precompiled path, about 60 s), from GitHub's
+#   tarball, SHA-256 checked.
+# - The model card's serve options for four H200: tensor parallel 4, the Run:ai streamer
+#   loading the checkpoint onto the four GPUs at once, --tokenizer-mode and --config-format
+#   mistral, MTP with 3 draft tokens, the mistral tool-call and reasoning parsers.
+# - --api-server-count 4: with one, 192 requests in flight kept Mistral 5 Nano's engine too
+#   busy to answer the health check on an RTX PRO 6000 (that profile's journal).
+services:
+  inference:
+    # The upstream vLLM nightly of 5443de9e, the commit Mistral's vLLM fork for the Mistral 5
+    # models is based on, pinned by digest. At each start the command installs, over it, the
+    # fork at 16916ca from GitHub's tarball checked against its SHA-256, by the fork's
+    # precompiled path (no compiling, about 60 s). The fork supports Hopper (SM90) itself.
+    image: vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2@sha256:dcf6956985060928409ca5a818d8de1a0e40a3c907231ed7ebab1806f15e31e2
+    # The serve command is the model card's and the fork README's for Flash on four H200
+    # (--tokenizer-mode and --config-format mistral, --load-format runai_streamer with
+    # distributed loading, --tensor-parallel-size 4, MTP with 3 draft tokens, the mistral
+    # reasoning and tool-call parsers with --enable-auto-tool-choice,
+    # --max-model-len 1048576), with the model path, the served name and the API port, plus:
+    # - --kv-cache-dtype fp8_ds_mla, named outright: FP8, the type the engine picks for this
+    #   model (params.json sets fp8_kv_cache);
+    # - --gpu-memory-utilization, which the deploy replaces with the engine booking's share;
+    # - --enable-prefix-caching written out;
+    # - --max-num-seqs 128 and --api-server-count 4, as on the Mistral 5 Nano profiles.
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        set -euo pipefail
+        python3 - <<'PY'
+        import hashlib, io, tarfile, urllib.request
+        sha = "16916ca8d880553d3fa46e40715654c1b6d2f2c3"
+        url = "https://codeload.github.com/mistral/Mistral5-NemoChonk-Preview/tar.gz/" + sha
+        data = urllib.request.urlopen(url, timeout=300).read()
+        digest = hashlib.sha256(data).hexdigest()
+        assert digest == "0dec3ad4ea08560fcd8283fc4952249267978dc712033d2f99f2f1d0f07729ea", digest
+        tarfile.open(fileobj=io.BytesIO(data)).extractall("/tmp")
+        PY
+        cd /tmp/Mistral5-NemoChonk-Preview-16916ca8d880553d3fa46e40715654c1b6d2f2c3
+        pip install -q --root-user-action ignore "setuptools>=78.1.1,<81.0.0" "setuptools-rust>=1.9.0,<1.14"
+        SETUPTOOLS_SCM_PRETEND_VERSION=0.1.dev0+g16916ca VLLM_USE_PRECOMPILED=1 \
+          VLLM_PRECOMPILED_WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2 \
+          pip install -q --root-user-action ignore ".[runai]" --no-build-isolation
+        cd / && rm -rf /tmp/Mistral5-NemoChonk-Preview-16916ca8d880553d3fa46e40715654c1b6d2f2c3
+        exec vllm serve /models/model \
+          --served-model-name mistral-5-flash \
+          --host 0.0.0.0 --port 8080 \
+          --tokenizer-mode mistral \
+          --config-format mistral \
+          --load-format runai_streamer \
+          --model-loader-extra-config '{"distributed": true}' \
+          --tensor-parallel-size 4 \
+          --gpu-memory-utilization 0.8547 \
+          --max-model-len 1048576 \
+          --kv-cache-dtype fp8_ds_mla \
+          --tool-call-parser mistral \
+          --reasoning-parser mistral \
+          --enable-auto-tool-choice \
+          --enable-prefix-caching \
+          --max-num-seqs 128 \
+          --api-server-count 4 \
+          --speculative-config '{"method":"mtp","num_speculative_tokens":3}'
+    environment:
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - model:/models/model:ro
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 240
+      start_period: 3600s
+    # Not measured yet: generous values for the first start, set from the measurement by the
+    # platform guide "Measuring CPU and host memory" before the profile is proposed.
+    deploy:
+      resources:
+        reservations:
+          cpus: "8"
+          memory: 32G
+          devices:
+            - driver: nvidia
+              count: 4
+              capabilities: [gpu]
+        limits:
+          cpus: "32"
+          memory: 64G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main
