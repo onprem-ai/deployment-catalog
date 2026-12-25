@@ -26,7 +26,7 @@ vLLM, one replica on the GPU.
 | Publisher | Swiss AI Initiative, released 2026-07-24 |
 | Parameters | 72.8B, dense |
 | Layers | 80, each with attention and a non-gated MLP (xIELU activation, no `gate_proj`) |
-| Input / output | text / text in this profile's capabilities; the engine accepts up to 2 images per prompt and no audio (`--limit-mm-per-prompt`) |
+| Input / output | text and image / text; up to 2 images per prompt and no audio (`--limit-mm-per-prompt`) |
 | Context | the model up to 262,144 tokens; this profile 229,376 |
 | Checkpoint | 48 GiB: MLP weights (`up_proj`, `down_proj`) in NVFP4 with 16-bit activations, attention projections in FP8 (dynamic), embeddings and the output head in 16-bit; the Emu3.5 vision tokenizer and the WavTokenizer audio tokenizer as separate safetensors files |
 | Reasoning | switched per request with `chat_template_kwargs: {"enable_thinking": ...}`; the `apertus` reasoning parser separates it |

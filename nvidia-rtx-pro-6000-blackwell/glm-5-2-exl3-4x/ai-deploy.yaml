@@ -60,7 +60,7 @@ model:
     - text
     output:
     - text
-    max_context_length: 1048576
+    max_context_length: 65536
     reasoning: true
     tool_use: true
   weights:
