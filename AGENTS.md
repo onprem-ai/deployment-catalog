@@ -39,6 +39,15 @@ start a new one from the closest existing profile (the same model family, engine
 
 - One profile per directory, below the directory of its GPU product, for example
   `nvidia-rtx-pro-6000-blackwell/<profile>/`.
+- **Nothing is downloaded when a model starts.** A replica starts without access to any
+  outside source, so that it runs air-gapped and every start runs the same files. Everything
+  it needs is stored before, in one of three places: this catalog (`container-files/`, small
+  files), the container image (all software), the cached file sets (weights and other large
+  files). Outside sources are read only when the catalog, the image or the files are pulled.
+  No `pip install`, `git clone`, `curl` or other download in a `command`, an `entrypoint` or
+  a script they run, also with a pinned version and a checksum, also in an experimental
+  profile. When the image cannot be built or pushed, stop and say what is missing; never
+  install at start instead. Do not copy this pattern from an existing profile.
 - Pin every image by digest and every weight repository by revision.
 - Numbers are measured, never estimated: the memory values, the KV cache tokens and the
   benchmark files come from a run of exactly the committed `compose.yaml`.
