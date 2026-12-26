@@ -15,6 +15,13 @@ At release it took
 English with an average word error rate of 5.42%, ahead of Whisper Large v3, ElevenLabs Scribe
 v2 and Qwen3-ASR-1.7B ([TechCrunch](https://techcrunch.com/2026/03/26/cohere-launches-an-open-source-voice-model-specifically-for-transcription/)).
 
+## Image
+
+`onpremai/vllm-audio:0.19.0`, pinned by digest and built from `runtime/Dockerfile`: the engine's
+own image `vllm/vllm-openai:v0.19.0` with the audio packages it lacks (librosa, soundfile, av and
+what they depend on), each pinned by version and SHA-256 in `runtime/requirements.txt`. Nothing is
+downloaded when the model starts.
+
 ## License
 
 Apache License 2.0, in `licenses/source-0-LICENSE.txt`.
