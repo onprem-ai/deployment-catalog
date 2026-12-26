@@ -19,7 +19,7 @@ one request, 4,338 decode tok/s for 128 requests at 34 tok/s each.
 | Requests at once | at most 128 (`--max-num-seqs`) |
 | Speculative decoding | MTP, the checkpoint's own prediction layer, 2 draft tokens; the drafter reads an NVFP4 copy of the lm_head |
 | Engine | Mistral's vLLM fork at pull request #7, with the files of pull requests #18, #23, #25 and #26 |
-| Time to ready | about 4 minutes with the weights on the node, 60 s of it installing the fork |
+| Time to ready | about 3 minutes with the weights on the node |
 | CPU limit | 5 (2.9 used at the benchmarks' peak) |
 | Host memory limit | 12G (9.3 GiB used at the benchmarks' peak) |
 
@@ -113,11 +113,9 @@ The recipe is the serve command of the [model card](https://huggingface.co/mistr
 
 On 2026-12-19 the profile was written from the model card and the fork's issues, before any
 run: Mistral's fork does not start on an RTX PRO 6000, and its open pull request #7 routes
-these GPUs to the fork's Hopper kernels. On 2026-12-20 a first try to build an image of our
-own failed (the registry token had expired), so the start installs the fork from a pinned
-GitHub tarball over a public vLLM nightly instead. With Mistral's settings the model passed
-every answer check, including a hidden number found at 920,044 prompt tokens, and gave
-118 tok/s to one user on coding prompts.
+these GPUs to the fork's Hopper kernels. On 2026-12-20, with that pull request and Mistral's
+settings, the model passed every answer check, including a hidden number found at 920,044
+prompt tokens, and gave 118 tok/s to one user on coding prompts.
 
 Tuning then ran in rounds of one change each, measured with the platform's benchmark on the
 same coding prompts. Three open pull requests of the fork with faster kernels for this GPU
@@ -129,18 +127,18 @@ that. Going for throughput, 2 draft tokens instead of 3 lifted 128 requests from
 4,154 tok/s and removed the queue there, for about 6 % less for one user. The final full
 benchmark measured 4,338 tok/s at 128 requests and 168 tok/s for one. The final settings
 answered the checks again: questions at every `reasoning_effort`, tool calls, JSON-schema
-output, image input and hidden numbers at up to 471,084 prompt tokens.
+output, image input and hidden numbers at up to 471,084 prompt tokens. On 2026-12-26 the
+fork and its changes moved into an image of our own, so the model starts without any access
+to the internet; it was started and asked with the network switched off.
 
 ## Image
 
-The upstream vLLM nightly `vllm/vllm-openai:nightly-5443de9e…`, pinned by digest. At each
-start the command installs Mistral's fork at pull request #7's head `961a335` over it (from
-GitHub's tarball, SHA-256 checked, by the fork's precompiled path: no compiling, about 60 s),
-then overlays the files of pull requests #18, #23, #25 and #26 at their head commits, each
-SHA-256 checked. The start therefore needs access to GitHub. `runtime/Dockerfile` builds the
-same software into an image (`onpremai/vllm-mistral5`), not built yet; replace both with
-Mistral's fork once these changes are merged there, and with a vLLM release once upstream
-vLLM serves the model.
+`onpremai/vllm-mistral5:961a335-sm120-pr18-23-25-26`, pinned by digest and built from
+`runtime/Dockerfile`: the upstream vLLM nightly `vllm/vllm-openai:nightly-5443de9e…`, Mistral's
+fork at pull request #7's head `961a335` (the fork's precompiled path), and the files of pull
+requests #18, #23, #25 and #26 at their head commits. The build checks every source against its
+SHA-256. Nothing is downloaded when the model starts. Replace the image with Mistral's fork once
+these changes are merged there, and with a vLLM release once upstream vLLM serves the model.
 
 ## License
 

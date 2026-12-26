@@ -17,7 +17,7 @@ NVIDIA H200, the GPU the model card names, with
 | Requests at once | at most 128 (`--max-num-seqs`) |
 | Speculative decoding | MTP, the checkpoint's own prediction layer, 3 draft tokens (Mistral's value) |
 | Engine | Mistral's vLLM fork at `16916ca` |
-| Time to ready | about 6 minutes with the weights on the node, 60 s of it installing the fork |
+| Time to ready | about 6 minutes with the weights on the node, measured before the fork was in the image (its install took 60 s of it) |
 | CPU limit | 7 (4.3 used at the benchmarks' peak) |
 | Host memory limit | 15G (11.8 GiB used at the benchmarks' peak) |
 
@@ -112,10 +112,10 @@ booked. The hardware booking was raised to 136 GiB to cover it.
 
 ## Image
 
-The upstream vLLM nightly `vllm/vllm-openai:nightly-5443de9e…`, pinned by digest. At each
-start the command installs Mistral's fork at `16916ca` over it (from GitHub's tarball,
-SHA-256 checked, by the fork's precompiled path: no compiling, about 60 s), so the start
-needs access to GitHub. Replace it with a vLLM release once upstream vLLM serves the model.
+`onpremai/vllm-mistral5:16916ca`, pinned by digest and built from `runtime/Dockerfile`: the
+upstream vLLM nightly `vllm/vllm-openai:nightly-5443de9e…` with Mistral's fork at `16916ca` (the
+fork's precompiled path, its source checked against its SHA-256). Nothing is downloaded when the
+model starts. Replace the image with a vLLM release once upstream vLLM serves the model.
 
 ## License
 

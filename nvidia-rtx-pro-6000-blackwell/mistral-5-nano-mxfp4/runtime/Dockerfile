@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
-# vLLM for Mistral 5 Nano (NemoChonk, MXFP4) on RTX PRO 6000 Blackwell (SM120): the same
-# software compose.yaml installs at each start, baked into an image. NOT BUILT YET: the
-# Docker Hub token for onpremai had expired (journal/2026-12-20-bring-up-and-tuning.md).
+# vLLM for Mistral 5 Nano (NemoChonk, MXFP4) on RTX PRO 6000 Blackwell (SM120): Mistral's
+# vLLM fork with the open pull requests this GPU needs.
 #
 # 1. The upstream vLLM nightly of 5443de9e, the commit Mistral's vLLM fork for the Mistral 5
 #    models is based on, pinned by digest.
@@ -16,7 +15,7 @@
 # No kernel cache is baked in: Triton, Humming, CuTeDSL and b12x compile on each node at the
 # first start.
 #
-# Build (amd64): podman build --format docker -t docker.io/onpremai/vllm-mistral5:961a335-sm120-pr18-23-25-26 runtime/
+# Build (amd64): docker build -t onpremai/vllm-mistral5:961a335-sm120-pr18-23-25-26 runtime/
 FROM vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2@sha256:dcf6956985060928409ca5a818d8de1a0e40a3c907231ed7ebab1806f15e31e2
 
 RUN <<'SH'
