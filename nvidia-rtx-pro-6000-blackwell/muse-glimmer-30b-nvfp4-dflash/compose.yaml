@@ -11,7 +11,8 @@ services:
         for file_path in /models/draft/*; do
           ln -sf "$$file_path" "$$cache_root/snapshots/local/"
         done
-        echo local > "$$cache_root/refs/main"
+        # printf, not echo: a line break in this file and the drafter is not found.
+        printf local > "$$cache_root/refs/main"
         python3 -c 'from pathlib import Path; path = Path("/sgl-workspace/sglang/python/sglang/srt/layers/quantization/fp8_utils.py"); old = "if backend == \"cutlass\" and q_input.shape[0] <= 64:"; new = "if backend == \"cutlass\" and q_input.shape[0] <= 64 and not _is_sm120_supported:"; source = path.read_text(encoding="utf-8"); assert source.count(old) == 1, "unexpected MXFP8 guard count"; path.write_text(source.replace(old, new), encoding="utf-8")'
         exec python3 -m sglang.launch_server \
           --model-path /models/model \
@@ -30,6 +31,10 @@ services:
           --speculative-draft-model-path meta-models/Muse-Glimmer-30B-assistant \
           --speculative-draft-model-quantization fp8 \
           --speculative-dflash-block-size 8
+    environment:
+      # The engine asks Hugging Face for the drafter's files first, also when they are in the
+      # local cache built above. Offline mode makes it read the cache only.
+      HF_HUB_OFFLINE: "1"
     volumes:
       - model:/models/model:ro
       - draft:/models/draft:ro
