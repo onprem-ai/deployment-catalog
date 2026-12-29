@@ -55,6 +55,9 @@ services:
           --speculative-config '{"method":"mtp","num_speculative_tokens":2,"draft_lm_head_quantization":"nvfp4"}'
     environment:
       HF_HUB_OFFLINE: "1"
+      # vLLM gives up waiting for its engine after 600 s by default; a first start compiles
+      # its kernels and can take longer on a slow disk or few CPUs. Same as start_period.
+      VLLM_ENGINE_READY_TIMEOUT_S: "3600"
     volumes:
       - model:/models/model:ro
     expose:
