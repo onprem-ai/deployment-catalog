@@ -9,32 +9,16 @@
 #   32 they take 1.3 GiB, and the memory here goes to the KV cache.
 services:
   inference:
-    # The upstream vLLM nightly of 5443de9e, the commit Mistral's vLLM fork for the Mistral 5
-    # models is based on, pinned by digest. At each start the command installs, over it, the
-    # fork at 16916ca from GitHub's tarball checked against its SHA-256, by the fork's
-    # precompiled path (no compiling, about 60 s). The fork supports Hopper (SM90) itself.
-    image: vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2@sha256:dcf6956985060928409ca5a818d8de1a0e40a3c907231ed7ebab1806f15e31e2
+    # Our image, built from ../mistral-5-nano-mxfp4/runtime/Dockerfile: the upstream vLLM
+    # nightly of 5443de9e, the commit Mistral's vLLM fork for the Mistral 5 models is based
+    # on, with the fork at 16916ca. The fork supports Hopper (SM90) itself. Nothing is
+    # downloaded at start.
+    image: onpremai/vllm-mistral5:16916ca@sha256:538365e2f28458ff418512f2bf17bb1c95ef52ee482d5c4d8bf3e3c149164eb3
     # The serve command of mistral-5-flash-mxfp4-4x with --tensor-parallel-size 2,
     # --max-model-len 524288 and --max-num-seqs 32 (the reasons are above).
     entrypoint: [bash, -c]
     command:
       - |-
-        set -euo pipefail
-        python3 - <<'PY'
-        import hashlib, io, tarfile, urllib.request
-        sha = "16916ca8d880553d3fa46e40715654c1b6d2f2c3"
-        url = "https://codeload.github.com/mistral/Mistral5-NemoChonk-Preview/tar.gz/" + sha
-        data = urllib.request.urlopen(url, timeout=300).read()
-        digest = hashlib.sha256(data).hexdigest()
-        assert digest == "0dec3ad4ea08560fcd8283fc4952249267978dc712033d2f99f2f1d0f07729ea", digest
-        tarfile.open(fileobj=io.BytesIO(data)).extractall("/tmp")
-        PY
-        cd /tmp/Mistral5-NemoChonk-Preview-16916ca8d880553d3fa46e40715654c1b6d2f2c3
-        pip install -q --root-user-action ignore "setuptools>=78.1.1,<81.0.0" "setuptools-rust>=1.9.0,<1.14"
-        SETUPTOOLS_SCM_PRETEND_VERSION=0.1.dev0+g16916ca VLLM_USE_PRECOMPILED=1 \
-          VLLM_PRECOMPILED_WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2 \
-          pip install -q --root-user-action ignore ".[runai]" --no-build-isolation
-        cd / && rm -rf /tmp/Mistral5-NemoChonk-Preview-16916ca8d880553d3fa46e40715654c1b6d2f2c3
         exec vllm serve /models/model \
           --served-model-name mistral-5-flash \
           --host 0.0.0.0 --port 8080 \

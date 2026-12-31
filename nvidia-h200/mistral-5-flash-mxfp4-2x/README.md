@@ -111,10 +111,13 @@ runs went through without a failed request.
 
 ## Image
 
-The upstream vLLM nightly `vllm/vllm-openai:nightly-5443de9e…`, pinned by digest. At each
-start the command installs Mistral's fork at `16916ca` over it (from GitHub's tarball,
-SHA-256 checked, by the fork's precompiled path: no compiling, about 60 s), so the start
-needs access to GitHub. Replace it with a vLLM release once upstream vLLM serves the model.
+`onpremai/vllm-mistral5:16916ca`, pinned by digest and built from
+[`../mistral-5-nano-mxfp4/runtime/Dockerfile`](../mistral-5-nano-mxfp4/runtime/Dockerfile): the
+upstream vLLM nightly `vllm/vllm-openai:nightly-5443de9e…` with Mistral's fork at `16916ca` (the
+fork's precompiled path, its source checked against its SHA-256). Nothing is downloaded when the
+model starts. The runs of this profile installed the same fork over the same nightly in the start
+command (about 60 s of each start); the image has not been started with this model yet. Replace
+the image with a vLLM release once upstream vLLM serves the model.
 
 ## License
 
