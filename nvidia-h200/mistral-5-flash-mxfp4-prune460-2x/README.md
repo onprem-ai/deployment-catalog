@@ -88,8 +88,7 @@ other languages for example, were not part of the routing statistics.
 
 ## Speed on two H200
 
-`benchmarks/2026-12-30-2221Z-llmperfbench.yaml` (the default workloads) and
-`benchmarks/2026-12-30-2307Z-llmperfbench.yaml` (`coding-greedy`), no failed request.
+`benchmarks/2026-12-30-2221Z-llmperfbench.yaml`, no failed request.
 
 | Workload | 1 request | Plateau | Best |
 |---|---|---|---|

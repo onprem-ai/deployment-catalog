@@ -203,8 +203,8 @@ the disk during the load.
 ## Benchmark
 
 The control plane's benchmark against the serving replica, at the same time as the one on
-the other two-GPU profile on two other H200 of the machine: `benchmarks/2026-12-30-2221Z-llmperfbench.yaml` (the default workloads,
-22:21 to 23:00 UTC) and `22:21 to 23:00` (`coding-greedy`, 23:07 to 23:58 UTC). No request failed, of benchmarks/2026-12-30-2307Z-llmperfbench.yaml.
+the other two-GPU profile on two other H200 of the machine: `benchmarks/2026-12-30-2221Z-llmperfbench.yaml`, with the
+default workloads (22:21 to 23:00 UTC) and `coding-greedy` (23:07 to 23:58 UTC). No request failed.
 
 | Workload | 1 request | Plateau | Best |
 |---|---|---|---|

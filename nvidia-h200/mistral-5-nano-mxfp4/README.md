@@ -54,8 +54,7 @@ the 136 GiB hardware booking, 5 GiB below what an H200 has.
 
 ## Speed on one H200
 
-`benchmarks/2026-12-20-1537Z-llmperfbench.yaml` (the default workloads) and
-`benchmarks/2026-12-20-1630Z-llmperfbench.yaml` (`coding-greedy`), no failed request.
+`benchmarks/2026-12-20-1537Z-llmperfbench.yaml`, no failed request.
 
 | Workload | 1 request | Plateau | Best |
 |---|---|---|---|

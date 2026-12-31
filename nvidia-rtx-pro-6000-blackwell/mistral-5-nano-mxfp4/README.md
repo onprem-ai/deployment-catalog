@@ -59,9 +59,8 @@ At the benchmark's peak the engine held 91.50 GiB, 3.5 GiB above its 88 GiB book
 
 ## Speed on one RTX PRO 6000
 
-`benchmarks/2026-12-20-1044Z-llmperfbench.yaml` (the default workloads) and
-`benchmarks/2026-12-20-1630Z-llmperfbench.yaml` (`coding-greedy`): no failed request up to
-160 requests in flight. One `mixed-load` request at 192 failed (connection reset); a repeat at 160, 192 and
+`benchmarks/2026-12-20-1044Z-llmperfbench.yaml`: no failed request up to 160 requests in
+flight. One `mixed-load` request at 192 failed (connection reset); a repeat at 160, 192 and
 224 had no failure (journal).
 
 | Workload | 1 request | Plateau | Best |
