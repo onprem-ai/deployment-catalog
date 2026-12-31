@@ -1,7 +1,9 @@
 # 2026-12-30 Idea: fewer bits for rarely used experts instead of leaving them out
 
-Not built and not measured. Written down while Mistral 5 Flash was pruned for two H200
-(`nvidia-h200/mistral-5-flash-mxfp4-prune460-2x`).
+Not built here. Written down while Mistral 5 Flash was pruned for two H200
+(`nvidia-h200/mistral-5-flash-mxfp4-prune460-2x`). A published package that goes the whole way,
+every expert at 2 to 4 bits and none left out, was measured against this profile on 2026-12-31:
+`2026-12-31-all-experts-at-2-35-bits-measured.md`.
 
 ## The idea
 
@@ -21,11 +23,18 @@ picked; it meets one that is less precise.
 - A community checkpoint of Mistral 5 Flash stores the experts of one layer at four
   different bit widths; the engine that loads it had to learn more than one width for each
   layer (https://github.com/turbo-tan/tqllm/issues/306).
-- The recipes for NVIDIA's Flare runtime list DeepSeek V4.1 Flash on two RTX PRO 6000 with
-  all experts on the GPUs at 2.35 or 3.00 bits for each weight, or with part of the experts
-  outside the GPUs; they name both as implemented and not yet qualified on these GPUs, and
-  give no speed and no quality figure
+- For NVIDIA's Flare runtime there are published packages of this very checkpoint with all 384
+  experts of each layer on two RTX PRO 6000: each expert at 2, 3 or 4 bits, 2.35 bits on average,
+  the widths chosen by how much an expert is routed to and how sensitive its layer is, then
+  trained against the original model's outputs
+  (https://huggingface.co/local-inference-lab/DeepSeek-V4.1-Flash-1214-TrellisMX-2.35bpw-FLARE;
+  2.54, 2.60 and 2.65 bits exist as well). The package's card states 11.27 million tokens of KV
+  cache and 325 tok/s for one user.
+- The tools are public: the quantizer and its trainer
+  (https://github.com/brandonmmusic-max/TrellisMX-v2), and the builder that turns a checkpoint
+  into a package for that runtime, with a recipe for this model
   (https://github.com/local-inference-lab/hyperflare-blackwell-recipes/blob/main/docs/models/deepseek.md).
+  The recipe accepts 384 experts in a layer and nothing else, and no rate means "left out".
 
 ## What it needs here
 
@@ -39,8 +48,10 @@ picked; it meets one that is less precise.
   used experts see little of any corpus.
 - **A measurement.** Leaving experts out is exact for every token that stays within the
   kept ones. Fewer bits add a small error each time such an expert is used. Which costs
-  less on the graded coding benchmark of `journal/2026-12-20-agentic-benchmarks.md` is not
-  known.
+  less on the graded coding benchmark of `journal/2026-12-20-agentic-benchmarks.md`: for all
+  experts at 2.35 bits on average, about the same
+  (`2026-12-31-all-experts-at-2-35-bits-measured.md`). For a mix of MXFP4 and fewer bits it
+  is not known.
 
 ## How much routing weight the profile leaves out
 
@@ -116,4 +127,5 @@ has shown.
 
 **Next:** convert the experts of one layer to 2.35 bits and measure, without a GPU, the
 error of the weights and of the layer's output on recorded inputs. That number replaces the
-4 to 8 %.
+4 to 8 %. The measurement of 2026-12-31 lowers what a mix can still gain: with every expert
+at 2.35 bits on average the graded coding results already match this profile's.
