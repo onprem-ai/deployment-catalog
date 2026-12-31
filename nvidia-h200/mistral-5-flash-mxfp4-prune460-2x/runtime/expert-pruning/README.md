@@ -1,6 +1,6 @@
 # Expert pruning for Mistral 5 Flash on Mistral's vLLM fork
 
-The code that builds and loads the keep set of the two-H200 profile `mistral-5-flash-mxfp4-2x`: fewer than the
+The code that builds and loads the keep set of the two-H200 profile `mistral-5-flash-mxfp4-prune460-2x`: fewer than the
 512 routed experts per MoE sublayer, chosen from the routing the unpruned model shows, so the checkpoint
 and a KV cache for long contexts fit two GPUs. The method is the one of the DeepSeek V4.1 Flash profiles
 (`nvidia-rtx-pro-6000-blackwell/deepseek-v4-1-flash-1017-prune210-coder/runtime/expert-pruning`, article
@@ -50,7 +50,7 @@ the index of the block's mixer. Every listed sublayer keeps the same number of e
    `ML5_MAX_TOKENS=<answer length> profile_routing.py <suite>-full corpus.jsonl stats/`, then
    `routing_split.py stats/routing-<suite>-prompt.pt stats/routing-<suite>-full.pt stats/<suite>.pt`.
    Traffic of an agent harness: `profile_routing.py arm <suite>`, run the harness, `save <suite> stats/`.
-3. `build_keep_set.py --keep K --stats ... --floor ... --out keep-set.json` (the profile's journal has the
+3. `build_keep_set.py --keep K --stats ... --floor ... --out keep460.json` (the profile's journal has the
    command), into the profile's `container-files/`.
 4. Deploy the profile on two H200. Its log says `ml5 expert keep set: loaded K experts in each of 36 sublayers`.
 5. `checks.py full`, `needle`, `gsm8k` and `tools` on the unpruned and on the pruned deployment.

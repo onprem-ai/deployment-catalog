@@ -16,18 +16,24 @@ hardware:
   gpu:
     product: nvidia-h200
     count: 4
-    # Not measured yet. The booking of the Mistral 5 Nano profile on one H200, whose engine
-    # is the same: 136 GiB of the 140.4 GiB an H200 reports, 120 GiB of it for the engine.
+    # 136 GiB of the 140.4 GiB an H200 reports, 120 GiB of it for the engine; 131.94 GiB
+    # were in use at the benchmark's peak (journal/2026-12-30-first-start-on-four-h200.md).
     memory_bytes_per_device: 146028888064
   cpu:
     architecture: amd64
   memory:
-    host_bytes: 68719476736
+    host_bytes: 37580963840
 
 runtime:
   engine: vllm
   compose: compose.yaml
   engine_memory_booking_bytes_per_device: 128849018880
+  measured_gpu_memory_bytes_per_device:             # at the peak, 2026-12-30
+    model_weights: 68440303862                      # 63.74 GiB, MTP layer included ("Model loading took")
+    cuda_graphs: 6055903887                         #  5.64 GiB
+    runtime_overhead: 18446884536                   # 17.18 GiB, the rest up to the peak of 131.94 GiB
+    kv_cache: 48726403973                           # 45.38 GiB (11,093 blocks)
+  measured_kv_cache_tokens_per_replica: 5624687
 
 api:
   routing_model_id: mistral-5-flash

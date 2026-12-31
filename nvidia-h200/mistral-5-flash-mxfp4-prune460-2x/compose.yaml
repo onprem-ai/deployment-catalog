@@ -1,8 +1,15 @@
-# The profiling deployment for the routing statistics (README.md of this folder): the unpruned four-H200
-# profile with the routing counters on (ML5_ROUTING=1), without speculative decoding (each generated token
-# passes the target model once) and without prefix caching (every prompt token is routed in every run).
-# Not a profile of the catalog: copy it into a draft as compose.yaml of a copy of mistral-5-flash-mxfp4-4x,
-# with container-files/ holding sitecustomize.py (the 2x profile's) and ml5_routing.py (this folder's).
+# Mistral 5 Flash Preview on two H200, a GPU count the model card does not name, with the
+# full context of 1,048,576 tokens: 460 of the 512 routed experts of each of the 36 MoE
+# sublayers are loaded, the rest is left out when the weights load.
+# - container-files/sitecustomize.py and ml5_expert_keep.py leave the experts out
+#   (PYTHONPATH, ML5_EXPERT_KEEP_SET); container-files/keep460.json names the experts kept
+#   for each sublayer. The router scores are those of the published model, it picks its 10
+#   among the kept experts. No weight is changed. The MTP layer keeps all its experts.
+# - The weights then take 114.2 GiB of each GPU instead of 123.4 GiB, and the KV cache
+#   holds about 1.77 million tokens (journal/2026-12-30-routing-profile-first-runs.md).
+# - Engine, fork and serve options as on mistral-5-flash-mxfp4-4x, with tensor parallel 2.
+# - --max-num-seqs 32: the CUDA graphs for 128 take 5.6 GiB of each GPU on four H200, for
+#   32 they take 1.8 GiB, and the memory here goes to the KV cache.
 services:
   inference:
     # The image and the fork installed at start: as on mistral-5-flash-mxfp4-4x.
@@ -27,26 +34,30 @@ services:
           pip install -q --root-user-action ignore ".[runai]" --no-build-isolation
         cd / && rm -rf /tmp/Mistral5-NemoChonk-Preview-16916ca8d880553d3fa46e40715654c1b6d2f2c3
         exec vllm serve /models/model \
-          --served-model-name mistral-5-flash-routing-profile \
+          --served-model-name mistral-5-flash-pruned \
           --host 0.0.0.0 --port 8080 \
           --tokenizer-mode mistral \
           --config-format mistral \
           --load-format runai_streamer \
           --model-loader-extra-config '{"distributed": true}' \
-          --tensor-parallel-size 4 \
-          --gpu-memory-utilization 0.8547 \
+          --tensor-parallel-size 2 \
+          --gpu-memory-utilization 0.9692 \
           --max-model-len 1048576 \
           --kv-cache-dtype fp8_ds_mla \
           --tool-call-parser mistral \
           --reasoning-parser mistral \
           --enable-auto-tool-choice \
-          --no-enable-prefix-caching \
-          --max-num-seqs 16 \
-          --api-server-count 4
+          --enable-prefix-caching \
+          --max-num-seqs 32 \
+          --api-server-count 4 \
+          --speculative-config '{"method":"mtp","num_speculative_tokens":3}'
     environment:
       HF_HUB_OFFLINE: "1"
+      # The engine waits 600 s for its workers to load the weights and then gives up; 240 GiB
+      # read from a disk that delivers 370 MiB/s take longer (the first start here ended so).
+      VLLM_ENGINE_READY_TIMEOUT_S: "3600"
       PYTHONPATH: "/opt/profile-files"
-      ML5_ROUTING: "1"
+      ML5_EXPERT_KEEP_SET: "/opt/profile-files/keep460.json"
     volumes:
       - model:/models/model:ro
       - ./container-files:/opt/profile-files:ro
@@ -58,19 +69,20 @@ services:
       timeout: 5s
       retries: 240
       start_period: 3600s
-    # The first values of mistral-5-flash-mxfp4-4x.
+    # Measured over the benchmarks (journal/2026-12-30-routing-profile-first-runs.md): 4.1
+    # cores at the median and 4.5 at the most, 15.61 GiB of host memory at the peak.
     deploy:
       resources:
         reservations:
-          cpus: "8"
-          memory: 32G
+          cpus: "5"
+          memory: 16G
           devices:
             - driver: nvidia
-              count: 4
+              count: 2
               capabilities: [gpu]
         limits:
-          cpus: "32"
-          memory: 64G
+          cpus: "7"
+          memory: 20G
 
 volumes:
   model:

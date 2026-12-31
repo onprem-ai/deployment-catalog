@@ -51,7 +51,7 @@ services:
           --load-format runai_streamer \
           --model-loader-extra-config '{"distributed": true}' \
           --tensor-parallel-size 4 \
-          --gpu-memory-utilization 0.8547 \
+          --gpu-memory-utilization 0.8583 \
           --max-model-len 1048576 \
           --kv-cache-dtype fp8_ds_mla \
           --tool-call-parser mistral \
@@ -63,6 +63,9 @@ services:
           --speculative-config '{"method":"mtp","num_speculative_tokens":3}'
     environment:
       HF_HUB_OFFLINE: "1"
+      # The engine waits 600 s for its workers to load the weights and then gives up; 240 GiB
+      # read from a disk that delivers 370 MiB/s take longer (the first start here ended so).
+      VLLM_ENGINE_READY_TIMEOUT_S: "3600"
     volumes:
       - model:/models/model:ro
     expose:
@@ -73,20 +76,20 @@ services:
       timeout: 5s
       retries: 240
       start_period: 3600s
-    # Not measured yet: generous values for the first start, set from the measurement by the
-    # platform guide "Measuring CPU and host memory" before the profile is proposed.
+    # Measured over the benchmarks (journal/2026-12-30-first-start-on-four-h200.md): 6.3
+    # cores at the median and 7.3 at the most, 27.45 GiB of host memory at the peak.
     deploy:
       resources:
         reservations:
-          cpus: "8"
-          memory: 32G
+          cpus: "7"
+          memory: 28G
           devices:
             - driver: nvidia
               count: 4
               capabilities: [gpu]
         limits:
-          cpus: "32"
-          memory: 64G
+          cpus: "11"
+          memory: 35G
 
 volumes:
   model:

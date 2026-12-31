@@ -131,7 +131,7 @@ def full():
         ok = False
     record("JSON schema output", ok, "" if ok else repr(msg.get("content"))[:160])
     for name, rgb in (("red", (220, 20, 20)), ("blue", (20, 40, 220))):
-        uri = "data:image/png;base64," + base64.b64encode(png(64, 64, rgb)).decode()
+        uri = "data:image/png;base64," + base64.b64encode(png(512, 512, rgb)).decode()
         msg, _ = chat([{"role": "user", "content": [
             {"type": "text", "text": "Which single colour fills this image? Answer with one word."},
             {"type": "image_url", "image_url": {"url": uri}}]}])
