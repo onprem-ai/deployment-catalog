@@ -1,0 +1,98 @@
+# The Flare runtime (NVIDIA/hyperflare-inference) as the package's publisher builds it: tag
+# 0.7.5-lil-dcp, the image the package's card recommends. Its entrypoint is `flare`.
+#
+# The runtime serves a prepared, signed package ("core"). It is read from the weights volume as a
+# plain directory, with --offline: nothing is fetched at start, and the publisher's identity is not
+# looked up on huggingface.co. The signature is checked against the publisher's public key in
+# container-files/publisher.json; the two --dangerously-* options name that key's fingerprint and
+# the publisher, which is what the runtime asks for when nobody is there to confirm them.
+#
+# NOT DEPLOYABLE ON AN INFERENCE NODE AS IT STANDS: `security_opt` and `ulimits` below are outside
+# the compose subset. The runtime reads the Engram table rows from disk with io_uring, which Docker's
+# default seccomp profile blocks, and registers its read buffers as locked memory, which the default
+# limit refuses. Without either, the start stops at "Prepare embedding tables"
+# (journal/2026-12-31-measured-outside-the-platform.md). The host kernel must also allow io_uring
+# (kernel.io_uring_disabled=0).
+services:
+  inference:
+    image: ghcr.io/local-inference-lab/flare:0.7.5-lil-dcp@sha256:ee4857382a787d81b6e8e21f258553b0a5de4b5c2bd52552bfaf0aac5bda21eb
+    command:
+      - run
+      - /models/model/model.safetensors
+      # the package holds three deployments; this one is two GPUs with all experts on the GPUs
+      - --deployment
+      - gb202-tp2
+      - --offline
+      - --publisher-keys
+      - /container-files/publisher.json
+      - --dangerously-approve-key
+      - 937c0143f6856d3ee8ad164f62e3d804bd825d7a8750d0accb9a5849f703a8c1
+      - --dangerously-accept-publisher
+      - local-inference-lab
+      - --served-model-name
+      - deepseek-v4.1-flash-2.35bpw
+      - --gpus
+      - 0,1
+      - --max-concurrency
+      - "16"
+      # the model's own prediction heads draft up to seven tokens; the runtime verifies them
+      - --mtp-draft-tokens
+      - "7"
+      - --mtp-adaptive-verification
+      - --mtp-max-verification-token-budget
+      - "64"
+      - --mtp-adaptive-verification-alpha
+      - "1.0"
+      - --scheduler-policy
+      - balanced
+      # the Engram tables stay on disk (about 186 GiB of the package); 8 GiB of host memory cache rows
+      - --embedding-table-storage
+      - disk
+      - --embedding-table-cache-size
+      - 8G
+      - --prefix-cache-memory
+      - 4G
+      # the KV cache takes all GPU memory the weights leave
+      - --kv-cache-limit
+      - memory
+      # the runtime refuses two GPUs on PCIe until six NVIDIA driver settings of the host are changed;
+      # this starts it on a host as it is
+      - --bypass-performance-check
+      - --no-advertise
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    environment:
+      CUDA_DEVICE_MAX_CONNECTIONS: "32"
+    volumes:
+      - model:/models/model:ro
+      - ./container-files:/container-files:ro
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 5s
+    security_opt:
+      - seccomp=unconfined
+    ulimits:
+      memlock: -1
+    # CPU and host memory: measured under four agents (journal/2026-12-31-measured-outside-the-platform.md).
+    deploy:
+      resources:
+        reservations:
+          cpus: '6'
+          memory: 22G
+          devices:
+            - driver: nvidia
+              count: 2
+              capabilities: [gpu]
+        limits:
+          cpus: '9'
+          memory: 27G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main
