@@ -20,7 +20,7 @@ plain Docker on these GPUs.
 | GPU memory at the benchmark's peak, each GPU | 97,110 MiB in nvidia-smi (94.83 GiB) |
 | KV cache | 11,141,120 tokens |
 | Tokens for one request | up to 1,048,576 |
-| Requests at once | 16 (measured with four agents) |
+| Requests at once | 16 |
 | CPU | 6 cores reserved, 9 at most |
 | Host memory | 22 GiB reserved, 27 GiB at most |
 | Disk | 358.83 GiB of weights, read during serving (the Engram tables stay on disk) |
@@ -64,6 +64,7 @@ no benchmark file yet.
 | Workload | Result |
 |---|---|
 | One user, 3,000-token coding answers, thinking on | 343 tok/s at the median (300 to 443), first token after 0.02 s |
+| 16 requests at once, 4,000-token coding answers, thinking on | 1,169 and 1,194 tok/s in all, 79 and 82 tok/s for one request |
 | Four coding agents, Terminal-Bench | 165 tok/s for a call at the median |
 | Four coding agents, SWE-bench polyglot | 259 tok/s for a call at the median, first token after 0.17 s |
 | Four coding agents, Aider polyglot | 252 tok/s for a call at the median |
@@ -110,7 +111,9 @@ ended at 204 of 325 tasks, against 209 for the Coder profile, with calls two and
 times as fast. Test starts afterwards showed that the runtime reads the package from a read-only
 directory without any outside contact, and that it stops under Docker's default permissions: its
 table reads need io_uring and locked memory. That is why the profile cannot be deployed on an
-inference node yet.
+inference node yet. `compose.yaml` itself was then started with plain Docker Compose: serving
+after 16.5 seconds, and 16 requests at once at 1,169 to 1,194 tok/s within the CPU and memory
+limits the profile sets.
 
 ## Image
 
