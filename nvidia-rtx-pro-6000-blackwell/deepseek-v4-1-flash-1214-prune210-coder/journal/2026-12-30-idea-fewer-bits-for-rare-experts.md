@@ -67,15 +67,15 @@ weight: 4 bits and one 8-bit scale for each block of 32. An expert at 3 bits the
 0.71 of that memory and one at 2.35 bits 0.55. The memory of this profile's 210 experts
 holds, with the best experts of the coding-answer routing in each group:
 
-| MXFP4 / 3 bit / 2.35 bit | Experts kept | Routing weight on MXFP4 | On 3 bit | On 2.35 bit | Left out, mean (worst layer) |
-|---|---|---|---|---|---|
-| 210 / 0 / 0 | 210 | 91.7 % | 0 % | 0 % | 8.3 % (15.5 %) |
-| 150 / 0 / 109 | 259 | 83.4 % | 0 % | 12.4 % | 4.1 % (8.2 %) |
-| 128 / 58 / 74 | 260 | 79.1 % | 9.7 % | 7.1 % | 4.0 % (8.1 %) |
-| 128 / 0 / 148 | 276 | 79.1 % | 0 % | 17.8 % | 3.0 % (6.3 %) |
-| 93 / 93 / 93 | 279 | 69.8 % | 19.0 % | 8.2 % | 2.9 % (6.0 %) |
-| 100 / 0 / 200 | 300 | 72.0 % | 0 % | 26.2 % | 1.8 % (4.1 %) |
-| 0 / 0 / 384 | 384 | 0 % | 0 % | 100 % | 0 % |
+| MXFP4 / 3 bit / 2.35 bit | Experts kept | Memory, in published experts | Routing weight on MXFP4 | On 3 bit | On 2.35 bit | Left out, mean (worst layer) |
+|---|---|---|---|---|---|---|
+| 210 / 0 / 0 | 210 | 210.0 | 91.7 % | 0 % | 0 % | 8.3 % (15.5 %) |
+| 150 / 0 / 108 | 258 | 209.7 | 83.4 % | 0 % | 12.4 % | 4.2 % (8.3 %) |
+| 128 / 58 / 74 | 260 | 209.9 | 79.1 % | 9.7 % | 7.1 % | 4.0 % (8.1 %) |
+| 128 / 0 / 148 | 276 | 209.8 | 79.1 % | 0 % | 17.8 % | 3.0 % (6.3 %) |
+| 93 / 93 / 92 | 278 | 209.5 | 69.8 % | 19.0 % | 8.2 % | 2.9 % (6.1 %) |
+| 100 / 0 / 198 | 298 | 209.5 | 72.0 % | 0 % | 26.1 % | 1.9 % (4.3 %) |
+| 0 / 0 / 379 | 379 | 209.6 | 0 % | 0 % | 100 % | 0.0 % |
 
 128 / 128 / 128 keeps every expert with 79.1 % of the weight on MXFP4, but needs the
 memory of 289 published experts, 38 % more than two GPUs give.
@@ -88,5 +88,32 @@ Memory not spent on experts goes to the KV cache: by this profile's measured wei
 the size of the full checkpoint, one published expert less frees about 0.33 GiB on each
 GPU, room for about 150,000 tokens.
 
-What a 3-bit or 2.35-bit expert loses in quality is not known; it decides whether any row
-beats leaving experts out.
+## Two candidates
+
+Both use one extra width only (2.35 bits), so one extra kernel, and both leave more than
+1,000,000 tokens of KV cache (this profile: 994,560).
+
+| | C1, the main candidate: 100 MXFP4 + 198 at 2.35 bits | C2: 128 MXFP4 + 148 at 2.35 bits |
+|---|---|---|
+| Experts kept of 384 | 298 | 276 |
+| Routing weight on MXFP4 experts | 72.0 % | 79.1 % |
+| Routing weight on 2.35-bit experts | 26.1 % | 17.8 % |
+| Routing weight left out, mean (worst layer) | 1.9 % (4.3 %) | 3.0 % (6.3 %) |
+| KV cache, from the rate above | about 1.07 million tokens | about 1.02 million tokens |
+| Estimated error share (210 MXFP4 experts: 8.3 %) | 3.0 to 4.0 % | 3.8 to 4.5 % |
+
+The routing shares are counted from the coding-answer statistics. The error share is an
+estimate: the weight left out counts in full, and the weight on 2.35-bit experts counts with
+the noise share of a weight at 2.35 bits, 4 % (Shannon's limit for bell-shaped weights,
+2^(-2 x bits)) to 8 % (a plain quantizer for each weight, between 11.8 % at 2 bits and 3.5 %
+at 3 bits). It sets noise in the weights equal to lost routing weight, which nothing here
+has shown.
+
+- **C1** is within half a point of the best split for every noise share from 4 to 12 %
+  (the best split moves from 54 + 282 at 4 % to 106 + 188 at 12 %).
+- **C2** has a third less routing weight on 2.35-bit experts and is ahead of C1 only if
+  the noise share is above about 13 %.
+
+**Next:** convert the experts of one layer to 2.35 bits and measure, without a GPU, the
+error of the weights and of the layer's output on recorded inputs. That number replaces the
+4 to 8 %.
