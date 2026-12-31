@@ -1,0 +1,80 @@
+# Mistral 5 Flash Preview on four H200, Mistral's settings as the starting point.
+# - Mistral's vLLM fork at 16916ca, which supports Hopper (SM90) itself, in our image
+#   (../mistral-5-nano-mxfp4/runtime/Dockerfile).
+# - The model card's serve options for four H200: tensor parallel 4, the Run:ai streamer
+#   loading the checkpoint onto the four GPUs at once, --tokenizer-mode and --config-format
+#   mistral, MTP with 3 draft tokens, the mistral tool-call and reasoning parsers.
+# - --api-server-count 4: with one, 192 requests in flight kept Mistral 5 Nano's engine too
+#   busy to answer the health check on an RTX PRO 6000 (that profile's journal).
+services:
+  inference:
+    # Our image, built from ../mistral-5-nano-mxfp4/runtime/Dockerfile: the upstream vLLM
+    # nightly of 5443de9e, the commit Mistral's vLLM fork for the Mistral 5 models is based
+    # on, with the fork at 16916ca. The fork supports Hopper (SM90) itself. Nothing is
+    # downloaded at start.
+    image: onpremai/vllm-mistral5:16916ca@sha256:538365e2f28458ff418512f2bf17bb1c95ef52ee482d5c4d8bf3e3c149164eb3
+    # The serve command is the model card's and the fork README's for Flash on four H200
+    # (--tokenizer-mode and --config-format mistral, --load-format runai_streamer with
+    # distributed loading, --tensor-parallel-size 4, MTP with 3 draft tokens, the mistral
+    # reasoning and tool-call parsers with --enable-auto-tool-choice,
+    # --max-model-len 1048576), with the model path, the served name and the API port, plus:
+    # - --kv-cache-dtype fp8_ds_mla, named outright: FP8, the type the engine picks for this
+    #   model (params.json sets fp8_kv_cache);
+    # - --gpu-memory-utilization, which the deploy replaces with the engine booking's share;
+    # - --enable-prefix-caching written out;
+    # - --max-num-seqs 128 and --api-server-count 4, as on the Mistral 5 Nano profiles.
+    entrypoint: [bash, -c]
+    command:
+      - |-
+        exec vllm serve /models/model \
+          --served-model-name mistral-5-flash \
+          --host 0.0.0.0 --port 8080 \
+          --tokenizer-mode mistral \
+          --config-format mistral \
+          --load-format runai_streamer \
+          --model-loader-extra-config '{"distributed": true}' \
+          --tensor-parallel-size 4 \
+          --gpu-memory-utilization 0.8583 \
+          --max-model-len 1048576 \
+          --kv-cache-dtype fp8_ds_mla \
+          --tool-call-parser mistral \
+          --reasoning-parser mistral \
+          --enable-auto-tool-choice \
+          --enable-prefix-caching \
+          --max-num-seqs 128 \
+          --api-server-count 4 \
+          --speculative-config '{"method":"mtp","num_speculative_tokens":3}'
+    environment:
+      HF_HUB_OFFLINE: "1"
+      # The engine waits 600 s for its workers to load the weights and then gives up; 240 GiB
+      # read from a disk that delivers 370 MiB/s take longer (the first start here ended so).
+      VLLM_ENGINE_READY_TIMEOUT_S: "3600"
+    volumes:
+      - model:/models/model:ro
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 240
+      start_period: 3600s
+    # Measured over the benchmarks (journal/2026-12-30-first-start-on-four-h200.md): 6.3
+    # cores at the median and 7.3 at the most, 27.45 GiB of host memory at the peak.
+    deploy:
+      resources:
+        reservations:
+          cpus: "7"
+          memory: 28G
+          devices:
+            - driver: nvidia
+              count: 4
+              capabilities: [gpu]
+        limits:
+          cpus: "11"
+          memory: 35G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main

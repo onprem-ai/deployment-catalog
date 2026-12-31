@@ -64,3 +64,8 @@ start a new one from the closest existing profile (the same model family, engine
   every fact. Read [`docs/writing-profile-texts.md`](docs/writing-profile-texts.md) before
   you write or change a description, a `released_at` or a README.
 - A new profile starts with `maturity: experimental`.
+- An engine has a start limit of its own, apart from the compose health check's
+  `start_period`: vLLM stops after 600 s without loaded weights
+  (`VLLM_ENGINE_READY_TIMEOUT_S`). A profile whose weights are larger than about 100 GiB
+  sets the engine's limit to the health check's `start_period`, because a disk that
+  delivers 370 MiB/s needs more than 600 s for 240 GiB.

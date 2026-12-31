@@ -1,0 +1,40 @@
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/benchmark.schema.json
+measured_on: '2026-12-30T23:07:45Z'
+subject:
+  hardware:
+    gpu:
+      product: nvidia-h200
+      count: 2
+  engine:
+    image: vllm/vllm-openai:nightly-5443de9e975463966b139b7d0432f074b3f0cfc2
+  compose_sha256: d48cd9ea61b7e2e5e130624fd4eadf6e0af7c6a4bce37bd4d926e2693dd49e06
+run:
+  load_generator:
+    image: platform.registry.onprem.ai/platform/control-plane/load-generator:v5.10.10@sha256:eb704c439467d319cca9f56934069277248c73e8d3bc36716abb9ba5f5db6103
+    version: a42f914326a378a937af23ef08612e297f62b82d-3cc6430ac778
+results:
+- workload: coding-greedy/1.0.0
+  stop_reason: plateau
+  plateau_concurrency: 32
+  levels:
+    concurrency: [1, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48]
+    window_seconds: [288.1, 185.87, 121.74, 105.76, 89.09, 137.61, 164.79, 153.82, 180.75, 228.5, 267.4]
+    requests: [20, 20, 20, 20, 24, 32, 40, 48, 64, 80, 96]
+    requests_failed: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    requests_per_second: [0.069, 0.113, 0.189, 0.312, 0.415, 0.356, 0.443, 0.579, 0.631, 0.635, 0.598]
+    prefill_tokens_per_second: [34.13, 48.49, 72.57, 195.21, 282.97, 177.7, 159.96, 279.02, 223, 236.07, 247.48]
+    decode_tokens_per_second: [172.55, 315.39, 500.14, 790.13, 1001.39, 1152.7, 1326.89, 1408.23, 1636.78, 1634.76, 1606.75]
+    decode_tokens_per_second_cv: [0.03, 0.025, 0.009, 0.008, 0.02, 0.015, 0.016, 0.028, 0.034, 0.023, 0.011]
+    time_to_first_token_seconds_p50: [0.513, 0.563, 0.564, 0.585, 0.614, 0.623, 0.626, 0.663, 0.654, 13.323, 27.931]
+    time_to_first_token_seconds_p90: [0.584, 0.582, 0.589, 0.764, 0.779, 0.814, 0.676, 0.838, 0.84, 17.53, 34.734]
+    time_to_first_token_seconds_p95: [0.666, 0.649, 0.662, 0.767, 0.919, 0.854, 0.721, 0.901, 0.856, 18.621, 38.471]
+    inter_token_latency_seconds_p50: [0.00533, 0.00608, 0.00754, 0.00994, 0.01155, 0.01362, 0.01462, 0.01682, 0.01912, 0.01931, 0.0196]
+    inter_token_latency_seconds_p90: [0.00606, 0.00648, 0.00824, 0.01071, 0.01259, 0.01467, 0.01629, 0.01856, 0.02138, 0.02114, 0.02157]
+    inter_token_latency_seconds_p95: [0.00615, 0.00651, 0.00826, 0.01124, 0.01291, 0.0151, 0.01657, 0.01906, 0.02187, 0.02137, 0.02186]
+    request_latency_seconds_p50: [12.591, 20.516, 20.199, 24.699, 21.482, 50.866, 53.971, 34.492, 51.797, 64.939, 88.031]
+    request_latency_seconds_p90: [25.502, 27.174, 34.181, 42.722, 51.461, 59.189, 66.928, 74.901, 88.124, 98.396, 117.342]
+    request_latency_seconds_p95: [25.847, 27.228, 34.22, 43.15, 51.634, 61.82, 67.357, 76.053, 90.206, 100.755, 119.478]
+    prompt_tokens_mean: [491.7, 450.7, 410.9, 678.7, 644.3, 487.2, 343.1, 590.2, 344, 361.8, 416.7]
+    prompt_tokens_stddev: [506.2, 300.5, 558.6, 660.3, 711.4, 655.7, 325, 640.3, 337.8, 428.3, 481.6]
+    completion_tokens_mean: [2486.6, 2902.2, 2691.4, 2509.3, 2190, 2990.3, 2894.9, 2481.8, 2518.1, 2636.4, 2755.8]
+    completion_tokens_stddev: [1248.9, 1379.8, 1409.8, 1226.4, 1210.3, 1318.1, 1397.3, 1467.7, 1410.5, 1342.6, 1344.3]
