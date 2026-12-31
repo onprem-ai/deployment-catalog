@@ -59,7 +59,6 @@ model:
   capabilities:
     input:
     - text
-    - image
     output:
     - image
   weights:

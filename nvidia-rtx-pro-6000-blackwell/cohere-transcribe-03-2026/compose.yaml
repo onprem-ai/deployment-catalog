@@ -1,11 +1,12 @@
 services:
   inference:
-    image: vllm/vllm-openai:v0.19.0@sha256:d9a5c1c1614c959fde8d2a4d68449db184572528a6055afdd0caf1e66fb51504
+    # vLLM 0.19.0 with the audio packages it lacks, built from runtime/Dockerfile. Nothing is
+    # downloaded at start.
+    image: onpremai/vllm-audio:0.19.0@sha256:a3f057d7d62945a87c3ba357887268a391e50ce334b5806109f3cbab1d5c8707
     entrypoint: [bash, -c]
     command:
       - |-
-        pip install "vllm[audio]" librosa --quiet && \
-        python3 -m vllm.entrypoints.openai.api_server \
+        exec python3 -m vllm.entrypoints.openai.api_server \
           --model /models/model \
           --served-model-name cohere-transcribe \
           --host 0.0.0.0 --port 8080 \

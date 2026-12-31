@@ -64,6 +64,7 @@ model:
   capabilities:
     input:
     - text
+    - image
     output:
     - text
     max_context_length: 229376

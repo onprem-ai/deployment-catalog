@@ -26,7 +26,7 @@ vLLM, one replica on the GPU.
 |---|---|
 | Publisher | Swiss AI Initiative, weights [released 2026-07-24](https://www.apertus-ai.org/articles/2026-07-apertus-1-5/) |
 | Parameters | 72.8B, dense |
-| Input / output | text / text in this profile's capabilities; the engine accepts up to 2 images per prompt and no audio (`--limit-mm-per-prompt`) |
+| Input / output | text and image / text; up to 2 images per prompt and no audio (`--limit-mm-per-prompt`) |
 | Context | the model up to 262,144 tokens; this profile 65,536 |
 | Checkpoint | 78,383,153,152 bytes on disk, revision `70378c8d`: the layers' linear projections in FP8 (dynamic); the vision and audio tokenizers as separate safetensors files; 70.75 GiB in GPU memory |
 | Reasoning | switched per request with `chat_template_kwargs: {"enable_thinking": ...}`; the `apertus` reasoning parser separates it |
