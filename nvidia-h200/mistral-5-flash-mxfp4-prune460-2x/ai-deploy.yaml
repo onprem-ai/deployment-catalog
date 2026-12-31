@@ -50,7 +50,8 @@ model:
   creator: Mistral AI
   homepage: https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview
   released_at: '2026-12-17'
-  parameter_count: 422100000000
+  # The published 422.1B less the experts left out (journal/2026-12-31-parameter-count.md).
+  parameter_count: 380900000000
   active_parameter_count: 24100000000
   weights_disk_size_bytes: 258306140639
   license:

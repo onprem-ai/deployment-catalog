@@ -62,8 +62,7 @@ Two H200 hold the same checkpoint with a context of 524,288 tokens
 
 ## Speed on four H200
 
-`benchmarks/2026-12-30-1917Z-llmperfbench.yaml` (the default workloads) and
-`benchmarks/2026-12-30-2021Z-llmperfbench.yaml` (`coding-greedy`), no failed request.
+`benchmarks/2026-12-30-1917Z-llmperfbench.yaml`, no failed request.
 
 | Workload | 1 request | Plateau | Best |
 |---|---|---|---|

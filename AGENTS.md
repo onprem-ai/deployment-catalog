@@ -57,6 +57,9 @@ start a new one from the closest existing profile (the same model family, engine
   benchmark files come from a run of exactly the committed `compose.yaml`.
 - A benchmark file is committed as the run wrote it. Never edit its figures, and never
   replace another run's file.
+- **One full benchmark, one file, all its workloads.** The platform shows the newest file only:
+  a later file with one workload hides the others. A text generation model's file holds
+  `max-prefill`, `max-decode`, `mixed-load` and `coding-greedy`, from one run that names all four.
 - Every session writes a dated entry in the profile's `journal/`, failed attempts included.
 - No names of machines, customers or people in any file.
 - `display.short_description` tells the model's story (who made it, when, what it is known

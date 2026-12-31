@@ -40,7 +40,7 @@ solved 77 %, against 60 % for Mistral Large 4 (announcement).
 | | |
 |---|---|
 | Publisher | Mistral AI, preview released 2026-12-17 ([model card](https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview)) |
-| Parameters | 422.1B total, 24.1B active for each token; 512 routed experts, 10 active plus 1 shared |
+| Parameters | 380.9B loaded of the 422.1B published, 24.1B active for each token; 460 of 512 routed experts, 10 active plus 1 shared |
 | Input / output | text and images / text |
 | Context | 1,048,576 tokens |
 | Architecture | hybrid: Gated DeltaProduct linear attention layers and sparse MQA attention layers (`params.json`) |
@@ -88,8 +88,7 @@ other languages for example, were not part of the routing statistics.
 
 ## Speed on two H200
 
-`benchmarks/2026-12-30-2221Z-llmperfbench.yaml` (the default workloads) and
-`benchmarks/2026-12-30-2307Z-llmperfbench.yaml` (`coding-greedy`), no failed request.
+`benchmarks/2026-12-30-2221Z-llmperfbench.yaml`, no failed request.
 
 | Workload | 1 request | Plateau | Best |
 |---|---|---|---|

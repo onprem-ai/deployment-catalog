@@ -62,8 +62,7 @@ experts and holds 1,757,670 tokens, at the same speed. Four H200
 
 ## Speed on two H200
 
-`benchmarks/2026-12-30-2222Z-llmperfbench.yaml` (the default workloads) and
-`benchmarks/2026-12-30-2307Z-llmperfbench.yaml` (`coding-greedy`), no failed request.
+`benchmarks/2026-12-30-2222Z-llmperfbench.yaml`, no failed request.
 
 | Workload | 1 request | Plateau | Best |
 |---|---|---|---|

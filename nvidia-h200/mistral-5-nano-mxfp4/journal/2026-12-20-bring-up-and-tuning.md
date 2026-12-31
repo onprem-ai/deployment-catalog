@@ -51,8 +51,8 @@ to 16:22 UTC), no failed request:
 | `mixed-load/1.1.0` | 152 decode tok/s, 246 for the user | 128 | 2,154 decode tok/s at 128 |
 
 `max-decode` per user: 249 tok/s at 1, 127 at 16, 54 at 64 (TTFT p50 0.40, 0.64, 0.90 s).
-The default workloads leave out `coding-greedy`; it runs as a second benchmark file
-(platform issue 128).
+The default workloads leave out `coding-greedy` (platform issue 128); it ran after them, from
+16:30 UTC, and its results are in the same file.
 
 ## GPU memory, CPU and host memory
 

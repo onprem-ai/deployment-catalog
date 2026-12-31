@@ -71,8 +71,8 @@ it names all but the 64-pixel blue right. The check now sends 512 pixels.
 ## Benchmark
 
 The control plane's benchmark against the serving replica, nothing else on its four GPUs:
-`benchmarks/2026-12-30-1917Z-llmperfbench.yaml` (the default workloads, 19:17 to 20:20 UTC)
-and `benchmarks/2026-12-30-2021Z-llmperfbench.yaml` (`coding-greedy`, 20:21 to 21:26 UTC).
+`benchmarks/2026-12-30-1917Z-llmperfbench.yaml`, with the default workloads (19:17 to 20:20
+UTC) and `coding-greedy` (20:21 to 21:26 UTC).
 No request failed, of 2,640 and of 1,424.
 
 | Workload | 1 request | Plateau | Best |
