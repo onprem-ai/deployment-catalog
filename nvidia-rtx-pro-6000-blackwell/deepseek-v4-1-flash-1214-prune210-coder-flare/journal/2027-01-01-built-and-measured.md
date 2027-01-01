@@ -136,6 +136,27 @@ seconds for a task are not a result.
 The benchmark has no file in `benchmarks/`: a benchmark file states the compose file it ran from,
 and this run had a runtime built from source and no compose file.
 
+## Why a call is slower than on the 2.35-bit package
+
+One user, four coding answers of 3,000 tokens on each package, one after the other on the same
+GPUs, with the engine's own counters for drafting (`flare_speculative_*` in `GET /metrics`):
+
+| | This package | All 384 experts at 2.35 bits |
+|---|---|---|
+| Output | 265 tok/s | 342 tok/s |
+| Tokens for a round of drafting and checking | 3.64 | 4.14 |
+| GPU time for a round | 13.6 ms | 12.0 ms |
+| Drafts offered for a round | 4.4 | 5.2 |
+| Drafts accepted | 60.3 % | 60.6 % |
+| Accepted at depth 2, 3 and 4 | 68, 53 and 43 % | 73, 60 and 50 % |
+
+The gap of 29 % is two halves of about 13 % each. A round takes longer, although it carries
+fewer tokens. And a round yields fewer tokens: the drafter's second to fourth token is accepted
+less often, so the adaptive drafting offers a fifth draft in 28 % of the rounds, against 70 %.
+The drafter's heads are unchanged and were trained with the full model. The two packages ran on
+different runtime versions (this one on the build's commit, the other on 0.7.5), so a part of
+either half can come from the runtime.
+
 ## Long prompts
 
 A fact hidden in a long text and asked for, temperature 0, five prompts of each length:
