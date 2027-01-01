@@ -1,0 +1,136 @@
+diff --git a/hyperflare_recipes/recipes/deepseek41/bootstrap.py b/hyperflare_recipes/recipes/deepseek41/bootstrap.py
+index 8d1f4ac..58e365f 100644
+--- a/hyperflare_recipes/recipes/deepseek41/bootstrap.py
++++ b/hyperflare_recipes/recipes/deepseek41/bootstrap.py
+@@ -740,6 +740,7 @@ class PreparationConfig(BasePreparationConfig):
+     trellismx_sidecar_sha256: str | None = None
+     trellismx_source: object | None = None
+     is_exl3: bool = False
++    has_reduced_experts: bool = False
+     policy: DeepSeek41TP3Policy | None = None
+ 
+     @property
+@@ -1000,7 +1001,7 @@ class PreparationConfig(BasePreparationConfig):
+                 (1, 2, 3, 6) if self.is_exl3
+                 else (
+                     (1, 2, 3, 4, 6) if self.tiered_moe_offload.enabled
+-                    else ((2, 3, 4, 6) if has_trellismx else (3, 4, 6))
++                    else ((2, 3, 4, 6) if has_trellismx or self.has_reduced_experts else (3, 4, 6))
+                 )
+             )
+         )
+@@ -4157,11 +4158,14 @@ def _prepare_rank_impl(
+         engram_chunk_rows = 0 if policy is None else int(policy.prefill.engram_chunk_rows)
+         share_engram_residual = bool(policy is not None and policy.memory.share_engram_residual)
+         prefill_engram_chunk_rows = 0 if load_engram_full else engram_chunk_rows
++        routed_experts = int(weights.config.text["n_routed_experts"])
+         scratch_options = dict(
++            experts=routed_experts,
+             engram_chunk_rows=engram_chunk_rows,
+             share_engram_residual=share_engram_residual,
+         )
+         prefill_scratch_options = dict(
++            experts=routed_experts,
+             engram_chunk_rows=prefill_engram_chunk_rows,
+             share_engram_residual=share_engram_residual,
+             engram_full_projection=(
+diff --git a/hyperflare_recipes/recipes/deepseek41/config.py b/hyperflare_recipes/recipes/deepseek41/config.py
+index 01c2599..2a7d018 100644
+--- a/hyperflare_recipes/recipes/deepseek41/config.py
++++ b/hyperflare_recipes/recipes/deepseek41/config.py
+@@ -289,6 +289,11 @@ class ModelConfig:
+             raise ValueError("DeepSeek V4.1 requires DeepseekV41ForCausalLM")
+         text, quant = config["text_config"], config["quantization_config"]
+         for name, value in TEXT_GEOMETRY.items():
++            if name == "n_routed_experts":
++                count = text.get(name)
++                if type(count) is not int or not TEXT_GEOMETRY["num_experts_per_tok"] <= count <= value:
++                    raise ValueError(f"DeepSeek V4.1 Flash {name} requires 6..{value}, got {count}")
++                continue
+             if text.get(name) != value:
+                 raise ValueError(f"DeepSeek V4.1 Flash {name} requires {value}, got {text.get(name)}")
+         method = quant.get("quant_method")
+diff --git a/hyperflare_recipes/recipes/deepseek41/decoder.py b/hyperflare_recipes/recipes/deepseek41/decoder.py
+index 01b60b7..47875e2 100644
+--- a/hyperflare_recipes/recipes/deepseek41/decoder.py
++++ b/hyperflare_recipes/recipes/deepseek41/decoder.py
+@@ -12189,7 +12189,9 @@ class PreparedDecoder:
+             key = ("decoder.suffix_scratch", scratch.hidden.shape[0], weights.shard.world_size, scratch.embedding.device)
+             self.output_scratch = None if examples is None else examples.get(key)
+             if self.output_scratch is None:
+-                self.output_scratch = Scratch.allocate(128, *key[1:])
++                self.output_scratch = Scratch.allocate(
++                    128, *key[1:], experts=int(scratch.router_logits.shape[-1]),
++                )
+                 if examples is not None:
+                     examples[key] = self.output_scratch
+         runtime_can_ar = runtime is not None and (
+diff --git a/hyperflare_recipes/recipes/deepseek41/recipe.py b/hyperflare_recipes/recipes/deepseek41/recipe.py
+index 8282fc8..384f6ce 100644
+--- a/hyperflare_recipes/recipes/deepseek41/recipe.py
++++ b/hyperflare_recipes/recipes/deepseek41/recipe.py
+@@ -88,6 +88,7 @@ class DeepSeek41Checkpoint(Checkpoint):
+     """DeepSeek V4.1 checkpoint carrying authoritative TrellisMX, EXL3, or pre-encoded MXFP4 CSF metadata."""
+ 
+     trellismx_sidecar_bytes: int | None = None
++    routed_experts: int | None = None
+     preencoded_mxfp4_csf: bool = False
+     exl3_codebook: str | None = None
+     exl3_replicated_bytes: int = 0
+@@ -103,6 +104,16 @@ def _is_exl3_checkpoint(checkpoint: Checkpoint | None) -> bool:
+     return getattr(checkpoint, "exl3_codebook", None) is not None
+ 
+ 
++_FULL_ROUTED_EXPERTS = 384
++_FULL_ROUTED_EXPERT_BYTES = 288_777_830_400  # 40 layers x 384 experts, native MXFP4 with scales
++_FULL_CSF_SAVED_BYTES = 306_557_453_640 - 293_028_307_272
++
++
++def _has_reduced_experts(checkpoint: Checkpoint | None) -> bool:
++    count = getattr(checkpoint, "routed_experts", None)
++    return count is not None and count < _FULL_ROUTED_EXPERTS
++
++
+ def _preencoded_mxfp4_csf(checkpoint: Checkpoint | None) -> bool:
+     return bool(getattr(checkpoint, "preencoded_mxfp4_csf", False))
+ 
+@@ -590,7 +601,7 @@ class DeepSeek41Parameters(RecipeParameters):
+         if not self.tiered_moe_offload.enabled:
+             if not is_sm103 and not is_exl3:
+                 sizes = tuple(size for size in sizes if size != 1)
+-            if not is_trellismx and not is_exl3:
++            if not is_trellismx and not is_exl3 and not _has_reduced_experts(context.checkpoint):
+                 sizes = tuple(size for size in sizes if size != 2)
+         if self.engram_quantization == "nvfp4" and context.gpus:
+             eligible_gpus = tuple(gpu for gpu in context.gpus if gpu.capability != (10, 3))
+@@ -1224,6 +1235,7 @@ def _build_preparation_config(
+         sm103=getattr(plan, "sm103", None),
+         is_sm121=is_sm121,
+         lcm_shards=getattr(getattr(plan, "parameter_context", None), "lcm_shards", None),
++        has_reduced_experts=_has_reduced_experts(getattr(plan, "checkpoint", None)),
+         policy=policy,
+         **(extra_config or {}),
+     )
+@@ -1382,6 +1394,22 @@ def _inspect_trellismx_replacement(metadata: Path, replacement: Checkpoint) -> C
+             quant = raw.get("quantization_config") if isinstance(raw, dict) else None
+             if isinstance(quant, dict) and str(quant.get("quant_method", "")).lower() == "mxfp4_csf":
+                 return DeepSeek41Checkpoint(**base_fields, preencoded_mxfp4_csf=True)
++            text = raw.get("text_config") if isinstance(raw, dict) else None
++            count = text.get("n_routed_experts") if isinstance(text, dict) else None
++            if type(count) is int and count < _FULL_ROUTED_EXPERTS:
++                # A copy with fewer routed experts: the registry scaled the released checkpoint's device bytes by
++                # stored size, which counts the Engram tables too; size the experts by their count instead.
++                full = RECIPE.checkpoints[-1]
++                share = count / _FULL_ROUTED_EXPERTS
++                device_bytes = (
++                    full.device_bytes - _FULL_ROUTED_EXPERT_BYTES + round(_FULL_ROUTED_EXPERT_BYTES * share)
++                )
++                base_fields.update(
++                    device_bytes=device_bytes,
++                    draft_bytes=full.draft_bytes,
++                    scale_compressed_device_bytes={"csf": device_bytes - round(_FULL_CSF_SAVED_BYTES * share)},
++                )
++                return DeepSeek41Checkpoint(**base_fields, routed_experts=count)
+         return None
+     non_moe_bytes = max(
+         0,

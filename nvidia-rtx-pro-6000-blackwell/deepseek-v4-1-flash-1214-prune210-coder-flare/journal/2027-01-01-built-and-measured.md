@@ -1,0 +1,224 @@
+# 2027-01-01 Package built for 210 experts, measured with plain Docker
+
+The Coder profile's keep set (`deepseek-v4-1-flash-1214-prune210-coder`, 210 of the 384 routed
+experts of each layer) as a prepared package for the Flare runtime, on two RTX PRO 6000 Blackwell,
+measured on the same graded coding benchmarks as that profile and as
+`deepseek-v4-1-flash-1214-trellismx-2-35bpw-flare` (all 384 experts at 2.35 bits).
+
+## What ran
+
+- **GPUs:** two RTX PRO 6000 Blackwell Server Edition, 96 GB each, PCIe. Host: 24 CPU threads,
+  62 GiB of memory, Rocky Linux 10.3, kernel 6.12, Docker 29.10.2.
+- **Weights:** DeepSeek's `deepseek-ai/DeepSeek-V4.1-Flash-1214`, revision
+  `1589ebaad349c28fa53ee02584ff0b48c1728522`, with the 210 experts of
+  `runtime/package-build/keep210-coder.json` in each of the 40 layers, at DeepSeek's own 4 bits
+  (MXFP4). The drafter's 128 experts are all kept.
+- **Package:** deployment `gb202-tp2`, 99 files, 376,676,599,569 bytes (350.81 GiB), of which the
+  Engram tables are 188.83 GiB. Signed with a development key.
+- **Engine:** Flare. The benchmarks ran on a runtime built from the commit the package was built
+  with (`NVIDIA/hyperflare-inference` at `87112af5058fff929171071d3d732151eda344d5`, one commit
+  after release 0.8.1: a packaging change). `compose.yaml` uses the published
+  `ghcr.io/local-inference-lab/flare:0.8.1@sha256:cc06ad8addbd754dcece504efa9c215f49d6e489c3427bc340ae76d7a0e1516b`
+  and was started afterwards ("The compose file, started", below).
+- **Drafting:** the model's own prediction heads, up to seven tokens, adaptive, as the package
+  holds it (`flare inspect`). No drafting option is passed at start.
+
+## How the package was built
+
+The files are in `runtime/package-build/`.
+
+1. **The checkpoint with 210 experts.** `prune_checkpoint.py` writes a copy of the checkpoint
+   that holds only the kept experts, renumbered 0 to 209 in each layer, with the router's rows
+   for them, and `n_routed_experts: 210` in `config.json`. Of the 96,085 tensors, 41,760 are
+   dropped, 50,142 renamed and the 120 router tensors cut to 210 rows; 54,325 remain,
+   379,362,242,520 bytes against 510,286,023,000. No weight value changes. 8 of the 48 files
+   hold no routed expert and are hard links to the original.
+2. **The recipe.** The published recipe for this model (`local-inference-lab/hyperflare-blackwell-recipes`
+   at `4e9beaa91ce0af0892a8ff8f0794dcf947c8d864`) asks for exactly 384 experts and does not offer
+   two GPUs for 4-bit experts. `recipe-210-experts.patch` changes four files of it: the expert
+   count is read from the checkpoint, the scratch buffers are sized by it, the device memory is
+   computed from it, and two GPUs are offered when the count is below 384.
+3. **The build.** `Dockerfile.builder` (CUDA 13.2.1, Rust 1.94.1, uv), `sources.sh` (the three
+   sources at fixed commits, the patch applied) and `in-builder.sh`
+   (`ignition export <checkpoint> --gpus 0,1 --tp 2`). On the two GPUs it took 35 minutes:
+
+| Step | Time |
+|---|---|
+| Load weights (81.13 GiB for each GPU) | 20 s |
+| Prepare and tune kernels | 13 min 54 s |
+| Shared-expert overlap | 3 min 41 s |
+| Compile 458 forward graphs | 8 min 4 s |
+| Write the package | 2 min 48 s |
+
+The build used 35.8 GiB of host memory at the peak.
+
+`flare inspect` on the package, with the runtime the build used and with the published 0.8.1
+image: signatures verified, format version 2, ABI version 6, two ranks, 88,592,089,088 bytes on
+each GPU, up to 1,048,576 tokens for a request, up to 32 requests at once, license MIT.
+
+## Start-up
+
+From the engine's log, weights on local disk (NVMe):
+
+| | |
+|---|---|
+| Start to serving | 16.3 s |
+| Weights loaded | 161.9 GiB in 12.8 s |
+| Loaded for each GPU | 82.85 GiB |
+| KV cache | 13,806,208 tokens, 23.0 GiB over both GPUs (11.50 GiB each) |
+| Prefix cache in host memory | 3.5 GiB |
+| Engram tables | weights on disk with an 8 GiB row cache, scales (5.7 GiB) in host memory |
+| nvidia-smi | 97,184 MiB on each GPU, the same at rest and under load |
+
+## Coding benchmarks
+
+Bench app of `onprem-ai/model-benchmarks`, four agents, reasoning effort high, temperature 1.0,
+top-p 0.95. The same suites, agents, limits and settings as the run in
+`deepseek-v4-1-flash-1214-prune210-coder/benchmarks/2026-12-20-1815Z-agentbench-coding.yaml` and
+as the run of the 2.35-bit package. One run on each side, 2026-12-31 23:58 to 2027-01-01 05:04
+UTC.
+
+During the run the public Java package index refused the bench machine's downloads (HTTP 429).
+The test steps of 56 Java tasks could not fetch their build dependencies: all 47 Java tasks of
+Aider and 9 of SWE-bench polyglot (one of them ended in a verifier timeout). They are left out
+below; the bench app counts them as unsolved
+(https://github.com/onprem-ai/model-benchmarks/issues/15).
+
+| Suite | Tasks tested | This package | Coder profile | All 384 experts at 2.35 bits | Wall time |
+|---|---|---|---|---|---|
+| Terminal-Bench | 40 | 28 (70.0 %), 10 over the limit | 26 | 28 | 1 h 44 min |
+| SWE-bench polyglot | 51 | 47 (92.2 %) | 49 | 48 | 1 h 26 min |
+| Aider polyglot | 178 | 110 (61.8 %) | 112 | 106 | 1 h 55 min |
+| Total | 269 | 185 | 187 | 182 | 5 h 6 min |
+
+With every task counted, as the bench app shows it: 28 of 40, 47 of 60 and 110 of 225.
+
+Task by task against the Coder profile, on the tasks tested:
+
+| Suite | Solved by both | Only here | Only by the Coder profile | By neither |
+|---|---|---|---|---|
+| Terminal-Bench | 25 | 3 | 1 | 11 |
+| SWE-bench polyglot | 47 | 0 | 2 | 2 |
+| Aider polyglot | 93 | 17 | 19 | 49 |
+
+- The three Terminal-Bench tasks solved only here: `chess-best-move`, `code-from-image`,
+  `db-wal-recovery`. Only by the Coder profile: `query-optimize`.
+- The four SWE-bench polyglot tasks not solved, with their tests run: `babel__babel-15649`,
+  `babel__babel-16130`, `matplotlib__matplotlib-20676`, `reactivex__rxjava-7597`.
+- Aider by language, here / Coder profile / 2.35 bits: C++ 15 / 14 / 17, Go 22 / 22 / 21,
+  JavaScript 39 / 39 / 37, Python 14 / 16 / 13, Rust 20 / 21 / 18. Eleven C++ tasks ended without
+  a compiled result (Coder: 12); all runs count them as unsolved.
+- Same keep set, same weights, another engine: the three suites show no difference that one run
+  can resolve.
+
+Model calls, from the bench app's relay:
+
+| Suite | Calls (failed) | Median call speed, here / Coder / 2.35 bits | First token, median | Prompt tokens from the prefix cache | Output tokens, here / Coder |
+|---|---|---|---|---|---|
+| Terminal-Bench | 680 (0) | 110 / 66 / 165 tok/s | 0.24 s | 14.0 of 14.9 million | 3.89 / 1.75 million |
+| SWE-bench polyglot | 2,129 (0) | 229 / 96 / 259 tok/s | 0.14 s | 73.7 of 76.2 million | 0.84 / 0.74 million |
+| Aider polyglot | 752 (0) | 175 / 83 / 252 tok/s | 0.17 s | 0.26 of 1.32 million | 1.74 / 1.38 million |
+
+Two Terminal-Bench answers and seven Aider answers stopped at the output limit. The engine ran
+the five hours without a restart and without an error line in its log.
+
+Against the 2.35-bit package, on the tasks both solved: a call is slower here, a task is not.
+
+| Suite | Solved by both | Median time for a task, here / 2.35 bits | Median output tokens for a task, here / 2.35 bits |
+|---|---|---|---|
+| Terminal-Bench | 26 | 207 s / 179 s | 13,810 / 17,701 |
+| SWE-bench polyglot | 45 | 222 s / 244 s | 11,115 / 12,135 |
+| Aider polyglot | 88 | 96 s / 113 s | 1,007 / 920 |
+
+The two runs were hours apart on a bench machine with other load, so differences of 20 to 30
+seconds for a task are not a result.
+
+The benchmark has no file in `benchmarks/`: a benchmark file states the compose file it ran from,
+and this run had a runtime built from source and no compose file.
+
+## Long prompts
+
+A fact hidden in a long text and asked for, temperature 0, five prompts of each length:
+
+| Prompt tokens | Correct |
+|---|---|
+| 4,068 | 5 of 5 |
+| 40,263 | 5 of 5 |
+| 160,934 | 5 of 5 |
+| 603,314 | 5 of 5 |
+
+## CPU and host memory
+
+`docker stats` and `nvidia-smi` every 6 s during the benchmark, 3,027 samples, 2,429 of them
+under load. The run had 12 CPU cores and 40 GiB of memory as its limits.
+
+| | |
+|---|---|
+| CPU under load | 5.69 cores at the median, 5.93 at the 95th percentile, 6.00 at the highest |
+| Host memory | 17.35 GiB at the peak, 17.31 GiB at the median |
+| Power of both GPUs under load | 643 W on average, 999 W at the highest |
+
+Limits set from it: CPU 6 reserved and 9 at most, memory 18 GiB reserved and 22 GiB at most.
+The engine maps no host memory beside the container's ("165.0 GiB GPU, 0.0 GiB host" at the
+start), so `hardware.memory.host_bytes` is the 22 GiB.
+
+## The compose file, started
+
+`compose.yaml` (SHA-256 `8d0e1f630293a629c57c605ec00a28f5b1e081b336a9768004bb74bd0817800e`), with
+the published 0.8.1 image, with plain Docker Compose 5.8.1 on the same host, and a second file
+for what a deploy decides: the weights volume bound read-only to the package's directory, and a
+published port.
+
+| | |
+|---|---|
+| Start to serving | 15.8 s |
+| KV cache | 13,806,208 tokens |
+| nvidia-smi | 97,184 MiB on each GPU |
+| Model name served | `deepseek-v4.1-flash-coder-flare` |
+| A question with a known answer | correct, with thinking |
+| A tool call | `get_weather` with `{"city": "Basel"}`, finish reason `tool_calls` |
+| Host memory during the start, sampled every 2 s | 14.04 GiB while loading, 16.76 GiB when serving |
+| Memory limit hit, container killed | no |
+
+Speed on this start, streamed coding answers, thinking on:
+
+| Requests at once | Output of all requests | One request, median | First token, median |
+|---|---|---|---|
+| 1 (four answers of 3,000 tokens) | 281 tok/s (260 to 317) | 281 tok/s | 0.07 s |
+| 16 (16 answers of 4,000 tokens), first round | 991 tok/s | 67 tok/s | 1.54 s |
+| 16, second round | 1,080 tok/s | 70 tok/s | 0.71 s |
+
+Under 16 requests the container used 5.08 cores at the median and 5.45 at the highest, and
+16.81 GiB of host memory.
+
+The image has no `curl`, so the health check's command fails under plain Docker Compose; an
+inference node probes the address itself. `GET /health` answers 200.
+
+## What keeps it from an inference node
+
+- **io_uring and locked memory.** The runtime reads the Engram table rows from disk with io_uring
+  and registers its buffers as locked memory. `compose.yaml` asks for both with `security_opt`
+  and `ulimits`, which are outside the compose subset, and the host must have
+  `kernel.io_uring_disabled=0` (https://github.com/onprem-ai/platform/issues/309). The four test
+  starts that show it are in the journal of `deepseek-v4-1-flash-1214-trellismx-2-35bpw-flare`.
+- **The package is not published.** `ai-deploy.yaml` names the model storage repository it is to
+  be published under. The package exists once, on the host it was built on.
+- **The signing key.** The package is signed with the builder's development key, which
+  `compose.yaml` accepts by its fingerprint. A published package is signed anew with a key kept
+  for that purpose; `container-files/publisher.json` and the fingerprint in `compose.yaml` change
+  with it.
+
+## Host check
+
+As for the 2.35-bit package: the runtime refuses two GPUs on PCIe until six NVIDIA driver
+settings of the host are set. The host was left as it is and the start uses
+`--bypass-performance-check`.
+
+## Next
+
+- Rerun the 56 Java tasks when the package index answers the bench machine again.
+- The coding benchmarks and the speed benchmark from `compose.yaml`, so the profile gets its
+  benchmark files.
+- Publish the package in model storage, signed with a lasting key.
+- A German question with a request for a German answer was answered in English once; compare
+  with the Coder profile.

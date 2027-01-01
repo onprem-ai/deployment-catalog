@@ -1,0 +1,178 @@
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.json
+
+display:
+  name: DeepSeek V4.1 Flash 1214
+  subtitle: Coder · pruned 210/384 experts · 2× GPU · Flare
+  logo: assets/logo.svg
+  short_description: >-
+    The model that made DeepSeek retire its own flagship: released openly in September 2026,
+    V4.1 Flash took over all of V4-Pro's traffic, and its Engram memory adds knowledge as a
+    fast lookup table instead of more computation.
+  maturity: experimental
+  author: onprem-ai
+
+hardware:
+  gpu:
+    product: nvidia-rtx-pro-6000-blackwell
+    count: 2
+    # 95 GiB. The engine fills the GPU: 97,184 MiB in nvidia-smi from the start on.
+    memory_bytes_per_device: 102005473280
+  cpu:
+    architecture: amd64
+  memory:
+    # The container's memory limit, 22 GiB. The engine maps no host memory beside it
+    # (journal/2027-01-01-built-and-measured.md).
+    host_bytes: 23622320128
+
+runtime:
+  engine: flare
+  compose: compose.yaml
+  # Measured 2027-01-01 from the engine's start-up lines and nvidia-smi, on the start of compose.yaml
+  # in journal/2027-01-01-built-and-measured.md. model_weights is what the engine reports as loaded
+  # for each GPU (82.85 GiB: weights, kernels and graphs; it names no separate figure for the
+  # graphs). kv_cache is half of the 23.0 GiB of KV memory over both GPUs. The peak is 97,184 MiB in
+  # nvidia-smi, the same at rest and under four agents.
+  measured_gpu_memory_bytes_per_device:
+    model_weights: 88959510118
+    runtime_overhead: 597268890
+    kv_cache: 12348030976
+  measured_kv_cache_tokens_per_replica: 13806208
+
+api:
+  routing_model_id: deepseek-v4.1-flash-coder-flare
+  openai:
+    container: inference
+    port: 8000
+    openapi: https://raw.githubusercontent.com/openai/openai-openapi/38170fdddbb6a1813eae6c6587ee17cf2987185b/openapi.yaml
+    endpoints:
+    - POST /v1/chat/completions
+    - GET /v1/models
+
+model:
+  released_at: '2026-12-14'
+  parameter_count: 502000000000
+  active_parameter_count: 16000000000
+  weights_disk_size_bytes: 376676599569
+  license:
+    expression: MIT
+    name: MIT License
+    url: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/1589ebaad349c28fa53ee02584ff0b48c1728522/LICENSE
+    file: licenses/source-0-LICENSE.txt
+  mixture_of_experts: true
+  format: safetensors
+  quantization: mxfp4-fp8
+  speculative_decoding: dspark
+  capabilities:
+    input:
+    - text
+    output:
+    - text
+    max_context_length: 1048576
+    reasoning: true
+    tool_use: true
+  weights:
+    # The package built for this profile (runtime/package-build/). It is not published in model
+    # storage yet: the name below is the one it is to be published under.
+    main:
+      provider: onprem-ai
+      repository: onprem-ai--DeepSeek-V4.1-Flash-1214-Prune210-Coder-FLARE--gb202-tp2
+      files:
+      - deployments/gb202-tp2/engram-0-shard-0-scales.safetensors
+      - deployments/gb202-tp2/engram-0-shard-0-weights.safetensors
+      - deployments/gb202-tp2/engram-0-shard-1-scales.safetensors
+      - deployments/gb202-tp2/engram-0-shard-1-weights.safetensors
+      - deployments/gb202-tp2/engram-1-shard-0-scales.safetensors
+      - deployments/gb202-tp2/engram-1-shard-0-weights.safetensors
+      - deployments/gb202-tp2/engram-1-shard-1-scales.safetensors
+      - deployments/gb202-tp2/engram-1-shard-1-weights.safetensors
+      - deployments/gb202-tp2/rank-0/graphs.safetensors
+      - deployments/gb202-tp2/rank-0/initial-state-globals.safetensors
+      - deployments/gb202-tp2/rank-0/initial-state.safetensors
+      - deployments/gb202-tp2/rank-0/kernels.safetensors
+      - deployments/gb202-tp2/rank-1/graphs.safetensors
+      - deployments/gb202-tp2/rank-1/initial-state-globals.safetensors
+      - deployments/gb202-tp2/rank-1/initial-state.safetensors
+      - deployments/gb202-tp2/rank-1/kernels.safetensors
+      - model.safetensors
+      - weights/tp2/rank-0/layer-000.safetensors
+      - weights/tp2/rank-0/layer-001.safetensors
+      - weights/tp2/rank-0/layer-002.safetensors
+      - weights/tp2/rank-0/layer-003.safetensors
+      - weights/tp2/rank-0/layer-004.safetensors
+      - weights/tp2/rank-0/layer-005.safetensors
+      - weights/tp2/rank-0/layer-006.safetensors
+      - weights/tp2/rank-0/layer-007.safetensors
+      - weights/tp2/rank-0/layer-008.safetensors
+      - weights/tp2/rank-0/layer-009.safetensors
+      - weights/tp2/rank-0/layer-010.safetensors
+      - weights/tp2/rank-0/layer-011.safetensors
+      - weights/tp2/rank-0/layer-012.safetensors
+      - weights/tp2/rank-0/layer-013.safetensors
+      - weights/tp2/rank-0/layer-014.safetensors
+      - weights/tp2/rank-0/layer-015.safetensors
+      - weights/tp2/rank-0/layer-016.safetensors
+      - weights/tp2/rank-0/layer-017.safetensors
+      - weights/tp2/rank-0/layer-018.safetensors
+      - weights/tp2/rank-0/layer-019.safetensors
+      - weights/tp2/rank-0/layer-020.safetensors
+      - weights/tp2/rank-0/layer-021.safetensors
+      - weights/tp2/rank-0/layer-022.safetensors
+      - weights/tp2/rank-0/layer-023.safetensors
+      - weights/tp2/rank-0/layer-024.safetensors
+      - weights/tp2/rank-0/layer-025.safetensors
+      - weights/tp2/rank-0/layer-026.safetensors
+      - weights/tp2/rank-0/layer-027.safetensors
+      - weights/tp2/rank-0/layer-028.safetensors
+      - weights/tp2/rank-0/layer-029.safetensors
+      - weights/tp2/rank-0/layer-030.safetensors
+      - weights/tp2/rank-0/layer-031.safetensors
+      - weights/tp2/rank-0/layer-032.safetensors
+      - weights/tp2/rank-0/layer-033.safetensors
+      - weights/tp2/rank-0/layer-034.safetensors
+      - weights/tp2/rank-0/layer-035.safetensors
+      - weights/tp2/rank-0/layer-036.safetensors
+      - weights/tp2/rank-0/layer-037.safetensors
+      - weights/tp2/rank-0/layer-038.safetensors
+      - weights/tp2/rank-0/layer-039.safetensors
+      - weights/tp2/rank-0/misc.safetensors
+      - weights/tp2/rank-1/layer-000.safetensors
+      - weights/tp2/rank-1/layer-001.safetensors
+      - weights/tp2/rank-1/layer-002.safetensors
+      - weights/tp2/rank-1/layer-003.safetensors
+      - weights/tp2/rank-1/layer-004.safetensors
+      - weights/tp2/rank-1/layer-005.safetensors
+      - weights/tp2/rank-1/layer-006.safetensors
+      - weights/tp2/rank-1/layer-007.safetensors
+      - weights/tp2/rank-1/layer-008.safetensors
+      - weights/tp2/rank-1/layer-009.safetensors
+      - weights/tp2/rank-1/layer-010.safetensors
+      - weights/tp2/rank-1/layer-011.safetensors
+      - weights/tp2/rank-1/layer-012.safetensors
+      - weights/tp2/rank-1/layer-013.safetensors
+      - weights/tp2/rank-1/layer-014.safetensors
+      - weights/tp2/rank-1/layer-015.safetensors
+      - weights/tp2/rank-1/layer-016.safetensors
+      - weights/tp2/rank-1/layer-017.safetensors
+      - weights/tp2/rank-1/layer-018.safetensors
+      - weights/tp2/rank-1/layer-019.safetensors
+      - weights/tp2/rank-1/layer-020.safetensors
+      - weights/tp2/rank-1/layer-021.safetensors
+      - weights/tp2/rank-1/layer-022.safetensors
+      - weights/tp2/rank-1/layer-023.safetensors
+      - weights/tp2/rank-1/layer-024.safetensors
+      - weights/tp2/rank-1/layer-025.safetensors
+      - weights/tp2/rank-1/layer-026.safetensors
+      - weights/tp2/rank-1/layer-027.safetensors
+      - weights/tp2/rank-1/layer-028.safetensors
+      - weights/tp2/rank-1/layer-029.safetensors
+      - weights/tp2/rank-1/layer-030.safetensors
+      - weights/tp2/rank-1/layer-031.safetensors
+      - weights/tp2/rank-1/layer-032.safetensors
+      - weights/tp2/rank-1/layer-033.safetensors
+      - weights/tp2/rank-1/layer-034.safetensors
+      - weights/tp2/rank-1/layer-035.safetensors
+      - weights/tp2/rank-1/layer-036.safetensors
+      - weights/tp2/rank-1/layer-037.safetensors
+      - weights/tp2/rank-1/layer-038.safetensors
+      - weights/tp2/rank-1/layer-039.safetensors
+      - weights/tp2/rank-1/misc.safetensors
