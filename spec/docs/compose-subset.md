@@ -76,6 +76,11 @@ Per service:
   for lack of memory. The control plane checks this when it reads the profile; it compares only the
   profile's own two values (whether a replica fits a machine's memory is the host RAM booking's
   question), and a deployment plan, rendered from a checked profile, is not checked again.
+- `ulimits.memlock`: how much memory the container may lock, as one whole number: `-1` for
+  no limit, or bytes above 0. It is the only resource limit of the subset, and the
+  `{soft, hard}` form is refused. An engine that registers io_uring buffers, or that keeps
+  its weights from being swapped, raises it. Locked memory counts against
+  `deploy.resources.limits.memory` when the service sets one.
 - `deploy.resources`: `reservations` (`cpus`, `memory`, and one GPU `devices` entry,
   `{driver: nvidia, count: <n>, capabilities: [gpu]}`) and `limits` (`cpus`, `memory`).
   Every service that reserves GPUs reserves exactly `hardware.gpu.count`, and all of
@@ -83,12 +88,72 @@ Per service:
 - `x-ai-deploy.liveness`: a check of another service of the replica
   (`{service: <name>, httpGet: {path: <path>, port: <port>}}`); when it fails, this
   service restarts too.
+- `security_opt`: one entry, `seccomp=./container-files/<file>`, naming a seccomp filter
+  file among the profile's container files. The file must be one of the published
+  filters, unchanged: Docker's default filter with the io_uring system calls
+  (`io_uring_setup`, `io_uring_enter`, `io_uring_register`) allowed beside it. See
+  [More than a replica container normally has](#more-than-a-replica-container-normally-has).
 
 Every `$` in a value is written `$$`: the container's own shell then sees `$`. A Compose
 variable (`${VAR}`) is refused, because the inference node provides none.
 
 The services of a replica share one private network and reach each other by service
 name (`http://vlm:8090`). Only the API gateway reaches them from outside.
+
+## More than a replica container normally has
+
+Two fields give a service's container more than a replica container normally has:
+`security_opt` and `ulimits.memlock`. An engine that reads large tables from disk with
+io_uring needs both (the first is NVIDIA's Flare runtime with the Engram tables of
+DeepSeek V4.1 Flash on disk), and cannot start without them.
+
+```yaml
+services:
+  inference:
+    security_opt:
+      - seccomp=./container-files/seccomp-io-uring.json
+    ulimits:
+      memlock: -1
+```
+
+- **Both are Compose's own keys, so the profile runs as written under plain Docker
+  Compose.** Compose reads the filter file relative to the compose file, and the inference
+  node reads the same file from the profile's container files.
+- **The filter file is a published one, copied unchanged.** Container engines removed the
+  io_uring calls from their default seccomp filters in 2023, because kernel defects in
+  io_uring had been used to leave a container. The published filters are in
+  [`spec/seccomp`](../seccomp/): each is one release of Docker's default filter with one
+  rule appended that allows the three calls, and nothing else of the filter changes. Copy
+  the newest into the profile's `container-files/` under any name. The platform compares
+  the file byte for byte, so a changed copy, another filter, and a file saved with other
+  line endings are refused: at the check and the deploy by the control plane, and again
+  by the inference node before it builds the container.
+- **Every other `security_opt` value is refused**: `seccomp=unconfined`, an `apparmor` or
+  `label` option, `no-new-privileges:false`, a second entry, and a file from outside the
+  profile's container files. `security_opt` is Compose's switch for all of a container's
+  confinement; the subset holds this one use of it.
+- **Only the service that states a field gets it.** A helper service beside the engine
+  keeps a replica container's usual permissions.
+- **The checker names each one** in a `compose.container-permissions` hint with its line,
+  so whoever deploys the profile sees what its container gets. A hint changes nothing
+  about whether the profile can be deployed.
+- **The machine must allow io_uring.** `kernel.io_uring_disabled` is 2 on some
+  distributions (no process may use io_uring). The node then fails the start of the
+  replica with the setting and the line that changes it; it does not change a kernel
+  setting itself.
+- **An inference node needs software that knows the fields** (deployment plan format 8).
+  The control plane refuses a deploy to an older node with the next step: update the
+  node's software, then deploy again.
+- **A newer Docker default filter becomes a new published file.** The older files stay
+  admitted, so a profile keeps deploying with the file it has.
+- **Podman reads the file too** when the profile is run by hand
+  (`--security-opt seccomp=<file>`, seen with Podman 5.4.0, 5.8.2 and 6.2.1); the
+  container is then confined as under Docker, not by Podman's own default filter.
+- **SELinux can still refuse io_uring.** Where the engine confines containers with
+  SELinux (Podman on a Red Hat family system, Docker started with `selinux-enabled`),
+  the container policy refuses io_uring to a container whatever its seccomp filter:
+  `io_uring_setup` answers "Permission denied" (seen with Podman 6.1.4 and
+  container-selinux 2.250.0).
 
 ## Ignored
 
@@ -119,7 +184,9 @@ than what the author tested:
 - `build`: an inference node runs images; a deployable service names the built image.
   Build sources may live in the profile's `runtime/` directory.
 - `privileged`, `cap_add`, `devices`, `security_opt`, and host namespaces
-  (`network_mode`, `pid`, `ipc`): more access than a replica container has.
+  (`network_mode`, `pid`, `ipc`): more access than a replica container has. The two
+  named exceptions are above: one form of `security_opt`, and `ulimits.memlock`.
+- Every resource limit under `ulimits` but `memlock`.
 - Every host path but the read-only `./container-files`: where things live on the
   inference node is the node's to decide.
 - `depends_on`: a replica's containers start together. A service that needs another

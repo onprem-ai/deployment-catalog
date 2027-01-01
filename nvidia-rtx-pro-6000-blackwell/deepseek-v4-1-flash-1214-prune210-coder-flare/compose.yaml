@@ -1,0 +1,89 @@
+# The Flare runtime (NVIDIA/hyperflare-inference), release 0.8.1 as its community image. Its
+# entrypoint is `flare`.
+#
+# The runtime serves a prepared, signed package ("core"). This one was built for this profile from
+# DeepSeek's checkpoint with 210 of the 384 routed experts of each layer
+# (runtime/package-build/keep210-coder.json, journal/2027-01-01-built-and-measured.md). It is read from
+# the weights volume as a plain directory, with --offline: nothing is fetched at start. The
+# signature is checked against the key in container-files/publisher.json; the two --dangerously-*
+# options name that key's fingerprint and its publisher, which is what the runtime asks for when
+# nobody is there to confirm them.
+#
+# The runtime reads the Engram table rows from disk with io_uring, which a container engine's
+# default seccomp filter blocks, and registers its read buffers as locked memory, which the default
+# limit refuses. So the service runs under container-files/seccomp-io-uring.json (`security_opt`),
+# which is Docker's default filter with the three io_uring calls allowed beside it, copied unchanged
+# from spec/seccomp, and sets no limit on locked memory (`ulimits`). The host kernel must also allow
+# io_uring (kernel.io_uring_disabled = 0).
+services:
+  inference:
+    image: ghcr.io/local-inference-lab/flare:0.8.1@sha256:cc06ad8addbd754dcece504efa9c215f49d6e489c3427bc340ae76d7a0e1516b
+    command:
+      - run
+      - /models/model/model.safetensors
+      - --deployment
+      - gb202-tp2
+      - --offline
+      - --publisher-keys
+      - /container-files/publisher.json
+      - --dangerously-approve-key
+      - 95416b09078343f919a5caa8346424c2042e247d1ff29da722321ff352def8b0
+      - --dangerously-accept-publisher
+      - local-development
+      - --served-model-name
+      - deepseek-v4.1-flash-coder-flare
+      - --gpus
+      - 0,1
+      - --max-concurrency
+      - "16"
+      # the Engram table weights stay on disk (183 GiB of the package); 8 GiB of host memory cache rows
+      - --embedding-table-storage
+      - disk
+      - --embedding-table-cache-size
+      - 8G
+      - --prefix-cache-memory
+      - 4G
+      # the KV cache takes all GPU memory the weights leave
+      - --kv-cache-limit
+      - memory
+      # the runtime refuses two GPUs on PCIe until six NVIDIA driver settings of the host are changed;
+      # this starts it on a host as it is
+      - --bypass-performance-check
+      - --no-advertise
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    environment:
+      CUDA_DEVICE_MAX_CONNECTIONS: "32"
+    volumes:
+      - model:/models/model:ro
+      - ./container-files:/container-files:ro
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 5s
+    security_opt:
+      - seccomp=./container-files/seccomp-io-uring.json
+    ulimits:
+      memlock: -1
+    # CPU and host memory: measured under four agents (journal/2027-01-01-built-and-measured.md).
+    deploy:
+      resources:
+        reservations:
+          cpus: '6'
+          memory: 18G
+          devices:
+            - driver: nvidia
+              count: 2
+              capabilities: [gpu]
+        limits:
+          cpus: '9'
+          memory: 22G
+
+volumes:
+  model:
+    x-ai-deploy:
+      weights: main

@@ -1,0 +1,220 @@
+$schema: https://schemas.onprem.ai/ai-deploy-profiles/v1.1.0/ai-deploy.schema.json
+
+display:
+  name: DeepSeek V4.1 Flash 1214
+  subtitle: TrellisMX 2.35 bpw · all 384 experts · 2× GPU · Flare
+  logo: assets/logo.svg
+  short_description: >-
+    The model that made DeepSeek retire its own flagship: released openly in September 2026,
+    V4.1 Flash took over all of V4-Pro's traffic, and its Engram memory adds knowledge as a
+    fast lookup table instead of more computation.
+  maturity: experimental
+  author: onprem-ai
+
+hardware:
+  gpu:
+    product: nvidia-rtx-pro-6000-blackwell
+    count: 2
+    # 95 GiB. The engine fills the GPU: 97,110 MiB in nvidia-smi from the start on.
+    memory_bytes_per_device: 102005473280
+  cpu:
+    architecture: amd64
+  memory:
+    # The container's memory limit (27 GiB) plus the 4.6 GiB of host memory the engine maps for the
+    # GPUs (journal/2026-12-31-measured-outside-the-platform.md).
+    host_bytes: 33930241638
+
+runtime:
+  engine: flare
+  compose: compose.yaml
+  # Measured 2026-12-31 from the engine's start-up lines and nvidia-smi, on the run of the command in
+  # journal/2026-12-31-measured-outside-the-platform.md (same engine options as compose.yaml).
+  # model_weights is what the engine reports as loaded for each GPU (85.78 GiB: weights, kernels and
+  # graphs; it names no separate figure for the graphs). kv_cache is the dedicated KV memory (17.0 GiB
+  # over both GPUs); another 1.6 GiB of the engine's scratch memory also holds KV pages. The peak is
+  # 97,110 MiB in nvidia-smi, the same at rest and under four agents.
+  measured_gpu_memory_bytes_per_device:
+    model_weights: 92105573663
+    runtime_overhead: 594836193
+    kv_cache: 9126805504
+  measured_kv_cache_tokens_per_replica: 11141120
+
+api:
+  routing_model_id: deepseek-v4.1-flash-2.35bpw
+  openai:
+    container: inference
+    port: 8000
+    openapi: https://raw.githubusercontent.com/openai/openai-openapi/38170fdddbb6a1813eae6c6587ee17cf2987185b/openapi.yaml
+    endpoints:
+    - POST /v1/chat/completions
+    - GET /v1/models
+
+model:
+  released_at: '2026-12-14'
+  parameter_count: 748000000000
+  active_parameter_count: 16000000000
+  weights_disk_size_bytes: 385291289881
+  license:
+    expression: MIT
+    name: MIT License
+    url: https://huggingface.co/local-inference-lab/DeepSeek-V4.1-Flash-1214-TrellisMX-2.35bpw-FLARE/resolve/41a528b85c6770efbc7ac4ad46d53ba7a280fc6c/LICENSE
+    file: licenses/source-0-LICENSE.txt
+  mixture_of_experts: true
+  format: safetensors
+  quantization: trellismx-2.35bpw
+  speculative_decoding: mtp
+  capabilities:
+    input:
+    - text
+    output:
+    - text
+    max_context_length: 1048576
+    reasoning: true
+    tool_use: true
+  weights:
+    main:
+      provider: huggingface
+      repository: local-inference-lab/DeepSeek-V4.1-Flash-1214-TrellisMX-2.35bpw-FLARE
+      revision: 41a528b85c6770efbc7ac4ad46d53ba7a280fc6c
+      files:
+      - deployments/gb202-tp2-dcp2/rank-0/graphs.safetensors
+      - deployments/gb202-tp2-dcp2/rank-0/initial-state.safetensors
+      - deployments/gb202-tp2-dcp2/rank-0/kernels.safetensors
+      - deployments/gb202-tp2-dcp2/rank-1/graphs.safetensors
+      - deployments/gb202-tp2-dcp2/rank-1/initial-state.safetensors
+      - deployments/gb202-tp2-dcp2/rank-1/kernels.safetensors
+      - deployments/gb202-tp2/rank-0/graphs.safetensors
+      - deployments/gb202-tp2/rank-0/initial-state.safetensors
+      - deployments/gb202-tp2/rank-0/kernels.safetensors
+      - deployments/gb202-tp2/rank-1/graphs.safetensors
+      - deployments/gb202-tp2/rank-1/initial-state.safetensors
+      - deployments/gb202-tp2/rank-1/kernels.safetensors
+      - model.safetensors
+      - weights/shard-00/engram-0-scales.safetensors
+      - weights/shard-00/engram-0-weights.safetensors
+      - weights/shard-00/engram-1-scales.safetensors
+      - weights/shard-00/engram-1-weights.safetensors
+      - weights/shard-00/extents-experts-seg-000.safetensors
+      - weights/shard-00/extents-experts-seg-001.safetensors
+      - weights/shard-00/extents-experts-seg-002.safetensors
+      - weights/shard-00/extents-experts-seg-003.safetensors
+      - weights/shard-00/extents-experts-seg-004.safetensors
+      - weights/shard-00/extents-experts-seg-005.safetensors
+      - weights/shard-00/extents-experts-seg-006.safetensors
+      - weights/shard-00/extents-experts-seg-007.safetensors
+      - weights/shard-00/extents-experts-seg-008.safetensors
+      - weights/shard-00/extents-experts-seg-009.safetensors
+      - weights/shard-00/extents-experts-seg-010.safetensors
+      - weights/shard-00/extents-experts-seg-011.safetensors
+      - weights/shard-00/extents-experts-seg-012.safetensors
+      - weights/shard-00/extents-experts-seg-013.safetensors
+      - weights/shard-00/extents-experts-seg-014.safetensors
+      - weights/shard-00/extents-experts-seg-015.safetensors
+      - weights/shard-00/extents-experts-seg-016.safetensors
+      - weights/shard-00/extents-experts-seg-017.safetensors
+      - weights/shard-00/extents-experts-seg-018.safetensors
+      - weights/shard-00/extents-experts-seg-019.safetensors
+      - weights/shard-00/extents-experts-seg-020.safetensors
+      - weights/shard-00/extents-experts-seg-021.safetensors
+      - weights/shard-00/extents-experts-seg-022.safetensors
+      - weights/shard-00/extents-experts-seg-023.safetensors
+      - weights/shard-00/extents-experts-seg-024.safetensors
+      - weights/shard-00/extents-experts-seg-025.safetensors
+      - weights/shard-00/extents-experts-seg-026.safetensors
+      - weights/shard-00/extents-experts-seg-027.safetensors
+      - weights/shard-00/extents-experts-seg-028.safetensors
+      - weights/shard-00/extents-experts-seg-029.safetensors
+      - weights/shard-00/extents-experts-seg-030.safetensors
+      - weights/shard-00/extents-experts-seg-031.safetensors
+      - weights/shard-00/extents-experts-seg-032.safetensors
+      - weights/shard-00/extents-experts-seg-033.safetensors
+      - weights/shard-00/extents-experts-seg-034.safetensors
+      - weights/shard-00/extents-experts-seg-035.safetensors
+      - weights/shard-00/extents-experts-seg-036.safetensors
+      - weights/shard-00/extents-experts-seg-037.safetensors
+      - weights/shard-00/extents-experts-seg-038.safetensors
+      - weights/shard-00/extents-experts-seg-039.safetensors
+      - weights/shard-00/group-000.safetensors
+      - weights/shard-00/group-001.safetensors
+      - weights/shard-00/group-002.safetensors
+      - weights/shard-00/group-003.safetensors
+      - weights/shard-00/group-004.safetensors
+      - weights/shard-00/group-005.safetensors
+      - weights/shard-00/group-006.safetensors
+      - weights/shard-00/group-007.safetensors
+      - weights/shard-01/engram-0-scales.safetensors
+      - weights/shard-01/engram-0-weights.safetensors
+      - weights/shard-01/engram-1-scales.safetensors
+      - weights/shard-01/engram-1-weights.safetensors
+      - weights/shard-01/extents-experts-seg-000.safetensors
+      - weights/shard-01/extents-experts-seg-001.safetensors
+      - weights/shard-01/extents-experts-seg-002.safetensors
+      - weights/shard-01/extents-experts-seg-003.safetensors
+      - weights/shard-01/extents-experts-seg-004.safetensors
+      - weights/shard-01/extents-experts-seg-005.safetensors
+      - weights/shard-01/extents-experts-seg-006.safetensors
+      - weights/shard-01/extents-experts-seg-007.safetensors
+      - weights/shard-01/extents-experts-seg-008.safetensors
+      - weights/shard-01/extents-experts-seg-009.safetensors
+      - weights/shard-01/extents-experts-seg-010.safetensors
+      - weights/shard-01/extents-experts-seg-011.safetensors
+      - weights/shard-01/extents-experts-seg-012.safetensors
+      - weights/shard-01/extents-experts-seg-013.safetensors
+      - weights/shard-01/extents-experts-seg-014.safetensors
+      - weights/shard-01/extents-experts-seg-015.safetensors
+      - weights/shard-01/extents-experts-seg-016.safetensors
+      - weights/shard-01/extents-experts-seg-017.safetensors
+      - weights/shard-01/extents-experts-seg-018.safetensors
+      - weights/shard-01/extents-experts-seg-019.safetensors
+      - weights/shard-01/extents-experts-seg-020.safetensors
+      - weights/shard-01/extents-experts-seg-021.safetensors
+      - weights/shard-01/extents-experts-seg-022.safetensors
+      - weights/shard-01/extents-experts-seg-023.safetensors
+      - weights/shard-01/extents-experts-seg-024.safetensors
+      - weights/shard-01/extents-experts-seg-025.safetensors
+      - weights/shard-01/extents-experts-seg-026.safetensors
+      - weights/shard-01/extents-experts-seg-027.safetensors
+      - weights/shard-01/extents-experts-seg-028.safetensors
+      - weights/shard-01/extents-experts-seg-029.safetensors
+      - weights/shard-01/extents-experts-seg-030.safetensors
+      - weights/shard-01/extents-experts-seg-031.safetensors
+      - weights/shard-01/extents-experts-seg-032.safetensors
+      - weights/shard-01/extents-experts-seg-033.safetensors
+      - weights/shard-01/extents-experts-seg-034.safetensors
+      - weights/shard-01/extents-experts-seg-035.safetensors
+      - weights/shard-01/extents-experts-seg-036.safetensors
+      - weights/shard-01/extents-experts-seg-037.safetensors
+      - weights/shard-01/extents-experts-seg-038.safetensors
+      - weights/shard-01/extents-experts-seg-039.safetensors
+      - weights/shard-01/group-000.safetensors
+      - weights/shard-01/group-001.safetensors
+      - weights/shard-01/group-002.safetensors
+      - weights/shard-01/group-003.safetensors
+      - weights/shard-01/group-004.safetensors
+      - weights/shard-01/group-005.safetensors
+      - weights/shard-01/group-006.safetensors
+      - weights/shard-01/group-007.safetensors
+      - weights/shared/group-000.safetensors
+      - weights/shared/group-001.safetensors
+      - weights/shared/group-002.safetensors
+      - weights/shared/group-003.safetensors
+      - weights/shared/group-004.safetensors
+      - weights/tp2/rank-0/group-000.safetensors
+      - weights/tp2/rank-0/group-001.safetensors
+      - weights/tp2/rank-0/group-002.safetensors
+      - weights/tp2/rank-0/group-003.safetensors
+      - weights/tp2/rank-0/group-004.safetensors
+      - weights/tp2/rank-0/group-005.safetensors
+      - weights/tp2/rank-0/group-006.safetensors
+      - weights/tp2/rank-0/group-007.safetensors
+      - weights/tp2/rank-0/group-008.safetensors
+      - weights/tp2/rank-1/group-000.safetensors
+      - weights/tp2/rank-1/group-001.safetensors
+      - weights/tp2/rank-1/group-002.safetensors
+      - weights/tp2/rank-1/group-003.safetensors
+      - weights/tp2/rank-1/group-004.safetensors
+      - weights/tp2/rank-1/group-005.safetensors
+      - weights/tp2/rank-1/group-006.safetensors
+      - weights/tp2/rank-1/group-007.safetensors
+      - weights/tp2/rank-1/group-008.safetensors
+      - weights/tp2/shared/group-000.safetensors
