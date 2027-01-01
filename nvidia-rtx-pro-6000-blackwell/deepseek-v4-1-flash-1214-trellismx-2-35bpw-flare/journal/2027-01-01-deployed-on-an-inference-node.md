@@ -83,8 +83,9 @@ security option and limit, and served 35 seconds after the restart. A request ma
 - **No benchmark file.** The development control plane has no load generator image, so the
   platform's benchmark did not run. The speed above was measured with the requests of the
   earlier entry.
-- **Podman** was not run with this profile. An inference node on Podman needs Podman 6.2.1 for a
-  seccomp filter file (https://github.com/onprem-ai/platform/issues/315).
+- **Podman** was not run with this profile. Where SELinux confines the containers, as Podman
+  does on a Red Hat family system, the container policy refuses io_uring whatever the seccomp
+  filter says (https://github.com/onprem-ai/platform/issues/319).
 
 ## Next
 

@@ -148,9 +148,12 @@ services:
   admitted, so a profile keeps deploying with the file it has.
 - **Podman reads the file too** when the profile is run by hand
   (`--security-opt seccomp=<file>`, seen with Podman 5.4.0, 5.8.2 and 6.2.1); the
-  container is then confined as under Docker, not by Podman's own default filter. An
-  inference node on Podman runs such a profile with Podman 6.2.1; older Podman refuses
-  the container (https://github.com/onprem-ai/platform/issues/315).
+  container is then confined as under Docker, not by Podman's own default filter.
+- **SELinux can still refuse io_uring.** Where the engine confines containers with
+  SELinux (Podman on a Red Hat family system, Docker started with `selinux-enabled`),
+  the container policy refuses io_uring to a container whatever its seccomp filter:
+  `io_uring_setup` answers "Permission denied" (seen with Podman 6.1.4 and
+  container-selinux 2.250.0).
 
 ## Ignored
 
