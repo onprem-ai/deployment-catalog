@@ -6,10 +6,11 @@ Local Inference Lab's requantization of DeepSeek's
 to 2.35 bits for an expert weight on average, across two RTX PRO 6000 Blackwell GPUs with the
 Flare runtime. All 384 routed experts of each layer are on the GPUs. Thinking is on by default.
 
-An inference node cannot run this profile yet: the runtime needs io_uring and locked memory,
-which `compose.yaml` asks for with two fields outside the compose subset
-(`journal/2026-12-31-measured-outside-the-platform.md`). All numbers below were measured with
-plain Docker on these GPUs.
+The runtime needs io_uring and locked memory, which `compose.yaml` asks for with `security_opt`
+(a seccomp filter file the profile ships) and `ulimits`. An inference node runs both from the
+platform release that reads these two fields, and its host must allow io_uring
+(`kernel.io_uring_disabled = 0`); the profile ran that way on 2027-01-01
+(`journal/2027-01-01-deployed-on-an-inference-node.md`).
 
 ## This profile
 
@@ -58,13 +59,15 @@ the package's card names 320 GiB as the mark.
 
 ## Speed on two RTX PRO 6000 Blackwell
 
-Measured on 2026-12-31 (`journal/2026-12-31-measured-outside-the-platform.md`); the profile has
-no benchmark file yet.
+The first two rows: deployed on an inference node on 2027-01-01, through the inference API
+(`journal/2027-01-01-deployed-on-an-inference-node.md`). The agent rows: with plain Docker on
+2026-12-31 (`journal/2026-12-31-measured-outside-the-platform.md`). The profile has no benchmark
+file yet.
 
 | Workload | Result |
 |---|---|
-| One user, 3,000-token coding answers, thinking on | 343 tok/s at the median (300 to 443), first token after 0.02 s |
-| 16 requests at once, 4,000-token coding answers, thinking on | 1,169 and 1,194 tok/s in all, 79 and 82 tok/s for one request |
+| One user, 3,000-token coding answers, thinking on | 324 tok/s at the median (306 to 382), first token after 0.07 s |
+| 16 requests at once, 4,000-token coding answers, thinking on | 1,077 and 1,155 tok/s in all, 77 and 78 tok/s for one request |
 | Four coding agents, Terminal-Bench | 165 tok/s for a call at the median |
 | Four coding agents, SWE-bench polyglot | 259 tok/s for a call at the median, first token after 0.17 s |
 | Four coding agents, Aider polyglot | 252 tok/s for a call at the median |
@@ -110,10 +113,11 @@ tokens of KV cache. The graded coding benchmarks then ran for 5 h 24 min with fo
 ended at 204 of 325 tasks, against 209 for the Coder profile, with calls two and a half to three
 times as fast. Test starts afterwards showed that the runtime reads the package from a read-only
 directory without any outside contact, and that it stops under Docker's default permissions: its
-table reads need io_uring and locked memory. That is why the profile cannot be deployed on an
-inference node yet. `compose.yaml` itself was then started with plain Docker Compose: serving
-after 16.5 seconds, and 16 requests at once at 1,169 to 1,194 tok/s within the CPU and memory
-limits the profile sets.
+table reads need io_uring and locked memory. `compose.yaml` asks for both with a seccomp filter
+file that allows only the io_uring calls beside Docker's defaults, and a locked-memory limit. On
+2027-01-01 the profile was deployed on an inference node that reads these two fields: the engine
+started in 17.9 seconds, and 16 requests at once ran at 1,077 to 1,155 tok/s through the
+inference API, within the CPU and memory limits the profile sets.
 
 ## Image
 

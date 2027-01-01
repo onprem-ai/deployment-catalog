@@ -6,10 +6,11 @@ with the 210 of 384 routed experts of each layer that coding work uses most, at 
 The keep set is the one of `deepseek-v4-1-flash-1214-prune210-coder`
 (`runtime/package-build/keep210-coder.json`). Thinking is on by default.
 
-An inference node cannot run this profile yet: the runtime needs io_uring and locked memory,
-which `compose.yaml` asks for with two fields outside the compose subset, and the package is not
-published yet (`journal/2027-01-01-built-and-measured.md`). All numbers below were measured with
-plain Docker on these GPUs.
+An inference node cannot run this profile yet: the package is not published yet, and the runtime
+needs io_uring and locked memory, which `compose.yaml` asks for with `security_opt` and `ulimits`
+and an inference node runs from the platform release that reads these two fields
+(`journal/2027-01-01-built-and-measured.md`). All numbers below were measured with plain Docker
+on these GPUs; the start and speed table from `compose.yaml` as it is.
 
 ## This profile
 
@@ -72,21 +73,19 @@ file yet.
 
 | Workload | Result |
 |---|---|
-| One user, 3,000-token coding answers, thinking on | 281 tok/s at the median (260 to 317), first token after 0.07 s |
-| 16 requests at once, 4,000-token coding answers, thinking on | 991 and 1,080 tok/s in all, 67 and 70 tok/s for one request |
+| One user, 3,000-token coding answers, thinking on | 302 tok/s at the median (262 to 317), first token after 0.06 s |
+| 16 requests at once, 4,000-token coding answers, thinking on | 1,078 and 1,069 tok/s in all, 80 and 78 tok/s for one request |
 | Four coding agents, Terminal-Bench | 110 tok/s for a call at the median |
 | Four coding agents, SWE-bench polyglot | 229 tok/s for a call at the median, first token after 0.14 s |
 | Four coding agents, Aider polyglot | 175 tok/s for a call at the median |
 
-Graded coding benchmarks, four agents, reasoning effort high, on the same GPUs. 56 Java tasks
-are left out of all three columns: their test steps could not download their build dependencies
-during this profile's run.
+Graded coding benchmarks, four agents, reasoning effort high, on the same GPUs.
 
 | Suite | This profile | Coder profile (same experts, SGLang) | All 384 experts at 2.35 bits, Flare |
 |---|---|---|---|
 | Terminal-Bench (40) | 28 | 26 | 28 |
-| SWE-bench polyglot (51 of 60) | 47 | 49 | 48 |
-| Aider polyglot (178 of 225) | 110 | 112 | 106 |
+| SWE-bench polyglot (60) | 56 | 58 | 57 |
+| Aider polyglot (225) | 123 | 125 | 119 |
 
 One run on each side: the differences are within what a second run changes. A call is 1.7 to 2.4
 times as fast as on the Coder profile. The start bypasses the runtime's host check, so the speed
@@ -121,11 +120,12 @@ experts, 379 GB instead of 510 GB, and the recipe patched. The first build stopp
 copy of the two-GPU rule, the second at a buffer still sized for 384 experts; the third ran
 through in 35 minutes. The package started in 16 seconds with 13.8 million tokens of KV cache,
 answered lookups in prompts of up to 603,000 tokens, and ran the graded coding benchmarks for
-five hours with four agents without a failed call: 185 of 269 tested tasks, against 187 for the
-Coder profile and 182 for the 2.35-bit package. On 2027-01-01 `compose.yaml` was started with
-the published runtime image: serving after 15.8 seconds, 16 requests at once at 991 to 1,080
-tok/s within the limits the profile sets. An inference node cannot run it yet: the runtime's
-table reads need io_uring and locked memory, and the package is not published.
+six and a half hours with four agents without a failed call: 207 of 325 tasks, against 209 for the
+Coder profile and 204 for the 2.35-bit package. On 2027-01-01 `compose.yaml` was started with
+the published runtime image, under the seccomp filter the profile ships: serving after 16.2
+seconds, 16 requests at once at about 1,070 tok/s within the limits the profile sets. An
+inference node cannot run it yet: the package is not published, and the node needs the platform
+release that reads the profile's `security_opt` and `ulimits`.
 
 ## Image
 

@@ -1,4 +1,4 @@
-# 2026-12-31 Measured with plain Docker, not yet deployable on an inference node
+# 2026-12-31 Measured with plain Docker
 
 The published 2.35-bit package of DeepSeek V4.1 Flash 1214 for the Flare runtime, on two RTX PRO
 6000 Blackwell, measured against `deepseek-v4-1-flash-1214-prune210-coder` on the same graded
@@ -41,8 +41,8 @@ docker run -d --init --gpus '"device=0,1"' --ulimit memlock=-1:-1 --security-opt
 `compose.yaml` differs from it in five points: the package is read from the weights volume as a
 directory instead of the runtime's own download cache, `--offline`, no volume for the runtime's
 home directory, `--served-model-name`, and `--no-advertise`. The engine options are the same.
-`compose.yaml` was started afterwards with plain Docker Compose ("The compose file, started",
-below).
+`compose.yaml` itself ran on an inference node on 2027-01-01
+(`journal/2027-01-01-deployed-on-an-inference-node.md`).
 
 ## Start-up
 
@@ -130,43 +130,11 @@ itself was not sampled.
 | Power of both GPUs under load | 819 W on average, 915 W at the highest |
 
 Limits set from it: CPU 6 reserved and 9 at most, memory 22 GiB reserved and 27 GiB at most.
-`hardware.memory.host_bytes` is the 27 GiB plus the 4.6 GiB of mapped host memory. The start of
-`compose.yaml` ran under these limits, with its start-up and 16 requests at once sampled (next
-section).
+`hardware.memory.host_bytes` is the 27 GiB plus the 4.6 GiB of mapped host memory. The deploy of
+`compose.yaml` on an inference node ran under these limits, with 16 requests at once sampled
+(`journal/2027-01-01-deployed-on-an-inference-node.md`).
 
-## The compose file, started
-
-`compose.yaml` (SHA-256 `6ca979a689735fb54f0cacf6f002eabefce070ea50a9c3f78b2dbf9fda2cc4bd`) with
-plain Docker Compose 5.8.1 on the same host, and a second file for what a deploy decides: the
-weights volume bound read-only to the package's directory, and a published port.
-
-| | |
-|---|---|
-| Start to serving | 16.5 s |
-| KV cache | 11,141,120 tokens |
-| nvidia-smi | 97,110 MiB and 97,108 MiB |
-| Model name served | `deepseek-v4.1-flash-2.35bpw` |
-| A question with a known answer | correct, with thinking |
-| A tool call | `get_weather` with `{"city": "Basel"}`, finish reason `tool_calls` |
-| Host memory during the start, sampled every 2 s | 18.33 GiB while loading, 21.13 GiB when serving |
-| Memory limit hit, container killed | no |
-
-Speed on this start, streamed coding answers, thinking on:
-
-| Requests at once | Output of all requests | One request, median | First token, median |
-|---|---|---|---|
-| 1 (four answers of 3,000 tokens) | 347 tok/s (286 to 377) | 347 tok/s | 0.06 s |
-| 16 (16 answers of 4,000 tokens), first round | 1,169 tok/s | 79 tok/s | 0.19 s |
-| 16, second round | 1,194 tok/s | 82 tok/s | 0.21 s |
-
-Under 16 requests the container used 5.69 cores at the median and 5.81 at the highest, and
-21.16 GiB of host memory: the same as under four agents. The package's card states 1,160 tok/s
-for 16 requests.
-
-The image has no `curl`, so the health check's command fails under plain Docker Compose; an
-inference node probes the address itself. `GET /health` answers 200.
-
-## Why an inference node cannot run it
+## What the runtime needs from its container
 
 Four test starts with the package as a read-only directory, `--offline` and no home volume:
 
@@ -178,8 +146,9 @@ Four test starts with the package as a read-only directory, `--offline` and no h
 | `seccomp=unconfined` and `memlock` unlimited | disk | serves after 16.4 s, answers a question with thinking, 21.15 GiB of host memory, 11,141,120 KV tokens |
 
 - The runtime reads the Engram table rows with io_uring and registers its buffers as locked
-  memory. `security_opt` and `ulimits` are outside the compose subset, so a deploy of this
-  profile is refused.
+  memory. `compose.yaml` asks for both with `security_opt` (the published seccomp filter file
+  in `container-files/`, not `seccomp=unconfined`) and `ulimits`; the deploy with them is in
+  `journal/2027-01-01-deployed-on-an-inference-node.md`.
 - The host must allow io_uring as well: `kernel.io_uring_disabled` was 2 on this host and was set
   to 0 for the runs.
 - With the tables in host memory the runtime needs neither, by the package's card, which names
@@ -199,10 +168,7 @@ RTX PRO 6000 with relaxed ordering forced
 
 ## Next
 
-- A way to run it on an inference node: io_uring and locked memory for a profile that asks for
-  them, or the tables in host memory on a host with more than 320 GiB.
-- The speed benchmark and the coding benchmarks from `compose.yaml`, so the profile gets its
-  benchmark files.
+- The coding benchmarks from `compose.yaml`, so the profile gets its agentic benchmark file.
 - The deployment `gb202-tp2-dcp2` of the same package: 22.28 million KV tokens by its card.
 - Pictures as input: the package's card lists them, this profile declares text only and nothing
   else was tried.

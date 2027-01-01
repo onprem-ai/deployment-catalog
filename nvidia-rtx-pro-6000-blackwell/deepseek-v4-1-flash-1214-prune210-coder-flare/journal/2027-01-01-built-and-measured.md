@@ -78,36 +78,37 @@ top-p 0.95. The same suites, agents, limits and settings as the run in
 as the run of the 2.35-bit package. One run on each side, 2026-12-31 23:58 to 2027-01-01 05:04
 UTC.
 
-During the run the public Java package index refused the bench machine's downloads (HTTP 429).
-The test steps of 56 Java tasks could not fetch their build dependencies: all 47 Java tasks of
-Aider and 9 of SWE-bench polyglot (one of them ended in a verifier timeout). They are left out
-below; the bench app counts them as unsolved
-(https://github.com/onprem-ai/model-benchmarks/issues/15).
+During that run the public Java package index refused the bench machine's downloads (HTTP 429),
+so the test steps of 56 Java tasks could not fetch their build dependencies
+(https://github.com/onprem-ai/model-benchmarks/issues/15): all 47 Java tasks of Aider and 9 of
+SWE-bench polyglot. These 56 tasks were run again on 2027-01-01, 10:36 to 11:29 UTC, with the
+same package, agents and settings, once the index answered again; the tables count each task
+once, with the result of the pass in which its tests ran.
 
-| Suite | Tasks tested | This package | Coder profile | All 384 experts at 2.35 bits | Wall time |
+| Suite | Tasks | This package | Coder profile | All 384 experts at 2.35 bits | Wall time |
 |---|---|---|---|---|---|
 | Terminal-Bench | 40 | 28 (70.0 %), 10 over the limit | 26 | 28 | 1 h 44 min |
-| SWE-bench polyglot | 51 | 47 (92.2 %) | 49 | 48 | 1 h 26 min |
-| Aider polyglot | 178 | 110 (61.8 %) | 112 | 106 | 1 h 55 min |
-| Total | 269 | 185 | 187 | 182 | 5 h 6 min |
+| SWE-bench polyglot | 60 | 56 (93.3 %) | 58 | 57 | 1 h 26 min and 28 min |
+| Aider polyglot | 225 | 123 (54.7 %) | 125 | 119 | 1 h 55 min and 62 min |
+| Total | 325 | 207 | 209 | 204 | 6 h 36 min |
 
-With every task counted, as the bench app shows it: 28 of 40, 47 of 60 and 110 of 225.
-
-Task by task against the Coder profile, on the tasks tested:
+Task by task against the Coder profile:
 
 | Suite | Solved by both | Only here | Only by the Coder profile | By neither |
 |---|---|---|---|---|
 | Terminal-Bench | 25 | 3 | 1 | 11 |
-| SWE-bench polyglot | 47 | 0 | 2 | 2 |
-| Aider polyglot | 93 | 17 | 19 | 49 |
+| SWE-bench polyglot | 56 | 0 | 2 | 2 |
+| Aider polyglot | 103 | 20 | 22 | 80 |
 
 - The three Terminal-Bench tasks solved only here: `chess-best-move`, `code-from-image`,
   `db-wal-recovery`. Only by the Coder profile: `query-optimize`.
 - The four SWE-bench polyglot tasks not solved, with their tests run: `babel__babel-15649`,
   `babel__babel-16130`, `matplotlib__matplotlib-20676`, `reactivex__rxjava-7597`.
 - Aider by language, here / Coder profile / 2.35 bits: C++ 15 / 14 / 17, Go 22 / 22 / 21,
-  JavaScript 39 / 39 / 37, Python 14 / 16 / 13, Rust 20 / 21 / 18. Eleven C++ tasks ended without
-  a compiled result (Coder: 12); all runs count them as unsolved.
+  Java 13 / 13 / 13, JavaScript 39 / 39 / 37, Python 14 / 16 / 13, Rust 20 / 21 / 18. Eleven C++
+  tasks ended without a compiled result (Coder: 12); all runs count them as unsolved.
+- The Java tasks: 13 of 47 in Aider on all three sides (10 of them the same tasks as the Coder
+  profile's, 3 on each side only), and all 9 of SWE-bench polyglot on all three sides.
 - Same keep set, same weights, another engine: the three suites show no difference that one run
   can resolve.
 
@@ -185,32 +186,33 @@ start), so `hardware.memory.host_bytes` is the 22 GiB.
 
 ## The compose file, started
 
-`compose.yaml` (SHA-256 `8d0e1f630293a629c57c605ec00a28f5b1e081b336a9768004bb74bd0817800e`), with
+`compose.yaml` (SHA-256 `a288bc40b94a2f7ae0d99dfb58030fb106ed6438322ccd306aaaa0464414b12c`), with
 the published 0.8.1 image, with plain Docker Compose 5.8.1 on the same host, and a second file
 for what a deploy decides: the weights volume bound read-only to the package's directory, and a
-published port.
+published port. The container runs under `container-files/seccomp-io-uring.json` (the kernel
+reports seccomp mode 2, filtered), which Compose reads from beside the compose file.
 
 | | |
 |---|---|
-| Start to serving | 15.8 s |
+| Start to serving | 16.2 s |
 | KV cache | 13,806,208 tokens |
 | nvidia-smi | 97,184 MiB on each GPU |
 | Model name served | `deepseek-v4.1-flash-coder-flare` |
 | A question with a known answer | correct, with thinking |
 | A tool call | `get_weather` with `{"city": "Basel"}`, finish reason `tool_calls` |
-| Host memory during the start, sampled every 2 s | 14.04 GiB while loading, 16.76 GiB when serving |
+| Host memory during the start, sampled every 2 s | 14.04 GiB while loading, 16.75 GiB when serving |
 | Memory limit hit, container killed | no |
 
 Speed on this start, streamed coding answers, thinking on:
 
 | Requests at once | Output of all requests | One request, median | First token, median |
 |---|---|---|---|
-| 1 (four answers of 3,000 tokens) | 281 tok/s (260 to 317) | 281 tok/s | 0.07 s |
-| 16 (16 answers of 4,000 tokens), first round | 991 tok/s | 67 tok/s | 1.54 s |
-| 16, second round | 1,080 tok/s | 70 tok/s | 0.71 s |
+| 1 (four answers of 3,000 tokens) | 302 tok/s (262 to 317) | 302 tok/s | 0.06 s |
+| 16 (16 answers of 4,000 tokens), first round | 1,078 tok/s | 80 tok/s | 1.44 s |
+| 16, second round | 1,069 tok/s | 78 tok/s | 0.78 s |
 
-Under 16 requests the container used 5.08 cores at the median and 5.45 at the highest, and
-16.81 GiB of host memory.
+Under 16 requests the container used 5.55 cores at the median and 5.86 at the highest, and
+16.78 GiB of host memory.
 
 The image has no `curl`, so the health check's command fails under plain Docker Compose; an
 inference node probes the address itself. `GET /health` answers 200.
@@ -218,10 +220,13 @@ inference node probes the address itself. `GET /health` answers 200.
 ## What keeps it from an inference node
 
 - **io_uring and locked memory.** The runtime reads the Engram table rows from disk with io_uring
-  and registers its buffers as locked memory. `compose.yaml` asks for both with `security_opt`
-  and `ulimits`, which are outside the compose subset, and the host must have
-  `kernel.io_uring_disabled=0` (https://github.com/onprem-ai/platform/issues/309). The four test
-  starts that show it are in the journal of `deepseek-v4-1-flash-1214-trellismx-2-35bpw-flare`.
+  and registers its buffers as locked memory. `compose.yaml` asks for both as the compose subset
+  allows it: `security_opt` names the published filter file that is Docker's default with the
+  three io_uring calls allowed beside it (`spec/seccomp`), and `ulimits` lifts the locked-memory
+  limit. An inference node runs these two fields from the platform release that reads them
+  (https://github.com/onprem-ai/platform/issues/309), and the host must have
+  `kernel.io_uring_disabled = 0`. The four test starts that show the need are in the journal of
+  `deepseek-v4-1-flash-1214-trellismx-2-35bpw-flare`.
 - **The package is not published.** `ai-deploy.yaml` names the model storage repository it is to
   be published under. The package exists once, on the host it was built on.
 - **The signing key.** The package is signed with the builder's development key, which
@@ -237,7 +242,6 @@ settings of the host are set. The host was left as it is and the start uses
 
 ## Next
 
-- Rerun the 56 Java tasks when the package index answers the bench machine again.
 - The coding benchmarks and the speed benchmark from `compose.yaml`, so the profile gets its
   benchmark files.
 - Publish the package in model storage, signed with a lasting key.

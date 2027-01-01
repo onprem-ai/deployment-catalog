@@ -9,10 +9,12 @@
 # options name that key's fingerprint and its publisher, which is what the runtime asks for when
 # nobody is there to confirm them.
 #
-# NOT DEPLOYABLE ON AN INFERENCE NODE AS IT STANDS: `security_opt` and `ulimits` below are outside
-# the compose subset. The runtime reads the Engram table rows from disk with io_uring, which Docker's
-# default seccomp profile blocks, and registers its read buffers as locked memory, which the default
-# limit refuses. The host kernel must also allow io_uring (kernel.io_uring_disabled=0).
+# The runtime reads the Engram table rows from disk with io_uring, which a container engine's
+# default seccomp filter blocks, and registers its read buffers as locked memory, which the default
+# limit refuses. So the service runs under container-files/seccomp-io-uring.json (`security_opt`),
+# which is Docker's default filter with the three io_uring calls allowed beside it, copied unchanged
+# from spec/seccomp, and sets no limit on locked memory (`ulimits`). The host kernel must also allow
+# io_uring (kernel.io_uring_disabled = 0).
 services:
   inference:
     image: ghcr.io/local-inference-lab/flare:0.8.1@sha256:cc06ad8addbd754dcece504efa9c215f49d6e489c3427bc340ae76d7a0e1516b
@@ -64,7 +66,7 @@ services:
       interval: 10s
       timeout: 5s
     security_opt:
-      - seccomp=unconfined
+      - seccomp=./container-files/seccomp-io-uring.json
     ulimits:
       memlock: -1
     # CPU and host memory: measured under four agents (journal/2027-01-01-built-and-measured.md).

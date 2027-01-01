@@ -15,6 +15,7 @@ example of the format.
 | [`docs/format.md`](docs/format.md) | The format: a profile's directory, the marker file `ai-deploy.yaml`, the rules every field follows, the benchmark files. Start here. |
 | [`docs/compose-subset.md`](docs/compose-subset.md) | The compose file of a profile: what runs, what is ignored, what is refused. |
 | [`docs/examples/`](docs/examples/) | Each section of `ai-deploy.yaml` with examples: [`model`](docs/examples/model.md), [`hardware`](docs/examples/hardware.md), [`runtime`](docs/examples/runtime.md), [`api`](docs/examples/api.md). |
+| [`seccomp/`](seccomp/) | The seccomp filter files a profile may ship for an engine that needs io_uring. |
 | [`docs/versioning.md`](docs/versioning.md) | How the format changes without making a catalog's profiles unreadable to the programs that read it. |
 | [`schemas/ai-deploy-profiles/`](schemas/ai-deploy-profiles/) | The JSON Schemas: the format's definition. |
 
