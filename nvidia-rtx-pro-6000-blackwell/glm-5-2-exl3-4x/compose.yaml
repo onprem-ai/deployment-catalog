@@ -34,7 +34,7 @@ services:
       ONLINE_QUANT: "trellis-mcg-b6"
       PORT: "8080"
       QUANTIZATION: "exl3"
-      SERVED_MODEL_NAME: "glm-5-2-exl3-4x"
+      SERVED_MODEL_NAME: "glm-5-2"
       TP: "4"
       VLLM_EXL3_PREFILL_CAPACITY: "2048"
     volumes:

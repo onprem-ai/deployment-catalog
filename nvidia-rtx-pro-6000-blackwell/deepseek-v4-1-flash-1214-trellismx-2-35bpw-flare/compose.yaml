@@ -31,7 +31,7 @@ services:
       - --dangerously-accept-publisher
       - local-inference-lab
       - --served-model-name
-      - deepseek-v4.1-flash-2.35bpw
+      - deepseek-v4.1-flash
       - --gpus
       - 0,1
       - --max-concurrency

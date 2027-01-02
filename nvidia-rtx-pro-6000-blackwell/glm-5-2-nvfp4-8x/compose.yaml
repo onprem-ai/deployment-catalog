@@ -28,7 +28,7 @@ services:
       PORT: "8080"
       QUANTIZATION: "modelopt_fp4"
       QUANTIZATION_CONFIG_JSON: "{\"linear\":{\"weight\":\"mxfp8\"}}"
-      SERVED_MODEL_NAME: "glm-5-2-nvfp4-8x"
+      SERVED_MODEL_NAME: "glm-5-2"
       TP: "8"
     volumes:
       - model:/models/model:ro

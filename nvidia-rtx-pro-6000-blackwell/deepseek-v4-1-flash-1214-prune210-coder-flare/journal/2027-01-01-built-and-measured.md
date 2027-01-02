@@ -197,7 +197,6 @@ reports seccomp mode 2, filtered), which Compose reads from beside the compose f
 | Start to serving | 16.2 s |
 | KV cache | 13,806,208 tokens |
 | nvidia-smi | 97,184 MiB on each GPU |
-| Model name served | `deepseek-v4.1-flash-coder-flare` |
 | A question with a known answer | correct, with thinking |
 | A tool call | `get_weather` with `{"city": "Basel"}`, finish reason `tool_calls` |
 | Host memory during the start, sampled every 2 s | 14.04 GiB while loading, 16.75 GiB when serving |

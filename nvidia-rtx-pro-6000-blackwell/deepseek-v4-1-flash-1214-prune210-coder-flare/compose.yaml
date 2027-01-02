@@ -31,7 +31,7 @@ services:
       - --dangerously-accept-publisher
       - local-development
       - --served-model-name
-      - deepseek-v4.1-flash-coder-flare
+      - deepseek-v4.1-flash-coder
       - --gpus
       - 0,1
       - --max-concurrency

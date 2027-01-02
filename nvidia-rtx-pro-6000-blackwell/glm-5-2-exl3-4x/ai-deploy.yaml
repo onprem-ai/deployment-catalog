@@ -26,7 +26,7 @@ runtime:
   compose: compose.yaml
 
 api:
-  routing_model_id: glm-5-2-exl3-4x
+  routing_model_id: glm-5-2
   openai:
     container: inference
     port: 8080
