@@ -40,7 +40,7 @@ runtime:
   measured_kv_cache_tokens_per_replica: 11141120
 
 api:
-  routing_model_id: deepseek-v4.1-flash-2.35bpw
+  routing_model_id: deepseek-v4.1-flash
   openai:
     container: inference
     port: 8000

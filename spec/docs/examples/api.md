@@ -31,6 +31,13 @@ Anthropic request, and the `{routing_model_id}` in a passthrough `path_prefix`. 
 neither the weights' name nor the model's official name, and it does not have to match
 either.
 
+Use the plain model name, the same in every profile of that model: `mistral-5-nano`. A
+client asks for a model and does not choose how it is served, so the name never says the
+quantization, the bits for a weight, the engine, the GPU or the number of GPUs; the
+profile's directory name and `display.subtitle` say that. A suffix is right where the model
+itself answers differently: a variant made for a field (`-coder`, `-legal`) or a fine-tune
+(`-facts`).
+
 `container` and `port` name what answers the API: `container` is the name of a service
 in the profile's compose file (under `services:`), and `port` is a port inside that
 container, one the service lists in `expose`, that the API gateway connects to. Every API
@@ -308,6 +315,8 @@ contract format is needed later.
 
 - `api.routing_model_id` is required: the routing name clients send, not profile
   identity, and not the weights' or the model's official name.
+- A suffix in `api.routing_model_id` names a variant for a field or a fine-tune, never a
+  quantization, an engine, a GPU or a number of GPUs.
 - `api` declares at least one of `openai`, `anthropic` and `passthrough`.
 - `openai` and `anthropic` each appear once; a model answers each of them on one
   container and port.
