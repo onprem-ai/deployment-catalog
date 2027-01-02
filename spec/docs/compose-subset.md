@@ -153,7 +153,9 @@ services:
   SELinux (Podman on a Red Hat family system, Docker started with `selinux-enabled`),
   the container policy refuses io_uring to a container whatever its seccomp filter:
   `io_uring_setup` answers "Permission denied" (seen with Podman 6.1.4 and
-  container-selinux 2.250.0).
+  container-selinux 2.250.0). One policy rule, loaded by the machine's administrator
+  with `semodule -i`, allows it:
+  `(allow container_t io_uring_t (anon_inode (create read write getattr map)))`.
 
 ## Ignored
 
